@@ -2,6 +2,13 @@
 
 Capítulos de un posible libro sobre transmisión HVDC, cada uno con sus simuladores interactivos.
 
+## Capítulo 5 · El sistema de control y protección
+
+- **Capítulo en PDF:** [docs/capitulo-5-el-sistema-de-control-y-proteccion.pdf](docs/capitulo-5-el-sistema-de-control-y-proteccion.pdf)
+- **Simulador:** [HMI de un enlace bipolar](https://ajrcjf-web.github.io/hvdc-de-hoy/hmi.html), con su [guía de uso en PDF](docs/guia-simulador-hmi.pdf). Escenarios: `#base`, `#listo`, `#transmision`, `#isla`, `#falla-control`, `#sin-telecom`, `#mando`.
+
+![Simulador HMI de un enlace bipolar](docs/captura-hmi.jpg)
+
 ## Capítulo 4 · Los equipos de la estación VSC
 
 - **Capítulo en PDF:** [docs/capitulo-4-los-equipos-de-la-estacion-vsc.pdf](docs/capitulo-4-los-equipos-de-la-estacion-vsc.pdf)
@@ -54,7 +61,7 @@ Los costos, resistencias y anchos de franja son valores típicos ilustrativos, n
 
 ## Uso
 
-Cada simulador es una sola página HTML sin dependencias de compilación: abrir `index.html`, `topologias.html`, `multiterminal.html`, `mmc.html` o `precarga.html` en el navegador o publicarlo con GitHub Pages (rama `main`, carpeta raíz).
+Cada simulador es una sola página HTML sin dependencias de compilación: abrir `index.html`, `topologias.html`, `multiterminal.html`, `mmc.html`, `precarga.html` o `hmi.html` en el navegador o publicarlo con GitHub Pages (rama `main`, carpeta raíz).
 
 ## Licencia
 

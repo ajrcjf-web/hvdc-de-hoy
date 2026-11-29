@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HMI de un enlace HVDC bipolar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --ink:#18222d; --muted:#5b6876; --rule:#d5dbe1;
+  --accent:#0b6a8f; --accent-soft:#dcedf4;
+  --ok:#2c7a4b; --warn:#b26a00; --crit:#c0342b; --off:#9aa5b0;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#6b3fa0;
+  --display:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11171d; --surface:#1a222b; --ink:#e6ebf0; --muted:#97a4b1; --rule:#2e3944;
+    --accent:#5cb8dc; --accent-soft:#1d3a48;
+    --ok:#5fbf85; --warn:#e3a13c; --crit:#f0746a; --off:#5d6a77;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#b99be6;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11171d; --surface:#1a222b; --ink:#e6ebf0; --muted:#97a4b1; --rule:#2e3944;
+  --accent:#5cb8dc; --accent-soft:#1d3a48;
+  --ok:#5fbf85; --warn:#e3a13c; --crit:#f0746a; --off:#5d6a77;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#b99be6;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:1260px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:14px}
+header.top{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
+.crumbs{font-size:13px;color:var(--muted)} .crumbs a{color:var(--accent)}
+h1{font-family:var(--display);font-size:26px;font-weight:600;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:14px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin:0;color:var(--muted)}
+h3{font-size:13px;font-weight:600;margin:0}
+.formula{font-family:var(--mono);font-size:14px;color:var(--muted)} .formula b{color:var(--ink);font-weight:600}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:14px 16px}
+.col{display:flex;flex-direction:column;gap:10px}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:14px;align-items:start}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:13px;padding:6px 12px;border-radius:4px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer}
+button:hover{background:var(--accent-soft)}
+button[aria-pressed="true"],button.primary{background:var(--accent);color:var(--surface)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.row label{font-size:14px}
+.row output{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}
+.row input[type=range]{grid-column:1/-1}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0;height:22px}
+select{font:inherit;font-size:14px;padding:4px 6px;border:1px solid var(--rule);border-radius:4px;background:var(--surface);color:var(--ink);max-width:100%}
+.lab{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.hint{font-size:12px;color:var(--muted);margin:0}
+.status{font-size:14px;padding:8px 12px;border-radius:4px;background:var(--accent-soft);border-left:4px solid var(--accent)}
+.status.crit{border-left-color:var(--crit)} .status.warn{border-left-color:var(--warn)} .status.ok{border-left-color:var(--ok)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--rule);border-left:4px solid var(--rule);border-radius:6px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;min-width:0;background:var(--surface)}
+.tile .k{font-size:12px;color:var(--muted)}
+.tile .v{font-family:var(--mono);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile .s{font-size:12px;color:var(--muted)}
+.tile.ok{border-left-color:var(--ok)} .tile.warn{border-left-color:var(--warn)} .tile.crit{border-left-color:var(--crit)} .tile.ac{border-left-color:var(--accent)}
+svg{width:100%;height:auto;display:block}
+.chart{display:flex;flex-direction:column;gap:4px}
+.chart svg{touch-action:none}
+.clegend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted)}
+.clegend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.clegend i.dash{border-top-style:dashed}
+.clegend b.sw{display:inline-block;width:14px;height:10px;vertical-align:middle;margin-right:6px;opacity:.5}
+.readout{font-family:var(--mono);font-size:12px;color:var(--muted);min-height:18px;font-variant-numeric:tabular-nums}
+.gridl{stroke:var(--rule);stroke-width:1} .zero{stroke:var(--muted);stroke-width:1}
+.axt{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.endl{font-family:var(--body);font-size:11px;fill:var(--ink)}
+.cross{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}
+.lbl{font-family:var(--body);font-size:12px;font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.eq{font-family:var(--mono);font-size:14px;background:var(--bg);border-radius:4px;padding:8px 10px;line-height:1.7;overflow-x:auto;white-space:nowrap}
+.eq b{color:var(--accent)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.notes p{margin:6px 0 0;font-size:14px;color:var(--muted);max-width:65ch}
+@media (max-width:940px){.main{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.ctrl{display:flex;flex-direction:column;gap:12px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{font-size:12.5px;padding:4px 9px}
+.tile.crit{border-left-color:var(--crit)} .tile.warn{border-left-color:var(--warn)} .tile.ok{border-left-color:var(--ok)}
+#sch{width:100%;display:block}
+.hmi-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(320px,1fr);gap:14px;align-items:start}
+@media (max-width:1000px){.hmi-grid{grid-template-columns:1fr}}
+.tiles6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+@media (max-width:1000px){.tiles6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.tiles6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#ov{width:100%;display:block;user-select:none}
+#ov .hit{cursor:pointer}
+#ov .axt{font-size:14px} #ov .lbl{font-size:15px} #ov .bx{font-family:var(--mono);font-size:11.5px;fill:var(--muted)} #ov .bl{font-size:13px}
+#scope text{font-size:9px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.seq{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seq button{text-align:left;font-size:12.5px;padding:5px 8px}
+button:disabled{opacity:.42;cursor:not-allowed;border-color:var(--rule);color:var(--muted)}
+button:disabled:hover{background:var(--surface)}
+button.crit{border-color:var(--crit);color:var(--crit)} button.crit:hover{background:color-mix(in srgb,var(--crit) 10%,var(--surface))}
+.perm{list-style:none;margin:0;padding:0;font-size:12.5px;display:flex;flex-direction:column;gap:2px}
+.perm li{display:flex;gap:6px;align-items:baseline}
+.perm li b{font-family:var(--mono);width:14px;flex:none;text-align:center}
+.perm li.y b{color:var(--ok)} .perm li.n b{color:var(--crit)} .perm li.n{color:var(--ink)} .perm li.y{color:var(--muted)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:13px}
+.kv span:nth-child(odd){color:var(--muted)}
+.kv span:nth-child(even){font-family:var(--mono);font-variant-numeric:tabular-nums}
+.inl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.inl input[type=number]{font:inherit;font-family:var(--mono);font-size:13px;width:90px;padding:4px 6px;border:1px solid var(--rule);border-radius:4px;background:var(--surface);color:var(--ink)}
+.ev{max-height:270px;overflow:auto;border:1px solid var(--rule);border-radius:4px}
+.ev table{border-collapse:collapse;width:100%;font-size:12.5px}
+.ev th{position:sticky;top:0;background:var(--bg);text-align:left;font-weight:600;color:var(--muted);padding:4px 8px;border-bottom:1px solid var(--rule)}
+.ev td{padding:3px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+.ev td.t{font-family:var(--mono);white-space:nowrap;color:var(--muted)}
+.ev tr.p1 td.m{color:var(--crit);font-weight:600} .ev tr.p2 td.m{color:var(--warn);font-weight:600}
+.ev tr.na td:first-child{box-shadow:inset 3px 0 0 var(--crit)} .ev tr.na.p2 td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+.ev tr.na{cursor:pointer}
+.pri{display:inline-flex;gap:4px;align-items:center;font-size:11.5px;white-space:nowrap}
+.pri i{display:inline-block;width:9px;height:9px;border-radius:2px}
+.sync{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
+.meter{display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+.meter .bar{position:relative;height:10px;background:var(--bg);border:1px solid var(--rule);border-radius:3px}
+.meter .bar i{position:absolute;top:-1px;bottom:-1px;background:color-mix(in srgb,var(--ok) 25%,transparent);border-left:1px solid var(--ok);border-right:1px solid var(--ok)}
+.meter .bar b{position:absolute;top:-3px;width:3px;height:14px;background:var(--ink);border-radius:1px;transform:translateX(-1px)}
+.lamp{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.lamp i{width:12px;height:12px;border-radius:50%;background:var(--off);border:1px solid var(--rule)}
+.lamp.on i{background:var(--ok)} .lamp.on{color:var(--ok)}
+.small{font-size:12px;color:var(--muted)}
+.sep{border:0;border-top:1px solid var(--rule);margin:2px 0}
+.badge{font-family:var(--mono);font-size:11.5px;padding:1px 6px;border-radius:3px;border:1px solid var(--rule);color:var(--muted)}
+.badge.on{border-color:var(--accent);color:var(--accent)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="col" style="gap:2px"><span class="crumbs">Capítulo 5 · El sistema de control y protección · <a href="index.html">simuladores del libro</a> · <a href="docs/capitulo-5-el-sistema-de-control-y-proteccion.pdf">capítulo en PDF</a></span>
+    <h1>HMI de un enlace bipolar: dos estaciones, un cable</h1></div>
+    <div class="formula">±525 kV · 2 × 1000 MW · retorno metálico · <b>un solo lugar tiene el mando</b></div>
+  </header>
+  <div class="tiles6" id="tiles"></div>
+  <div class="hmi-grid">
+    <div class="col" style="gap:14px">
+      <section class="panel col" style="gap:10px" aria-label="Vista general del enlace">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
+          <h2>Vista general · toque un convertidor para seleccionarlo</h2>
+          <div class="inl"><span class="small">Velocidad</span><span class="tabs" id="speed"></span><button type="button" id="pause">Pausa</button></div>
+        </div>
+        <div class="status" id="status" role="status"></div>
+        <svg id="ov" viewBox="0 0 1200 440" role="img" aria-label="Unifilar de las estaciones A y B unidas por el cable DC"></svg>
+        <div class="clegend"><span><i style="border-color:var(--s2)"></i>AC energizado</span><span><i style="border-color:var(--s1)"></i>DC energizado</span><span><i style="border-color:var(--s6)"></i>isla (red formada por B)</span><span><i style="border-color:var(--s3)"></i>puesto a tierra</span><span><i style="border-color:var(--off)"></i>sin tensión</span><span>■ cerrado · □ abierto</span></div>
+      </section>
+      <section class="panel col" style="gap:10px" aria-label="Tendencias">
+        <h2>Tendencias · últimos 10 minutos</h2>
+        <div class="chart"><h3>Potencia activa (MW, positiva de A hacia B)</h3><div class="clegend"><span><i style="border-color:var(--s1)"></i>P en A</span><span><i style="border-color:var(--s2)"></i>P en B</span><span><i class="dash" style="border-color:var(--muted)"></i>referencia con rampa</span></div>
+          <svg id="c1" viewBox="0 0 860 210"></svg><div class="readout" id="r1"></div></div>
+        <div class="chart"><h3>Tensión DC del cable (kV)</h3><div class="clegend"><span><i style="border-color:var(--s1)"></i>polo 1 (+)</span><span><i style="border-color:var(--s6)"></i>polo 2 (−, en valor absoluto)</span></div>
+          <svg id="c2" viewBox="0 0 860 190"></svg><div class="readout" id="r2"></div></div>
+      </section>
+      <section class="panel col" style="gap:8px" aria-label="Alarmas y eventos">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
+          <h2>Alarmas y eventos</h2>
+          <div class="inl"><span class="pri"><i style="background:var(--crit)"></i>1 disparo</span><span class="pri"><i style="background:var(--warn)"></i>2 alarma</span><span class="pri"><i style="background:var(--off)"></i>3 evento</span><button type="button" id="ackall">Reconocer todo</button></div>
+        </div>
+        <div class="ev"><table><thead><tr><th>Hora</th><th>Est.</th><th>Mensaje</th></tr></thead><tbody id="evb"></tbody></table></div>
+      </section>
+    </div>
+    <div class="col" style="gap:14px">
+      <section class="panel col" style="gap:8px" aria-label="Escenarios">
+        <h2>Escenarios</h2>
+        <div class="btns" id="presets"></div>
+      </section>
+      <section class="panel col" style="gap:8px" aria-label="Lugar de mando">
+        <h2>Lugar de mando</h2>
+        <label class="lab">Usted opera desde
+          <select id="pos"><option value="RCC">Centro de control remoto (RCC)</option><option value="SA">Sala de control de la estación A</option><option value="SB">Sala de control de la estación B</option><option value="LA">Gabinete local en A</option><option value="LB">Gabinete local en B</option></select></label>
+        <div class="kv" id="mandokv"></div>
+        <div class="btns" id="mandobtn"></div>
+      </section>
+      <section class="panel col" style="gap:8px" aria-label="Secuencias">
+        <h2 id="seltitle">Secuencias</h2>
+        <div class="tabs" id="selt"></div>
+        <div class="kv" id="selkv"></div>
+        <div class="seq" id="seq"></div>
+        <h3 id="permt">Permisivos</h3>
+        <ul class="perm" id="perm"></ul>
+      </section>
+      <section class="panel col" style="gap:9px" aria-label="Consignas">
+        <h2>Consignas del enlace</h2>
+        <label class="lab">Estación que controla la potencia (la otra controla la tensión DC)
+          <select id="master"><option value="A">A controla P · B controla V DC</option><option value="B">B controla P · A controla V DC</option></select></label>
+        <div class="inl"><label for="pord">Orden de P</label><input type="number" id="pord" min="-2000" max="2000" step="50"><span class="small">MW (+ de A a B)</span></div>
+        <div class="inl"><label for="ramp">Rampa</label><select id="ramp"><option>50</option><option>100</option><option selected>200</option><option>500</option><option>1000</option></select><span class="small">MW/min</span></div>
+        <div class="btns"><button type="button" class="primary" id="papply">Iniciar rampa</button><button type="button" id="phold">Detener rampa</button></div>
+        <hr class="sep">
+        <div class="inl"><label for="vord">Orden de V<sub>DC</sub></label><input type="number" id="vord" min="480" max="540" step="5"><span class="small">kV</span><button type="button" id="vapply">Aplicar</button></div>
+        <div class="inl"><label for="qa">Q en A</label><input type="number" id="qa" min="-600" max="600" step="25"><label for="qb">Q en B</label><input type="number" id="qb" min="-600" max="600" step="25"><span class="small">Mvar</span><button type="button" id="qapply">Aplicar</button></div>
+        <p class="hint" id="consh"></p>
+      </section>
+      <section class="panel col hidden" style="gap:9px" id="islapanel" aria-label="Isla y verificación de sincronismo">
+        <h2>Isla en B · relé de sincronismo (25)</h2>
+        <div class="inl"><label for="fi">f de la isla</label><input type="number" id="fi" min="49.0" max="51.0" step="0.01"><span class="small">Hz</span><label for="vi">V de la isla</label><input type="number" id="vi" min="0.90" max="1.10" step="0.01"><span class="small">pu</span><button type="button" id="iapply">Aplicar</button></div>
+        <div class="inl"><label for="load">Carga de la isla</label><input type="number" id="load" min="100" max="900" step="50"><span class="small">MW</span><button type="button" id="lapply">Aplicar</button></div>
+        <div class="sync"><svg id="scope" viewBox="0 0 150 150" role="img" aria-label="Sincronoscopio"></svg><div class="col" style="gap:8px" id="meters"></div></div>
+        <div class="inl"><span class="lamp" id="lamp"><i></i>liberación del 25</span><button type="button" class="primary" id="closegrid">Cerrar interruptor de red en B</button></div>
+      </section>
+      <section class="panel col" style="gap:8px" aria-label="Fallas para practicar">
+        <h2>Fallas para practicar</h2>
+        <div class="btns" id="faults"></div>
+        <label class="inl"><input type="checkbox" id="islaok" checked> modo isla habilitado en B</label>
+        <p class="hint">Las fallas del sistema de control y de refrigeración se aplican al convertidor seleccionado.</p>
+      </section>
+    </div>
+  </div>
+  <section class="notes">
+    <div class="panel"><h2>Cómo usarlo</h2><p>Empiece en <a href="#base">puesto a tierra</a> y lleve los cuatro convertidores hasta la transmisión, uno por uno: abrir tierras, preparar, energizar, desbloquear y conectar al cable. Cada botón se habilita solo cuando se cumplen sus permisivos; la lista de abajo de las secuencias dice cuál falta. Elija primero desde dónde opera: si ese lugar no tiene el mando, la orden se rechaza.</p></div>
+    <div class="panel"><h2>Qué simula</h2><p>Los estados de operación de cada convertidor (puesto a tierra, detenido, en espera, bloqueado, desbloqueado, conectado), los enclavamientos de las cuchillas de tierra, la rampa de potencia y su reparto entre polos, el control de V<sub>DC</sub> en la estación que no controla P, la conmutación entre sistemas de control redundantes, la pérdida de telecomunicación, la pérdida de bombas de refrigeración y la isla en B con su verificación de sincronismo.</p></div>
+    <div class="panel"><h2>Qué deja fuera</h2><p>Los transitorios eléctricos (las magnitudes siguen órdenes con retardos simples), las protecciones en detalle, los seccionadores del retorno metálico y las conmutaciones entre configuraciones, el control de frecuencia y el amortiguamiento de oscilaciones. Los tiempos de las secuencias están acortados para practicar. No representa el HMI de ningún fabricante.</p></div>
+  </section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const SVGNS='http://www.w3.org/2000/svg';
+function el(tag,attrs={},parent,text){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+const fmt=(v,d=0)=>{if(!isFinite(v))return '—';const r=Math.abs(v)<0.5*Math.pow(10,-d)?0:v;return r.toFixed(d).replace('-','−').replace('.',',');};
+const sgn=(v,d=0)=>{const t=fmt(v,d);return (v>0&&!/^0(,0+)?$/.test(t)?'+':'')+t;};
+function niceStep(range,n){const raw=range/n,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+function lineChart(svg,xs,series,o){
+  const vb=svg.viewBox.baseVal,W=vb.width,H=vb.height,L=o.L??52,R=o.R??96,T=o.T??10,B=o.B??22;
+  svg.innerHTML='';
+  const x0=o.x0,x1=o.x1,y0=o.y0,y1=o.y1;
+  const X=v=>L+(W-L-R)*(v-x0)/(x1-x0),Y=v=>T+(H-T-B)*(y1-Math.max(y0,Math.min(y1,v)))/(y1-y0);
+  const st=o.ystep||niceStep(y1-y0,4);
+  for(let v=Math.ceil(y0/st-1e-9)*st;v<=y1+1e-9;v+=st){el('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:Math.abs(v)<1e-9?'zero':'gridl'},svg);el('text',{x:L-6,y:Y(v)+4,class:'axt','text-anchor':'end'},svg,fmt(v));}
+  for(let v=0;v<=600;v+=120) el('text',{x:X(x1-600+v),y:H-5,class:'axt','text-anchor':'middle'},svg,v===600?'ahora':'−'+((600-v)/60)+' min');
+  const ends=[];
+  for(const s of series){
+    let pen=false;const d=s.data.map((v,i)=>{if(v===null||!isFinite(v)){pen=false;return '';}const c=(pen?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(v).toFixed(1);pen=true;return c;}).join('');
+    el('path',{d,fill:'none',stroke:`var(--${s.c})`,'stroke-width':s.w||2,'stroke-dasharray':s.dash?'6 4':'none','stroke-linejoin':'round'},svg);
+    const n=s.data.length-1;
+    if(s.short&&n>=0&&s.data[n]!==null){el('circle',{cx:X(xs[n]),cy:Y(s.data[n]),r:3.5,fill:`var(--${s.c})`,stroke:'var(--surface)','stroke-width':2},svg);ends.push({y:Y(s.data[n]),t:s.short+' '+fmt(s.data[n])});}
+  }
+  ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<13)ends[i].y=ends[i-1].y+13;
+  for(const e of ends)el('text',{x:W-R+9,y:e.y+4,class:'endl'},svg,e.t);
+  return {X,Y,L,R,T,B,W,H};
+}
+function hoverLayer(svg,g,xs,series,ro,txt){
+  const cross=el('line',{y1:g.T,y2:g.H-g.B,class:'cross',style:'display:none'},svg);
+  const dots=series.map(s=>el('circle',{r:4,fill:`var(--${s.c})`,stroke:'var(--surface)','stroke-width':2,style:'display:none'},svg));
+  const hit=el('rect',{x:g.L,y:g.T,width:g.W-g.L-g.R,height:g.H-g.T-g.B,fill:'transparent'},svg);
+  const move=e=>{if(!xs.length)return;const b=svg.getBoundingClientRect();const px=(e.clientX-b.left)*g.W/b.width;
+    let i=0,best=1e9;for(let k=0;k<xs.length;k++){const dd=Math.abs(g.X(xs[k])-px);if(dd<best){best=dd;i=k;}}
+    cross.setAttribute('x1',g.X(xs[i]));cross.setAttribute('x2',g.X(xs[i]));cross.style.display='';
+    series.forEach((s,k)=>{if(s.data[i]===null){dots[k].style.display='none';return;}dots[k].setAttribute('cx',g.X(xs[i]));dots[k].setAttribute('cy',g.Y(s.data[i]));dots[k].style.display='';});
+    ro.textContent=txt(i);hov=true;};
+  hit.addEventListener('pointermove',move);hit.addEventListener('pointerdown',move);
+  hit.addEventListener('pointerleave',()=>{cross.style.display='none';dots.forEach(d=>d.style.display='none');ro.textContent='';hov=false;});
+}
+let hov=false;
+
+/* ===================== Modelo ===================== */
+const PR=1000;            // MW por polo
+const VN=525;             // kV nominal
+const QMAX=300;           // Mvar por convertidor
+const ST={tierra:'Puesto a tierra',detenido:'Detenido',espera:'En espera',bloqueado:'Bloqueado',statcom:'Desbloqueado (STATCOM)',dc:'Conectado al cable',isla:'Isla'};
+const KEYS=['A1','A2','B1','B2'];
+const other=k=>(k[0]==='A'?'B':'A')+k[1];
+const st0=()=>({state:'tierra',busy:null,vconv:0,p:0,q:0,act:1,sys:[true,true],pumps:[true,true],pumpOn:0,latched:false,runback:null,cool0:null});
+let S;
+function fresh(){
+  S={t:8*3600,speed:10,paused:false,
+    T:{A1:st0(),A2:st0(),B1:st0(),B2:st0()},
+    master:'A',pOrd:0,pRef:0,pTarget:0,ramp:200,ramping:false,vOrd:525,qOrd:{A:0,B:0},
+    telecom:true,gridB:true,islaOk:true,isla:false,fI:50,fIord:50,vI:1,vIord:1,load:500,fG:49.98,vG:1.01,phi:0,
+    loc:{A:'RCC',B:'RCC'},pos:'RCC',req:null,sel:'A1',
+    ev:[],hist:{t:[],pa:[],pb:[],pr:[],v1:[],v2:[]},lastHist:0,msg:null};
+}
+const clock=t=>{const s=Math.floor(t)%86400;return [s/3600|0,(s%3600)/60|0,s%60].map(x=>String(x).padStart(2,'0')).join(':');};
+function log(stn,pri,m){S.ev.unshift({t:S.t,stn,pri,m,ack:pri===3});if(S.ev.length>250)S.ev.length=250;}
+const posName={RCC:'centro remoto',SA:'sala de control A',SB:'sala de control B',LA:'gabinete local A',LB:'gabinete local B'};
+const locOK=(stn)=>{const L=S.loc[stn];return L===S.pos;};
+function authorized(stn,what){
+  if(locOK(stn))return true;
+  log(stn,3,`Orden rechazada (${what}): el mando lo tiene ${posName[S.loc[stn]]}, usted opera desde ${posName[S.pos]}`);
+  flash(`Rechazada: el mando de la estación ${stn} lo tiene ${posName[S.loc[stn]]}.`,'warn');
+  return false;
+}
+function flash(m,l){S.msg={m,l,until:performance.now()+6000};}
+const ctrlAvail=k=>S.T[k].sys[0]||S.T[k].sys[1];
+const coolOK=k=>S.T[k].pumps[0]||S.T[k].pumps[1];
+const poleTx=p=>S.T['A'+p].state==='dc'&&S.T['B'+p].state==='dc';
+const cableV=p=>{const a=S.T['A'+p],b=S.T['B'+p];if(a.state==='dc'||b.state==='dc')return Math.max(a.state==='dc'?a.vconv:0,b.state==='dc'?b.vconv:0);return 0;};
+const cableEarth=p=>S.T['A'+p].state==='tierra'||S.T['B'+p].state==='tierra';
+const vStation=()=>S.master==='A'?'B':'A';
+
+/* Comandos: id → {lbl, from, perms(k) → [[texto, ok]], run(k)} */
+const CMD={
+  abrirT:{lbl:'Abrir tierras',from:['tierra'],perms:k=>[['refrigeración en servicio',coolOK(k)],['sistema de control disponible',ctrlAvail(k)]],
+    run:k=>{S.T[k].state='detenido';log(k[0],3,`Polo ${k[1]}: cuchillas de tierra abiertas`);}},
+  cerrarT:{lbl:'Cerrar tierras',from:['detenido'],perms:k=>[['interruptor AC del polo abierto',true],
+    ['tensión DC del convertidor < 10 kV (descargado)',S.T[k].vconv<10],
+    [`polo ${k[1]} de la estación ${other(k)[0]} desconectado del cable`,S.T[other(k)].state!=='dc'],
+    ['telecomunicación con la otra estación sana',S.telecom]],
+    run:k=>{S.T[k].state='tierra';log(k[0],3,`Polo ${k[1]}: cuchillas de tierra cerradas`);}},
+  preparar:{lbl:'Preparar (auxiliares y C&P)',from:['detenido'],perms:k=>[['refrigeración en servicio',coolOK(k)],['sistema de control disponible',ctrlAvail(k)],['sin disparo enclavado',!S.T[k].latched]],
+    run:k=>{S.T[k].busy={to:'espera',t:4,tt:4,txt:'arrancando bombas y verificando C&P'};log(k[0],3,`Polo ${k[1]}: secuencia a "en espera" iniciada`);}},
+  detener:{lbl:'Volver a detenido',from:['espera'],perms:k=>[],run:k=>{S.T[k].state='detenido';log(k[0],3,`Polo ${k[1]}: detenido`);}},
+  energizar:{lbl:'Energizar (precarga)',from:['espera'],perms:k=>[['sin disparo enclavado',!S.T[k].latched],
+    [k[0]==='B'?'red AC de B disponible (interruptor de red cerrado)':'red AC disponible',k[0]==='A'||S.gridB],['refrigeración en servicio',coolOK(k)],['sistema de control disponible',ctrlAvail(k)]],
+    run:k=>{S.T[k].busy={to:'bloqueado',t:6,tt:6,txt:'interruptor cerrado con resistencia de preinserción'};log(k[0],3,`Polo ${k[1]}: cierre del interruptor AC con resistencia de preinserción`);}},
+  abrirCB:{lbl:'Abrir interruptor AC',from:['bloqueado'],perms:k=>[],run:k=>{S.T[k].state='espera';log(k[0],3,`Polo ${k[1]}: interruptor AC abierto, el convertidor se descarga`);}},
+  desbloquear:{lbl:'Desbloquear',from:['bloqueado'],perms:k=>[['condensadores precargados',S.T[k].vconv>0.7*VN*0.95],['refrigeración en servicio',coolOK(k)],['sistema de control disponible',ctrlAvail(k)],['sin disparo enclavado',!S.T[k].latched]],
+    run:k=>{S.T[k].state='statcom';log(k[0],3,`Polo ${k[1]}: convertidor desbloqueado, controla V DC propia y Q`);}},
+  bloquear:{lbl:'Bloquear',from:['statcom'],perms:k=>[],run:k=>{S.T[k].state='bloqueado';log(k[0],3,`Polo ${k[1]}: convertidor bloqueado`);}},
+  conectar:{lbl:'Conectar al cable DC',from:['statcom'],perms:k=>[[`polo ${k[1]} de ${other(k)[0]} sin tierras cerradas`,S.T[other(k)].state!=='tierra'],
+    ['telecomunicación con la otra estación sana',S.telecom],['sin disparo enclavado',!S.T[k].latched]],
+    run:k=>{S.T[k].state='dc';log(k[0],3,`Polo ${k[1]}: seccionador DC cerrado, conectado al cable`);if(poleTx(k[1]))log('—',3,`Polo ${k[1]}: ambos extremos conectados, polo en transmisión`);}},
+  desconectar:{lbl:'Desconectar del cable',from:['dc'],perms:k=>[['potencia del polo < 20 MW',Math.abs(S.T[k].p)<20]],
+    run:k=>{S.T[k].state='statcom';log(k[0],3,`Polo ${k[1]}: seccionador DC abierto`);}},
+};
+const ORDER=['abrirT','cerrarT','preparar','detener','energizar','abrirCB','desbloquear','bloquear','conectar','desconectar'];
+function cmdPerms(id,k){const c=CMD[id];const t=S.T[k];
+  const base=[[`mando en ${posName[S.pos]}`,locOK(k[0])],['sin secuencia en curso',!t.busy]];
+  return base.concat(c.perms(k));}
+function exec(id,k){
+  const c=CMD[id],t=S.T[k];
+  if(!c.from.includes(t.state))return;
+  if(!authorized(k[0],c.lbl))return;
+  const bad=cmdPerms(id,k).filter(p=>!p[1]);
+  if(bad.length){log(k[0],3,`Polo ${k[1]}: "${c.lbl}" rechazada, falta: ${bad.map(b=>b[0]).join('; ')}`);flash(`"${c.lbl}" no se ejecutó: falta ${bad[0][0]}.`,'warn');return;}
+  c.run(k);
+}
+function trip(k,why){
+  const t=S.T[k];if(['tierra','detenido','espera'].includes(t.state)&&!t.busy){t.latched=true;return;}
+  t.busy=null;t.state='espera';t.p=0;t.q=0;t.latched=true;t.runback=null;
+  log(k[0],1,`DISPARO polo ${k[1]}: ${why}. Bloqueo y apertura del interruptor AC`);
+  const o=S.T[other(k)];
+  if(o.state==='dc'){o.state='bloqueado';o.p=0;log(other(k)[0],2,`Polo ${k[1]}: bloqueo por disparo del extremo remoto, seccionador DC abierto`);}
+}
+function islandTrip(){
+  for(const p of ['1','2']){const k='B'+p;if(!['tierra','detenido','espera'].includes(S.T[k].state))trip(k,'pérdida de la red AC (isla no habilitada o no posible)');}
+}
+
+/* Paso de simulación */
+function step(dt){
+  S.t+=dt;
+  // secuencias en curso y tensión del convertidor
+  for(const k of KEYS){const t=S.T[k];
+    if(t.busy){t.busy.t-=dt;if(t.busy.to==='bloqueado'&&t.busy.t<2&&!t.busy.byp){t.busy.byp=true;t.busy.txt='resistencia puenteada, completando carga';log(k[0],3,`Polo ${k[1]}: bypass de la resistencia de preinserción cerrado`);}
+      if(t.busy.t<=0){t.state=t.busy.to;log(k[0],3,`Polo ${k[1]}: ${ST[t.state].toLowerCase()}`);t.busy=null;}}
+    const ac=t.state==='bloqueado'||t.state==='statcom'||t.state==='dc'||(t.busy&&t.busy.to==='bloqueado');
+    let target=0,tau=25;
+    if(t.busy&&t.busy.to==='bloqueado'){target=0.7*VN;tau=t.busy.byp?0.4:1.2;}
+    else if(t.state==='bloqueado'){target=0.7*VN;tau=1;}
+    else if(t.state==='statcom'||t.state==='dc'){target=S.vOrd;tau=0.6;}
+    if(t.state==='tierra'){t.vconv=0;}
+    else t.vconv+=(target-t.vconv)*(1-Math.exp(-dt/tau));
+    if(!ac&&t.vconv<0.5)t.vconv=0;
+    // refrigeración
+    if(!coolOK(k)&&['bloqueado','statcom','dc'].includes(t.state)){
+      if(t.cool0===null){t.cool0=S.t;log(k[0],2,`Polo ${k[1]}: sin bombas de refrigeración, reducción de potencia (runback)`);}
+      if(S.t-t.cool0>40)trip(k,'temperatura del refrigerante alta sin bombas');
+    } else t.cool0=null;
+  }
+  // cambio de bomba automático
+  for(const k of KEYS){const t=S.T[k];if(!t.pumps[t.pumpOn]&&t.pumps[1-t.pumpOn]){t.pumpOn=1-t.pumpOn;log(k[0],3,`Polo ${k[1]}: arranca la bomba de reserva ${t.pumpOn+1}`);}}
+  // red y frecuencia
+  S.fG=50+0.03*Math.sin(S.t/47)+0.01*Math.sin(S.t/11);S.vG=1.01+0.01*Math.sin(S.t/63);
+  // rampa de potencia
+  if(S.ramping&&!S.isla){const d=S.ramp/60*dt;const e=S.pTarget-S.pRef;if(Math.abs(e)<=d){S.pRef=S.pTarget;S.ramping=false;log(S.master,3,`Rampa terminada en ${sgn(S.pRef)} MW`);}else S.pRef+=Math.sign(e)*d;}
+  // isla
+  if(S.isla){
+    S.fI+=(S.fIord-S.fI)*(1-Math.exp(-dt/3));S.vI+=(S.vIord-S.vI)*(1-Math.exp(-dt/2));
+    S.phi=((S.phi+360*(S.fI-S.fG)*dt)%360+540)%360-180;
+    const n=['1','2'].filter(poleTx).length;
+    if(n===0){S.isla=false;S.gridB=false;log('B',1,'Isla perdida: no queda ningún polo en transmisión');for(const p of ['1','2'])if(S.T['B'+p].state!=='espera'&&S.T['B'+p].state!=='tierra'&&S.T['B'+p].state!=='detenido')trip('B'+p,'isla sin alimentación DC');}
+  }
+  // reparto de potencia entre polos
+  const tx=['1','2'].filter(poleTx);
+  const want=S.isla?S.load*1.012:S.pRef;
+  let lim=null;
+  for(const p of ['1','2']){
+    const a=S.T['A'+p],b=S.T['B'+p];
+    let pp=0;
+    if(tx.includes(p)){
+      pp=want/tx.length;
+      let cap=PR;
+      for(const t of [a,b]){if(!coolOK(KEYS.find(k=>S.T[k]===t)))cap=0;}
+      if(Math.abs(pp)>cap){lim=p;pp=Math.sign(pp)*cap;}
+    }
+    // si un polo está limitado, el otro compensa hasta su capacidad
+    a._w=pp;
+  }
+  if(tx.length===2){const w1=S.T.A1._w,w2=S.T.A2._w;const tot=w1+w2;if(Math.abs(tot-want)>1){const r=want-tot;for(const p of ['1','2']){const a=S.T['A'+p];const capA=coolOK('A'+p)&&coolOK('B'+p)?PR:0;if(lim!==p){a._w=Math.max(-capA,Math.min(capA,a._w+r));}}}}
+  for(const p of ['1','2']){
+    const a=S.T['A'+p],b=S.T['B'+p];
+    const cool=coolOK('A'+p)&&coolOK('B'+p);
+    const tauP=cool?0.5:6;
+    if(tx.includes(p)){a.p+=(a._w-a.p)*(1-Math.exp(-dt/tauP));}
+    else a.p=0;
+    const pa=a.p, loss=0.009*Math.abs(pa)*2+0.012*PR*(pa/PR)**2;
+    b.p=tx.includes(p)?-(pa-Math.sign(pa)*loss):0;
+  }
+  // potencia reactiva
+  for(const s of ['A','B']){
+    const on=['1','2'].filter(p=>['statcom','dc'].includes(S.T[s+p].state));
+    for(const p of ['1','2']){const t=S.T[s+p];
+      const w=on.includes(p)?(s==='B'&&S.isla?120/on.length:Math.max(-QMAX,Math.min(QMAX,S.qOrd[s]/on.length))):0;
+      t.q+=(w-t.q)*(1-Math.exp(-dt/0.4));if(!on.includes(p))t.q=0;}
+  }
+  // historia
+  if(S.t-S.lastHist>=2){S.lastHist=S.t;const h=S.hist;h.t.push(S.t);
+    h.pa.push(S.T.A1.p+S.T.A2.p);h.pb.push(-(S.T.B1.p+S.T.B2.p));h.pr.push(S.isla?null:(['1','2'].some(poleTx)?S.pRef:null));
+    h.v1.push(cableV('1'));h.v2.push(cableV('2'));
+    if(h.t.length>300)for(const a of Object.values(h))a.shift();}
+}
+
+/* Acciones de fallas y consignas */
+function failCtrl(k){const t=S.T[k];
+  if(!t.sys[t.act-1]){flash('El sistema activo ya está en falla.','warn');return;}
+  const a=t.act;t.sys[a-1]=false;
+  if(t.sys[2-a]){t.act=3-a;log(k[0],2,`Polo ${k[1]}: falla del sistema de control ${a}. Conmutación sin perturbación al sistema ${t.act}`);}
+  else{log(k[0],2,`Polo ${k[1]}: falla del sistema de control ${a}; la reserva no está disponible`);trip(k,'ningún sistema de control disponible');}
+}
+function failPump(k){const t=S.T[k];
+  if(!t.pumps[t.pumpOn]){flash('No hay bomba en servicio para disparar.','warn');return;}
+  t.pumps[t.pumpOn]=false;log(k[0],2,`Polo ${k[1]}: disparo de la bomba de refrigeración ${t.pumpOn+1}`);
+}
+function repair(k){const t=S.T[k];t.sys=[true,true];t.pumps=[true,true];t.cool0=null;log(k[0],3,`Polo ${k[1]}: sistemas de control y bombas reparados (reserva disponible)`);}
+function reset(k){const t=S.T[k];if(!t.latched){flash('No hay disparo enclavado en este convertidor.','');return;}
+  if(!ctrlAvail(k)||!coolOK(k)){flash('La causa del disparo sigue presente: repare antes de reponer.','warn');return;}
+  t.latched=false;log(k[0],3,`Polo ${k[1]}: disparo repuesto por el operador`);}
+function telecomToggle(){
+  S.telecom=!S.telecom;
+  if(!S.telecom){S.ramping=false;log('—',2,'Pérdida de la telecomunicación entre estaciones: potencia congelada, rampas detenidas, control de frecuencia desactivado');}
+  else log('—',3,'Telecomunicación entre estaciones restablecida');
+}
+function gridTripB(){
+  if(!S.gridB){flash('El interruptor de red de B ya está abierto.','');return;}
+  S.gridB=false;log('B',2,'Apertura del interruptor de la red AC en B');
+  const n=['1','2'].filter(poleTx).length;
+  if(S.islaOk&&n>0){S.isla=true;S.saveMaster=S.master;S.master='B';S.ramping=false;S.fI=50;S.fIord=50.2;S.vIord=0.97;S.vI=1;S.phi=0;
+    log('B',2,'Estación B en modo isla: forma la red local; A pasa a controlar V DC');}
+  else islandTrip();
+}
+function closeGrid(){
+  if(!authorized('B','cerrar interruptor de red'))return;
+  const r=relay25();
+  if(!r.ok){log('B',3,`Cierre del interruptor de red bloqueado por el relé 25: ${r.why.join('; ')}`);flash('El relé de sincronismo no libera el cierre: '+r.why.join('; ')+'.','warn');return;}
+  S.gridB=true;S.isla=false;S.master=S.saveMaster||'A';const pnow=S.T.A1.p+S.T.A2.p;S.pRef=pnow;S.pTarget=pnow;S.pOrd=Math.round(pnow);
+  log('B',3,`Interruptor de red cerrado con ΔV ${fmt(r.dv,1)} %, Δf ${fmt(r.df,2)} Hz, Δφ ${fmt(r.dp)}°. B vuelve a seguir la red`);
+}
+const LIM={dv:5,df:0.1,dp:20};
+function relay25(){const dv=(S.vI-S.vG)*100,df=S.fI-S.fG,dp=S.phi;const why=[];
+  if(Math.abs(dv)>LIM.dv)why.push(`ΔV ${fmt(dv,1)} % fuera de ±${LIM.dv} %`);
+  if(Math.abs(df)>LIM.df)why.push(`Δf ${fmt(df,2)} Hz fuera de ±${fmt(LIM.df,2)} Hz`);
+  if(Math.abs(dp)>LIM.dp)why.push(`Δφ ${fmt(dp)}° fuera de ±${LIM.dp}°`);
+  return {ok:!why.length,why,dv,df,dp};}
+
+/* ===================== Dibujo ===================== */
+const COL={ac:'var(--s2)',dc:'var(--s1)',isla:'var(--s6)',earth:'var(--s3)',off:'var(--off)'};
+const STC={tierra:'var(--s3)',detenido:'var(--off)',espera:'var(--muted)',bloqueado:'var(--warn)',statcom:'var(--accent)',dc:'var(--s1)'};
+function drawOV(){
+  const s=$('ov');s.innerHTML='';
+  const ln=(x1,y1,x2,y2,c,w=2.4)=>el('line',{x1,y1,x2,y2,stroke:c,'stroke-width':w,'stroke-linecap':'round'},s);
+  const tx=(x,y,t,a='middle',cls='axt',extra={})=>el('text',{x,y,'text-anchor':a,class:cls,...extra},s,t);
+  const gnd=(x,y,c)=>{ln(x,y,x,y+8,c,1.6);ln(x-8,y+8,x+8,y+8,c,1.6);ln(x-5,y+12,x+5,y+12,c,1.6);ln(x-2,y+16,x+2,y+16,c,1.6);};
+  const brk=(x,y,closed,c)=>{el('rect',{x:x-8,y:y-8,width:16,height:16,fill:closed?c:'var(--surface)',stroke:closed?c:'var(--ink)','stroke-width':1.6},s);};
+  const sw=(x1,y,x2,closed,c)=>{if(closed)ln(x1,y,x2,y,c);else{ln(x1,y,x1+4,y,'var(--ink)');el('line',{x1:x1+4,y1:y,x2:x2-2,y2:y-11,stroke:'var(--ink)','stroke-width':2.2},s);el('circle',{cx:x1+4,cy:y,r:2.2,fill:'var(--ink)'},s);}};
+  const esw=(x,y,closed,dir,c)=>{ // cuchilla de tierra desde (x,y) hacia abajo/arriba
+    const d=dir;ln(x,y,x,y+d*8,closed?c:'var(--ink)',1.6);
+    if(closed)ln(x,y+d*8,x,y+d*20,c,1.6);else el('line',{x1:x,y1:y+d*8,x2:x+9,y2:y+d*18,stroke:'var(--ink)','stroke-width':1.6},s);
+    const yy=y+d*20;ln(x-7,yy,x+7,yy,closed?c:'var(--ink)',1.6);ln(x-4,yy+d*3.5,x+4,yy+d*3.5,closed?c:'var(--ink)',1.6);};
+  // cable
+  const cx0=455,cx1=745;
+  for(const [p,y] of [['1',110],['2',330]]){
+    const v=cableV(p),c=v>5?COL.dc:cableEarth(p)?COL.earth:COL.off;
+    ln(cx0,y,cx1,y,c,4);
+    const pa=S.T['A'+p].p, ptx=poleTx(p);
+    tx(600,y-12,`Polo ${p} (${p==='1'?'+':'−'}) · ${v>5?(p==='1'?'+':'−')+fmt(v)+' kV':'sin tensión'}`,'middle','lbl',{fill:'var(--ink)'});
+    if(ptx&&Math.abs(pa)>5){const dir=pa>0?1:-1;for(let i=0;i<3;i++){const x=560+i*40;el('polygon',{points:`${x-6*dir},${y+12} ${x+6*dir},${y+17} ${x-6*dir},${y+22}`,fill:'var(--s1)'},s);}
+      tx(600,y+38,`${fmt(Math.abs(pa))} MW ${pa>0?'→':'←'}`,'middle','axt');}
+  }
+  ln(cx0,220,cx1,220,['1','2'].some(poleTx)?'var(--muted)':COL.off,2);tx(600,212,'retorno metálico','middle','axt');
+  tx(600,430,'cable submarino XLPE ±525 kV','middle','axt');
+  // estaciones
+  for(const stn of ['A','B']){
+    const m=stn==='A'?(x=>x):(x=>1200-x);
+    const gridOn=stn==='A'||S.gridB;
+    const busC=stn==='B'&&S.isla?COL.isla:(stn==='A'||S.gridB)?COL.ac:(['1','2'].some(p=>['bloqueado','statcom','dc'].includes(S.T['B'+p].state))?COL.ac:COL.off);
+    // red
+    ln(m(28),60,m(28),380,COL.ac,4);tx(m(28),48,`Red ${stn}`,'middle','lbl',{fill:'var(--ink)'});tx(m(28),396,'400 kV','middle','axt');
+    ln(m(28),220,m(52),220,COL.ac);brk(m(60),220,gridOn,COL.ac);ln(m(68),220,m(90),220,busC);
+    if(stn==='B')tx(m(60),262,S.isla?'isla':'int. de red','middle','axt');
+    ln(m(90),70,m(90),370,busC,4);
+    for(const [p,y] of [['1',110],['2',330]]){
+      const k=stn+p,t=S.T[k];
+      const cb=['bloqueado','statcom','dc'].includes(t.state)||(t.busy&&t.busy.to==='bloqueado');
+      const er=t.state==='tierra';
+      const acC=er?COL.earth:cb?(stn==='B'&&S.isla?COL.isla:COL.ac):COL.off;
+      const dcC=er?COL.earth:t.vconv>5?COL.dc:COL.off;
+      ln(m(90),y,m(122),y,busC);brk(m(130),y,cb,busC===COL.off?'var(--ink)':busC);
+      if(t.busy&&t.busy.to==='bloqueado'&&!t.busy.byp)tx(m(130),y+26,'R insertada','middle','axt',{fill:'var(--warn)'});
+      ln(m(138),y,m(160),y,acC);
+      el('circle',{cx:m(170),cy:y,r:11,fill:'none',stroke:acC,'stroke-width':2},s);el('circle',{cx:m(184),cy:y,r:11,fill:'none',stroke:acC,'stroke-width':2},s);
+      ln(m(195),y,m(240),y,acC);esw(m(218),y,er,p==='1'?1:-1,COL.earth);
+      // convertidor
+      const bx=stn==='A'?240:1200-240-112, by=y-38;
+      const sel=S.sel===k;
+      const sc=t.latched&&t.state==='espera'?'var(--crit)':(stn==='B'&&S.isla&&t.state==='dc')?COL.isla:STC[t.state];
+      if(sel)el('rect',{x:bx-6,y:by-6,width:124,height:88,rx:8,fill:'none',stroke:'var(--accent)','stroke-width':2,'stroke-dasharray':'5 3'},s);
+      el('rect',{x:bx,y:by,width:112,height:76,rx:5,fill:'var(--surface)',stroke:sc,'stroke-width':2.6},s);
+      el('line',{x1:bx+6,y1:by+70,x2:bx+106,y2:by+6,stroke:sc,'stroke-width':1,opacity:.35},s);
+      tx(bx+56,by+16,`Polo ${p} · ${stn}`,'middle','lbl bl',{fill:'var(--ink)'});
+      const SH={tierra:'A tierra',detenido:'Detenido',espera:'En espera',bloqueado:'Bloqueado',statcom:'STATCOM',dc:poleTx(p)?'Transmisión':'Conectado'};
+      const lbl=t.busy?'en secuencia…':(stn==='B'&&S.isla&&t.state==='dc'?'Isla':t.latched&&t.state==='espera'?'Disparado':SH[t.state]);
+      tx(bx+56,by+33,lbl,'middle','lbl bl',{fill:sc});
+      tx(bx+56,by+50,`${fmt(t.vconv)} kV · S${t.act}${t.sys[2-t.act]?'':'!'}`,'middle','bx');
+      tx(bx+56,by+66,`P${sgn(t.p)} Q${sgn(t.q)}`,'middle','bx');
+      el('rect',{x:bx-6,y:by-6,width:124,height:88,fill:'transparent',class:'hit','data-k':k},s);
+      // lado DC
+      const xd=stn==='A'?352:848;
+      ln(xd,y,m(380),y,dcC);sw(stn==='A'?380:788,y,stn==='A'?412:820,t.state==='dc',dcC===COL.off?'var(--ink)':dcC);
+      ln(m(412),y,cx0+(stn==='A'?0:290),y,cableV(p)>5?COL.dc:cableEarth(p)?COL.earth:COL.off);
+      esw(m(432),y,er,p==='1'?1:-1,COL.earth);
+      // neutro hacia el retorno metálico
+      const xn=stn==='A'?296:904, yn=p==='1'?by+76:by;
+      ln(xn,yn,xn,220,'var(--muted)',1.6);
+    }
+    ln(m(296),220,cx0+(stn==='A'?0:290),220,['1','2'].some(poleTx)?'var(--muted)':COL.off,2);
+    if(stn==='A')gnd(330,220,'var(--muted)');
+    tx(m(170),400,`Estación ${stn}`,'middle','lbl',{fill:'var(--ink)'});
+    tx(m(170),416,stn===S.master?'controla P':'controla V DC','middle','axt');
+    const L=S.loc[stn];tx(m(340),400,`Mando: ${posName[L]}`,'middle','axt',{fill:locOK(stn)?'var(--ok)':'var(--muted)'});
+  }
+  if(!S.telecom){tx(600,60,'⚠ sin telecomunicación entre estaciones','middle','lbl',{fill:'var(--crit)'});}
+  s.querySelectorAll('.hit').forEach(h=>h.addEventListener('click',()=>{S.sel=h.dataset.k;render();}));
+}
+function drawScope(){
+  const s=$('scope');s.innerHTML='';const c=75,r=62;
+  el('circle',{cx:c,cy:c,r,fill:'var(--bg)',stroke:'var(--rule)','stroke-width':1.5},s);
+  const a1=(-90-LIM.dp)*Math.PI/180,a2=(-90+LIM.dp)*Math.PI/180;
+  el('path',{d:`M${c},${c} L${c+r*Math.cos(a1)},${c+r*Math.sin(a1)} A${r},${r} 0 0 1 ${c+r*Math.cos(a2)},${c+r*Math.sin(a2)} Z`,fill:'color-mix(in srgb,var(--ok) 22%,transparent)',stroke:'var(--ok)'},s);
+  el('line',{x1:c,y1:c,x2:c,y2:c-r,stroke:'var(--s2)','stroke-width':3},s);
+  const a=(-90+S.phi)*Math.PI/180;
+  el('line',{x1:c,y1:c,x2:c+(r-4)*Math.cos(a),y2:c+(r-4)*Math.sin(a),stroke:'var(--s6)','stroke-width':3,'stroke-linecap':'round'},s);
+  el('circle',{cx:c,cy:c,r:4,fill:'var(--ink)'},s);
+  el('text',{x:c,y:146,'text-anchor':'middle',class:'axt'},s,'naranja red · violeta isla');
+}
+function meters(r){
+  const row=(lab,v,lim,max,unit,d)=>{const pct=x=>50+50*Math.max(-1,Math.min(1,x/max));
+    return `<div class="meter"><div style="display:flex;justify-content:space-between"><span>${lab}</span><span style="font-family:var(--mono);color:${Math.abs(v)<=lim?'var(--ok)':'var(--crit)'}">${sgn(v,d)} ${unit}</span></div><div class="bar"><i style="left:${pct(-lim)}%;right:${100-pct(lim)}%"></i><b style="left:${pct(v)}%"></b></div></div>`;};
+  $('meters').innerHTML=row('ΔV (isla − red)',r.dv,LIM.dv,15,'%',1)+row('Δf (isla − red)',r.df,LIM.df,0.4,'Hz',2)+row('Δφ',r.dp,LIM.dp,180,'°',0)
+    +`<div class="small">red: ${fmt(S.fG,2)} Hz · ${fmt(S.vG,3)} pu &nbsp; isla: ${fmt(S.fI,2)} Hz · ${fmt(S.vI,3)} pu</div>`;
+  const l=$('lamp');l.classList.toggle('on',r.ok);
+}
+function drawCharts(){
+  const h=S.hist,xs=h.t;if(hov)return;
+  const x1=S.t,x0=x1-600;
+  const all=h.pa.concat(h.pb).filter(v=>v!==null);const mx=Math.max(500,...all.map(Math.abs));const top=Math.ceil(mx*1.1/500)*500;
+  const g1=lineChart($('c1'),xs,[{c:'muted',data:h.pr,w:1.4,dash:true},{c:'s1',data:h.pa,short:'A'},{c:'s2',data:h.pb,short:'B'}],{x0,x1,y0:-top,y1:top,ystep:top>=2000?1000:500});
+  hoverLayer($('c1'),g1,xs,[{c:'s1',data:h.pa},{c:'s2',data:h.pb}],$('r1'),i=>`${clock(xs[i])} · P en A ${sgn(h.pa[i])} MW · P en B ${sgn(h.pb[i])} MW${h.pr[i]!==null?' · referencia '+sgn(h.pr[i])+' MW':''}`);
+  const g2=lineChart($('c2'),xs,[{c:'s1',data:h.v1,short:'P1'},{c:'s6',data:h.v2,short:'P2',dash:true}],{x0,x1,y0:0,y1:600,ystep:200});
+  hoverLayer($('c2'),g2,xs,[{c:'s1',data:h.v1},{c:'s6',data:h.v2}],$('r2'),i=>`${clock(xs[i])} · polo 1 ${fmt(h.v1[i])} kV · polo 2 ${fmt(h.v2[i])} kV`);
+}
+function tiles(){
+  const pa=S.T.A1.p+S.T.A2.p,pb=-(S.T.B1.p+S.T.B2.p);
+  const na=S.ev.filter(e=>!e.ack).length,n1=S.ev.filter(e=>!e.ack&&e.pri===1).length;
+  const tx=['1','2'].filter(poleTx);
+  const t=(cls,k,v,sub)=>`<div class="tile ${cls}"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${sub}</span></div>`;
+  $('tiles').innerHTML=
+    t('ac','Potencia en A',`${sgn(pa)} MW`,S.isla?'alimenta la isla de B':S.ramping?`rampa hacia ${sgn(S.pTarget)} MW`:`referencia ${sgn(S.pRef)} MW`)+
+    t('ac','Potencia en B',`${sgn(pb)} MW`,`pérdidas ${fmt(Math.abs(pa)-Math.abs(pb))} MW`)+
+    t(tx.length===2?'ok':tx.length?'warn':'','Configuración',tx.length===2?'Bipolar':tx.length?'Monopolar':'Sin transmisión',tx.length===1?`solo polo ${tx[0]} (máx. 1000 MW)`:tx.length===2?'2 × 1000 MW':'ningún polo conectado')+
+    t(S.telecom?'ok':'crit','Telecomunicación',S.telecom?'Sana':'Perdida',S.telecom?'2 caminos de fibra':'P congelada, sin rampas')+
+    t(S.isla?'warn':'ok','Red de B',S.isla?'Isla':S.gridB?'Conectada':'Abierta',S.isla?`${fmt(S.fI,2)} Hz · ${fmt(S.load)} MW`:`${fmt(S.fG,2)} Hz`)+
+    t(n1?'crit':na?'warn':'ok','Alarmas sin reconocer',String(na),`${clock(S.t)} · ×${S.speed}`);
+}
+function status(){
+  const st=$('status');let m,l='';
+  if(S.msg&&performance.now()<S.msg.until){m=S.msg.m;l=S.msg.l;}
+  else{
+    const k=S.sel,t=S.T[k];
+    const next=ORDER.filter(id=>CMD[id].from.includes(t.state));
+    if(t.busy)m=`Polo ${k[1]} de ${k[0]}: ${t.busy.txt} (faltan ${fmt(Math.max(0,t.busy.t),0)} s).`;
+    else if(t.latched&&t.state==='espera'){m=`Polo ${k[1]} de ${k[0]} disparado. Repare la causa, reponga el disparo y repita la secuencia.`;l='crit';}
+    else if(S.isla){const r=relay25();m=r.ok?'La isla está dentro de la ventana del relé 25: ya puede cerrar el interruptor de red de B.':`B alimenta su isla. Para volver a la red, ajuste f y V de la isla hasta entrar en la ventana: ${r.why[0]}.`;l=r.ok?'ok':'warn';}
+    else if(!S.telecom){m='Sin telecomunicación: la potencia queda congelada en su último valor, no se aceptan cambios de P y los enclavamientos que dependen de la otra estación quedan bloqueados.';l='crit';}
+    else if(['1','2'].every(poleTx))m=`Bipolo en transmisión. Ahora pruebe una rampa, una falla del sistema de control o la pérdida de la telecomunicación.`,l='ok';
+    else m=`Polo ${k[1]} de ${k[0]}: ${ST[t.state].toLowerCase()}. Próximos pasos posibles: ${next.map(id=>CMD[id].lbl.toLowerCase()).join(', ')}.`;
+  }
+  st.textContent=m;st.className='status '+l;
+}
+function panelSel(){
+  const k=S.sel,t=S.T[k];
+  $('seltitle').textContent=`Secuencias · polo ${k[1]} de la estación ${k[0]}`;
+  if(setH('selt',KEYS.map(x=>`<button type="button" data-k="${x}" aria-pressed="${x===k}">${x[0]} · polo ${x[1]}</button>`).join('')))
+  $('selt').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.sel=b.dataset.k;render();});
+  setH('selkv',`<span>Estado</span><span>${t.busy?'en secuencia hacia '+ST[t.busy.to].toLowerCase():ST[t.state]}${t.latched?' · disparo enclavado':''}</span>
+    <span>Control</span><span>sistema ${t.act} activo · sistema ${3-t.act} ${t.sys[2-t.act]?'en reserva caliente':'en falla'}</span>
+    <span>Refrigeración</span><span>${t.pumps[t.pumpOn]?'bomba '+(t.pumpOn+1)+' en servicio':'sin bombas'} · reserva ${t.pumps[1-t.pumpOn]?'disponible':'no disponible'}</span>`);
+  const sig=k+t.state+(!!t.busy)+t.latched;const seq=$('seq');const rebuild=_memo.seq!==sig;if(rebuild){_memo.seq=sig;seq.innerHTML='';}let firstAvail=null;
+  for(const id of ORDER){const c=CMD[id];const avail=c.from.includes(t.state)&&!t.busy;
+    if(rebuild){const b=document.createElement('button');b.type='button';b.textContent=c.lbl;b.disabled=!avail;
+    b.onclick=()=>{exec(id,k);render();};seq.appendChild(b);}if(avail&&!firstAvail&&id!=='detener'&&id!=='abrirCB'&&id!=='bloquear'&&id!=='cerrarT'&&id!=='desconectar')firstAvail=id;}
+  if(rebuild){const rb=document.createElement('button');rb.type='button';rb.textContent='Reponer disparo';rb.disabled=!t.latched;rb.onclick=()=>{if(authorized(k[0],'reponer'))reset(k);render();};seq.appendChild(rb);}
+  const pid=firstAvail||ORDER.find(id=>CMD[id].from.includes(t.state));
+  if(pid&&!t.busy){$('permt').textContent=`Permisivos de "${CMD[pid].lbl}"`;
+    setH('perm',cmdPerms(pid,k).map(([x,ok])=>`<li class="${ok?'y':'n'}"><b>${ok?'✓':'✗'}</b>${x}</li>`).join(''));}
+  else{$('permt').textContent='Permisivos';setH('perm','<li class="y"><b>…</b>secuencia en curso</li>');}
+}
+function panelMando(){
+  $('pos').value=S.pos;
+  setH('mandokv',['A','B'].map(s=>`<span>Estación ${s}</span><span style="color:${locOK(s)?'var(--ok)':'var(--ink)'}">${posName[S.loc[s]]}${locOK(s)?' (usted)':''}</span>`).join('')
+    +(S.req?`<span>Solicitud</span><span style="color:var(--warn)">${posName[S.req.from]} pide el mando de ${S.req.stn}</span>`:''));
+  const msig=S.pos+S.loc.A+S.loc.B+JSON.stringify(S.req);const box=$('mandobtn');if(_memo.mando===msig)return;_memo.mando=msig;box.innerHTML='';
+  const add=(txt,fn,cls='')=>{const b=document.createElement('button');b.type='button';b.textContent=txt;if(cls)b.className=cls;b.onclick=()=>{fn();render();};box.appendChild(b);};
+  const myStn=S.pos==='RCC'?null:S.pos[1];
+  for(const s of ['A','B']){
+    if(locOK(s))continue;
+    if(S.pos==='RCC'||myStn===s){
+      if(S.pos[0]==='L'&&myStn===s)add(`Tomar mando local de ${s}`,()=>{S.loc[s]=S.pos;S.req=null;log(s,2,`Mando tomado en forma local (prioridad de seguridad) en el gabinete de ${s}`);},'crit');
+      else add(`Solicitar mando de ${s}`,()=>{S.req={stn:s,from:S.pos};log(s,3,`${posName[S.pos]} solicita el mando de la estación ${s}`);});
+    }
+  }
+  if(S.req&&locOK(S.req.stn)){add(`Ceder mando de ${S.req.stn} a ${posName[S.req.from]}`,()=>{const r=S.req;S.loc[r.stn]=r.from;S.req=null;log(r.stn,3,`Mando de la estación ${r.stn} transferido a ${posName[r.from]}`);},'primary');
+    add('Rechazar solicitud',()=>{log(S.req.stn,3,'Solicitud de mando rechazada');S.req=null;});}
+  if(!box.children.length)box.innerHTML='<span class="small">Sin acciones de mando disponibles desde este lugar.</span>';
+}
+function panelCons(){
+  $('master').value=S.master;$('master').disabled=S.isla;
+  if(document.activeElement!==$('pord'))$('pord').value=S.pOrd;
+  if(document.activeElement!==$('vord'))$('vord').value=S.vOrd;
+  if(document.activeElement!==$('qa'))$('qa').value=S.qOrd.A;
+  if(document.activeElement!==$('qb'))$('qb').value=S.qOrd.B;
+  $('papply').disabled=S.isla||!S.telecom;$('phold').disabled=!S.ramping;
+  $('consh').textContent=S.isla?'En isla la potencia la fija la carga de B y A controla la tensión DC.':
+    `Las órdenes de P las acepta el lugar que tiene el mando de la estación ${S.master}; las de Q, el de cada estación. Con un solo polo en transmisión, la potencia se limita a 1000 MW.`;
+  $('islapanel').classList.toggle('hidden',!S.isla);
+  if(S.isla){for(const [id,v,d] of [['fi',S.fIord,2],['vi',S.vIord,2],['load',S.load,0]])if(document.activeElement!==$(id))$(id).value=v.toFixed(d);
+    drawScope();meters(relay25());}
+  $('islaok').checked=S.islaOk;
+}
+function panelEv(){
+  if(!setH('evb',S.ev.slice(0,120).map((e,i)=>`<tr class="p${e.pri}${e.ack?'':' na'}" data-i="${i}"><td class="t">${clock(e.t)}</td><td>${e.stn}</td><td class="m">${e.m}</td></tr>`).join('')))return;
+  $('evb').querySelectorAll('tr.na').forEach(r=>r.onclick=()=>{S.ev[+r.dataset.i].ack=true;render();});
+}
+const _memo={};function setH(id,h){if(_memo[id]!==h){_memo[id]=h;$(id).innerHTML=h;return true;}return false;}
+function render(){drawOV();tiles();status();panelSel();panelMando();panelCons();panelEv();drawCharts();}
+
+/* ===================== Escenarios ===================== */
+function setState(list,state,v){for(const k of list){const t=S.T[k];t.state=state;t.vconv=v;}}
+function warm(sec){const sp=S.speed;for(let i=0;i<sec*10;i++)step(0.1);S.speed=sp;}
+const PRE={
+  base:['Todo a tierra',()=>{}],
+  listo:['Bloqueados, listos',()=>{setState(KEYS,'bloqueado',0.7*VN);log('—',3,'Escenario: los cuatro convertidores energizados y bloqueados');}],
+  transmision:['Transmisión 1200 MW',()=>{setState(KEYS,'dc',VN);S.pOrd=1200;S.pRef=1200;S.pTarget=1200;for(const p of ['1','2']){S.T['A'+p].p=600;}log('—',3,'Escenario: bipolo en transmisión, 1200 MW de A hacia B');warm(30);}],
+  isla:['Isla en B',()=>{setState(KEYS,'dc',VN);S.pOrd=600;S.pRef=600;S.pTarget=600;S.T.A1.p=300;S.T.A2.p=300;warm(20);S.load=500;gridTripB();warm(20);}],
+  'falla-control':['Falla del control',()=>{setState(KEYS,'dc',VN);S.pOrd=1200;S.pRef=1200;S.pTarget=1200;S.T.A1.p=600;S.T.A2.p=600;warm(20);S.sel='A1';failCtrl('A1');warm(10);}],
+  'sin-telecom':['Sin telecomunicación',()=>{setState(KEYS,'dc',VN);S.pOrd=1000;S.pRef=1000;S.pTarget=1000;S.T.A1.p=500;S.T.A2.p=500;warm(20);telecomToggle();warm(10);}],
+  mando:['Mando en otro lugar',()=>{setState(KEYS,'dc',VN);S.pOrd=800;S.pRef=800;S.pTarget=800;S.T.A1.p=400;S.T.A2.p=400;warm(20);S.loc={A:'SA',B:'SB'};S.pos='RCC';log('—',3,'Escenario: usted opera desde el centro remoto; las estaciones tienen el mando en sus salas');}],
+};
+function load(k){fresh();if(!PRE[k])k='base';log('—',3,'Inicio del simulador');PRE[k][1]();S.msg=null;
+  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));render();}
+
+/* ===================== Interfaz ===================== */
+function build(){
+  for(const k in PRE){const b=document.createElement('button');b.type='button';b.textContent=PRE[k][0];b.dataset.k=k;b.onclick=()=>{history.replaceState(null,'','#'+k);load(k);};$('presets').appendChild(b);}
+  for(const v of [1,10,30]){const b=document.createElement('button');b.type='button';b.textContent='×'+v;b.dataset.v=v;b.onclick=()=>{S.speed=v;syncSpeed();};$('speed').appendChild(b);}
+  $('pause').onclick=()=>{S.paused=!S.paused;$('pause').textContent=S.paused?'Seguir':'Pausa';$('pause').setAttribute('aria-pressed',String(S.paused));};
+  $('pos').onchange=e=>{S.pos=e.target.value;log('—',3,`El operador pasa a ${posName[S.pos]}`);render();};
+  $('master').onchange=e=>{const v=e.target.value;
+    if(!authorized('A','cambiar estación maestra')||!authorized('B','cambiar estación maestra')){render();return;}
+    if(['1','2'].some(poleTx)&&Math.abs(S.T.A1.p+S.T.A2.p)>50){flash('Cambie la estación que controla P con la potencia en cero.','warn');log('—',3,'Cambio de estación maestra rechazado: potencia distinta de cero');render();return;}
+    S.master=v;log('—',3,`Estación ${v} controla P; ${v==='A'?'B':'A'} controla V DC`);render();};
+  $('papply').onclick=()=>{if(!authorized(S.master,'orden de P'))return render();
+    if(!S.telecom){log('—',3,'Orden de P rechazada: sin telecomunicación');return render();}
+    let v=+$('pord').value;if(!isFinite(v))v=0;v=Math.max(-2000,Math.min(2000,Math.round(v)));S.pOrd=v;S.ramp=+$('ramp').value;S.pTarget=v;S.ramping=true;
+    log(S.master,3,`Rampa iniciada hacia ${sgn(v)} MW a ${S.ramp} MW/min`);if(!['1','2'].some(poleTx))flash('Rampa aceptada, pero ningún polo está en transmisión: la potencia aparecerá al conectar los dos extremos de un polo.','');render();};
+  $('phold').onclick=()=>{if(!authorized(S.master,'detener rampa'))return render();S.ramping=false;S.pTarget=S.pRef;S.pOrd=Math.round(S.pRef);log(S.master,3,`Rampa detenida en ${sgn(S.pRef)} MW`);render();};
+  $('vapply').onclick=()=>{const s=vStation();if(!authorized(s,'orden de V DC'))return render();let v=+$('vord').value;v=Math.max(480,Math.min(540,v||525));S.vOrd=v;log(s,3,`Orden de V DC: ${fmt(v)} kV`);render();};
+  $('qapply').onclick=()=>{for(const s of ['A','B']){const v=Math.max(-600,Math.min(600,+$('q'+s.toLowerCase()).value||0));if(v!==S.qOrd[s]){if(!locOK(s)){authorized(s,'orden de Q');continue;}S.qOrd[s]=v;log(s,3,`Orden de Q: ${sgn(v)} Mvar`);}}render();};
+  $('iapply').onclick=()=>{if(!authorized('B','consignas de la isla'))return render();S.fIord=Math.max(49,Math.min(51,+$('fi').value||50));S.vIord=Math.max(0.9,Math.min(1.1,+$('vi').value||1));log('B',3,`Consignas de la isla: ${fmt(S.fIord,2)} Hz, ${fmt(S.vIord,2)} pu`);render();};
+  $('lapply').onclick=()=>{S.load=Math.max(100,Math.min(900,+$('load').value||500));log('B',3,`La carga de la isla pasa a ${fmt(S.load)} MW`);render();};
+  $('closegrid').onclick=()=>{closeGrid();render();};
+  $('ackall').onclick=()=>{S.ev.forEach(e=>e.ack=true);render();};
+  $('islaok').onchange=e=>{S.islaOk=e.target.checked;log('B',3,`Modo isla ${S.islaOk?'habilitado':'deshabilitado'}`);};
+  const F=[['Falla del sistema de control activo',()=>failCtrl(S.sel)],['Disparar bomba en servicio',()=>failPump(S.sel)],['Reparar control y bombas',()=>repair(S.sel)],
+    ['Perder / recuperar telecomunicación',telecomToggle],['Abrir interruptor de red en B',gridTripB]];
+  for(const [t,fn] of F){const b=document.createElement('button');b.type='button';b.textContent=t;if(/Falla|Disparar|Abrir|Perder/.test(t))b.className='crit';b.onclick=()=>{fn();render();};$('faults').appendChild(b);}
+}
+function syncSpeed(){document.querySelectorAll('#speed button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===S.speed)));}
+build();
+load(location.hash.slice(1)||'base');syncSpeed();
+addEventListener('hashchange',()=>{load(location.hash.slice(1));syncSpeed();});
+let tick=0;
+setInterval(()=>{if(S.paused)return;const n=S.speed;for(let i=0;i<n;i++)step(0.1);tick++;
+  drawOV();tiles();status();if(tick%3===0){panelSel();panelMando();panelCons();panelEv();drawCharts();} else if(S.isla){drawScope();meters(relay25());}},100);
+</script>
+</body>
+</html>
