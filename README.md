@@ -2,6 +2,13 @@
 
 Capítulos de un posible libro sobre transmisión HVDC, cada uno con sus simuladores interactivos.
 
+## Capítulo 8 · El proceso de commissioning
+
+- **Capítulo en PDF:** [docs/capitulo-8-proceso-de-commissioning.pdf](docs/capitulo-8-proceso-de-commissioning.pdf)
+- **Simulador:** [Planificador de commissioning](https://ajrcjf-web.github.io/hvdc-de-hoy/planificador.html), con su [guía de uso en PDF](docs/guia-simulador-planificador.pdf). Escenarios: `#base`, `#energia-limitada`, `#falla-repetir`, `#cable-tarde`, `#offshore`.
+
+![Simulador planificador de commissioning](docs/captura-planificador.jpg)
+
 ## Capítulo 7 · Fallas y protecciones en HVDC
 
 - **Capítulo en PDF:** [docs/capitulo-7-fallas-y-protecciones.pdf](docs/capitulo-7-fallas-y-protecciones.pdf)
@@ -75,7 +82,7 @@ Los costos, resistencias y anchos de franja son valores típicos ilustrativos, n
 
 ## Uso
 
-Cada simulador es una sola página HTML sin dependencias de compilación: abrir `index.html`, `topologias.html`, `multiterminal.html`, `mmc.html`, `precarga.html`, `hmi.html`, `pq.html` o `fallas.html` en el navegador o publicarlo con GitHub Pages (rama `main`, carpeta raíz).
+Cada simulador es una sola página HTML sin dependencias de compilación: abrir `index.html`, `topologias.html`, `multiterminal.html`, `mmc.html`, `precarga.html`, `hmi.html`, `pq.html`, `fallas.html` o `planificador.html` en el navegador o publicarlo con GitHub Pages (rama `main`, carpeta raíz).
 
 ## Licencia
 

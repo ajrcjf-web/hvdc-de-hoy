@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planificador de commissioning de un enlace HVDC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --ink:#18222d; --muted:#5b6876; --rule:#d5dbe1;
+  --accent:#0b6a8f; --accent-soft:#dcedf4;
+  --ok:#2c7a4b; --warn:#b26a00; --crit:#c0342b; --off:#9aa5b0;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#6b3fa0;
+  --display:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11171d; --surface:#1a222b; --ink:#e6ebf0; --muted:#97a4b1; --rule:#2e3944;
+    --accent:#5cb8dc; --accent-soft:#1d3a48;
+    --ok:#5fbf85; --warn:#e3a13c; --crit:#f0746a; --off:#5d6a77;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#b99be6;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11171d; --surface:#1a222b; --ink:#e6ebf0; --muted:#97a4b1; --rule:#2e3944;
+  --accent:#5cb8dc; --accent-soft:#1d3a48;
+  --ok:#5fbf85; --warn:#e3a13c; --crit:#f0746a; --off:#5d6a77;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#b99be6;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:1260px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:14px}
+header.top{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
+.crumbs{font-size:13px;color:var(--muted)} .crumbs a{color:var(--accent)}
+h1{font-family:var(--display);font-size:26px;font-weight:600;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:14px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin:0;color:var(--muted)}
+h3{font-size:13px;font-weight:600;margin:0}
+.formula{font-family:var(--mono);font-size:14px;color:var(--muted)} .formula b{color:var(--ink);font-weight:600}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:14px 16px}
+.col{display:flex;flex-direction:column;gap:10px}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:14px;align-items:start}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:13px;padding:6px 12px;border-radius:4px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer}
+button:hover{background:var(--accent-soft)}
+button[aria-pressed="true"],button.primary{background:var(--accent);color:var(--surface)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.row label{font-size:14px}
+.row output{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}
+.row input[type=range]{grid-column:1/-1}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0;height:22px}
+select{font:inherit;font-size:14px;padding:4px 6px;border:1px solid var(--rule);border-radius:4px;background:var(--surface);color:var(--ink);max-width:100%}
+.lab{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.hint{font-size:12px;color:var(--muted);margin:0}
+.status{font-size:14px;padding:8px 12px;border-radius:4px;background:var(--accent-soft);border-left:4px solid var(--accent)}
+.status.crit{border-left-color:var(--crit)} .status.warn{border-left-color:var(--warn)} .status.ok{border-left-color:var(--ok)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--rule);border-left:4px solid var(--rule);border-radius:6px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;min-width:0;background:var(--surface)}
+.tile .k{font-size:12px;color:var(--muted)}
+.tile .v{font-family:var(--mono);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile .s{font-size:12px;color:var(--muted)}
+.tile.ok{border-left-color:var(--ok)} .tile.warn{border-left-color:var(--warn)} .tile.crit{border-left-color:var(--crit)} .tile.ac{border-left-color:var(--accent)}
+svg{width:100%;height:auto;display:block}
+.chart{display:flex;flex-direction:column;gap:4px}
+.chart svg{touch-action:none}
+.clegend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted)}
+.clegend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.clegend i.dash{border-top-style:dashed}
+.clegend b.sw{display:inline-block;width:14px;height:10px;vertical-align:middle;margin-right:6px;opacity:.5}
+.readout{font-family:var(--mono);font-size:12px;color:var(--muted);min-height:18px;font-variant-numeric:tabular-nums}
+.gridl{stroke:var(--rule);stroke-width:1} .zero{stroke:var(--muted);stroke-width:1}
+.axt{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.endl{font-family:var(--body);font-size:11px;fill:var(--ink)}
+.cross{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}
+.lbl{font-family:var(--body);font-size:12px;font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.eq{font-family:var(--mono);font-size:14px;background:var(--bg);border-radius:4px;padding:8px 10px;line-height:1.7;overflow-x:auto;white-space:nowrap}
+.eq b{color:var(--accent)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.notes p{margin:6px 0 0;font-size:14px;color:var(--muted);max-width:65ch}
+@media (max-width:940px){.main{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.ctrl{display:flex;flex-direction:column;gap:12px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{font-size:12.5px;padding:4px 9px}
+.tile.crit{border-left-color:var(--crit)} .tile.warn{border-left-color:var(--warn)} .tile.ok{border-left-color:var(--ok)}
+#sch{width:100%;display:block}
+.tiles6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+@media (max-width:1000px){.tiles6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.tiles6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#sl{width:100%;display:block}
+.small{font-size:12px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lab select{font:inherit;font-size:13px}
+table.pt{border-collapse:collapse;width:100%;font-size:12.5px}
+table.pt th,table.pt td{padding:3px 6px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+table.pt td.s{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.st-0{color:var(--muted)}.st-1{color:var(--warn);font-weight:600}.st-2{color:var(--crit);font-weight:700}.st-3{color:var(--accent)}
+.ev{max-height:260px;overflow:auto;border:1px solid var(--rule);border-radius:4px}
+.ev table{border-collapse:collapse;width:100%;font-size:12.5px}
+.ev th{position:sticky;top:0;background:var(--bg);text-align:left;color:var(--muted);font-weight:600;padding:4px 8px;border-bottom:1px solid var(--rule)}
+.ev td{padding:3px 8px;border-bottom:1px solid var(--rule)}
+.ev td.t{font-family:var(--mono);white-space:nowrap;color:var(--muted)}
+.ev tr.p1 td.m{color:var(--crit);font-weight:600}.ev tr.p2 td.m{color:var(--warn);font-weight:600}
+.ev tr.fut{display:none}
+.charts2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.charts2{grid-template-columns:1fr}}
+.gantt{width:100%;display:block}
+.gantt text{font-family:var(--body);font-size:12px;fill:var(--ink)}
+.gantt .ax{fill:var(--muted);font-size:11px}
+.gantt .win{fill:var(--ok);opacity:.13}
+.gantt .bar{fill:var(--s1);opacity:.85}
+.gantt .bar.cr{fill:var(--crit);opacity:.9}
+.gantt .ghost{fill:none;stroke:var(--muted);stroke-dasharray:3 3;stroke-width:1}
+.gantt .slk{stroke:var(--s1);stroke-width:2;opacity:.6}
+.gantt .cur{stroke:var(--accent);stroke-width:1}
+.gantt .lbl.cr{fill:var(--crit);font-weight:600}
+.gantt .ct{stroke:var(--warn);stroke-dasharray:6 4;stroke-width:1.5}
+table.tk{border-collapse:collapse;width:100%;font-size:12.5px}
+table.tk th,table.tk td{padding:3px 6px;border-bottom:1px solid var(--rule);text-align:left;white-space:nowrap}
+table.tk td.small{white-space:normal;min-width:140px}
+table.tk td.n{font-family:var(--mono);text-align:right}
+table.tk tr.cr td:first-child{color:var(--crit);font-weight:600}
+table.tk button{font-size:12px;padding:1px 7px}
+.pl{max-height:240px;overflow:auto;border:1px solid var(--rule);border-radius:4px}
+.pl table{border-collapse:collapse;width:100%;font-size:12.5px}
+.pl th{position:sticky;top:0;background:var(--bg);text-align:left;color:var(--muted);font-weight:600;padding:4px 8px;border-bottom:1px solid var(--rule)}
+.pl td{padding:3px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+.pl tr.closed td{color:var(--off);text-decoration:line-through}
+.cat{display:inline-block;min-width:18px;text-align:center;border-radius:9px;font-weight:700;font-size:11.5px;padding:0 5px}
+.cat.A{background:var(--crit);color:var(--surface)}.cat.B{background:var(--warn);color:var(--surface)}.cat.C{background:var(--ok);color:var(--surface)}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.lg span::before{content:"";display:inline-block;width:14px;height:10px;margin-right:5px;vertical-align:-1px;border-radius:2px;background:var(--c)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="col" style="gap:2px"><span class="crumbs">Capítulo 8 · El proceso de commissioning · <a href="index.html">simuladores del libro</a> · <a href="docs/capitulo-8-proceso-de-commissioning.pdf">capítulo en PDF</a></span>
+    <h1>Planificador de commissioning de un enlace HVDC</h1></div>
+    <div class="formula">plan → prueba → registro → aceptación · <b>un atraso solo mueve la entrega si está en la ruta crítica</b></div>
+  </header>
+  <div class="tiles6" id="tiles"></div>
+  <div class="main">
+    <div class="col" style="gap:14px">
+      <section class="panel col" style="gap:8px" aria-label="Diagrama de Gantt">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h2>Programa de pruebas de sistema · bipolo ±525 kV, 2000 MW</h2><span class="small" id="readout">Pase el cursor sobre el diagrama.</span></div>
+        <svg class="gantt" id="gantt" role="img" aria-label="Diagrama de Gantt del programa de pruebas"></svg>
+        <div class="lg"><span style="--c:var(--crit)">ruta crítica</span><span style="--c:var(--s1)">con holgura (la línea fina es la holgura)</span><span style="--c:color-mix(in srgb,var(--ok) 30%,transparent)">ventana de energía</span><span style="--c:transparent;outline:1px dashed var(--muted)">plan del escenario</span><span style="--c:var(--warn)">fecha contractual</span></div>
+      </section>
+      <section class="panel col" style="gap:8px" aria-label="Pruebas">
+        <h2>Pruebas, prerrequisitos y turnos extra</h2>
+        <div style="overflow:auto"><table class="tk" id="tk"></table></div>
+        <p class="small">Cada turno extra acorta una prueba un día (como máximo un 25 % de su duración). Hay un presupuesto limitado de turnos: úselos donde muevan la entrega.</p>
+      </section>
+      <section class="panel col" style="gap:8px" aria-label="Pendientes">
+        <h2>Lista de pendientes (punch list) y no conformidades</h2>
+        <div class="pl"><table><thead><tr><th>N.º</th><th>Cat.</th><th>Descripción</th><th></th></tr></thead><tbody id="pl"></tbody></table></div>
+        <p class="small">A: impide la entrega. B: debe cerrarse antes de la aceptación. C: puede quedar para la garantía. Categorías de ejemplo.</p>
+      </section>
+    </div>
+    <div class="col" style="gap:14px">
+      <section class="panel col" style="gap:8px" aria-label="Escenarios"><h2>Escenarios</h2><div class="btns" id="presets"></div><p class="small" id="desc"></p></section>
+      <section class="panel col" style="gap:8px" aria-label="Eventos">
+        <h2>Eventos</h2>
+        <label class="lab">Prueba afectada <select id="evtask"></select></label>
+        <div class="btns">
+          <button type="button" id="evfail">La prueba falla</button>
+          <button type="button" id="evcable">El cable llega tarde</button>
+          <button type="button" id="evwin">Se cancela una ventana</button>
+          <button type="button" id="evminor">Hallazgo menor</button>
+        </div>
+      </section>
+      <section class="panel col" style="gap:8px" aria-label="Estrategias">
+        <h2>Estrategias</h2>
+        <div class="btns">
+          <button type="button" id="oprp" aria-pressed="false">Round power en el calentamiento</button>
+          <button type="button" id="opst" aria-pressed="false">Pruebas de A adelantadas en modo STATCOM</button>
+        </div>
+        <p class="small" id="opnote">Round power: el calentamiento no necesita ventana de energía, pero no demuestra los 2000 MW en un sentido. Las pruebas adelantadas en A solo están disponibles en el escenario de estación marina.</p>
+      </section>
+      <section class="panel col" style="gap:8px" aria-label="Registro">
+        <h2>Registro de decisiones y eventos</h2>
+        <div class="ev"><table><thead><tr><th>Día</th><th>Evento</th></tr></thead><tbody id="log"></tbody></table></div>
+      </section>
+    </div>
+  </div>
+  <section class="notes">
+    <div class="panel"><h2>Cómo usarlo</h2><p>Elija un escenario y mire la ruta crítica en rojo. Provoque eventos (una prueba que falla, el cable que llega tarde, una ventana cancelada) y vea si mueven la fecha de entrega. Use los turnos extra y las estrategias para recuperar el programa, y cierre los pendientes A: con alguno abierto no se puede entregar. Compare siempre con la línea de la fecha contractual.</p></div>
+    <div class="panel"><h2>Qué simula</h2><p>El programa de pruebas de sistema del bipolo de ejemplo, desde la primera energización hasta el final de la operación de prueba, como una red de tareas con prerrequisitos. Cada prueba empieza cuando terminaron las anteriores; la de alta potencia y calentamiento, además, tiene que caber entera dentro de una ventana de energía acordada con los operadores de red. La holgura se calcula hacia atrás desde el final.</p></div>
+    <div class="panel"><h2>Qué deja fuera</h2><p>El precommissioning y las subsystem tests, que se suponen terminados; los recursos (personas, equipos de prueba) salvo los turnos extra; los costos; las pruebas individuales dentro de cada bloque; la negociación real de ventanas. Las duraciones son ilustrativas y no representan ningún proyecto ni proveedor.</p></div>
+  </section>
+</div>
+<script>
+const BASE=[
+ {id:'EA',n:'Energización A',d:6,pre:[],st:'A'},
+ {id:'TA',n:'Pruebas de terminal A',d:12,pre:['EA'],st:'A'},
+ {id:'EB',n:'Energización B',d:6,pre:[],st:'B'},
+ {id:'TB',n:'Pruebas de terminal B',d:16,pre:['EB'],st:'B'},
+ {id:'CP',n:'Pruebas del cable (proveedor)',d:16,pre:[],st:'cable'},
+ {id:'EC',n:'Energización del cable',d:2,pre:['TA','TB','CP'],st:'A+B'},
+ {id:'TM',n:'Transmisión monopolar',d:10,pre:['EC'],st:'A+B'},
+ {id:'TP',n:'Transmisión bipolar',d:8,pre:['TM'],st:'A+B'},
+ {id:'AP',n:'Escalones de potencia',d:8,pre:['TP'],st:'A+B'},
+ {id:'HR',n:'Alta potencia y calentamiento',d:3,pre:['AP'],st:'A+B',win:true},
+ {id:'OI',n:'Operación e integración',d:8,pre:['HR'],st:'A+B'},
+ {id:'CE',n:'Calidad de energía',d:5,pre:['HR'],st:'A+B'},
+ {id:'OP',n:'Operación de prueba',d:19,pre:['OI','CE'],st:'dueño'}];
+const SC={
+ 'base':{t:'Programa base',c:80,w:[[46,58]],desc:'El programa del capítulo: las pruebas de terminal de B y la energización del cable fijan la ruta crítica; la ventana de energía alcanza para el calentamiento.'},
+ 'energia-limitada':{t:'Energía limitada',c:80,w:[[44,47],[70,76]],desc:'El operador de red solo ofrece una ventana corta antes de que el calentamiento esté listo y otra mucho después. Pruebe la estrategia de round power.'},
+ 'falla-repetir':{t:'Prueba que hay que repetir',c:80,w:[[46,58]],fail:{TB:4},desc:'El primer desbloqueo de B falló por un error en una señal de medición: la corrección y la repetición agregan cuatro días a las pruebas de terminal de B. Recupere con turnos extra.'},
+ 'cable-tarde':{t:'Cable que llega tarde',c:80,w:[[46,58]],cable:8,desc:'El proveedor del cable termina sus pruebas ocho días tarde. ¿Cuánto se mueve la entrega? Mire la holgura que tenía el cable.'},
+ 'offshore':{t:'Estación marina',c:100,w:[[60,64],[72,76],[95,100]],off:true,desc:'B es una estación marina: su plataforma queda instalada y conectada el día 18, el trabajo en turnos alarga sus pruebas y la alta potencia depende de los aerogeneradores y del viento. Pruebe adelantar pruebas en A en modo STATCOM.'}};
+const BUDGET=6, FAILSEQ=[3,4,2,5];
+let S={};
+function load(key){
+  const sc=SC[key]||SC.base; S={key:SC[key]?key:'base',sc,tasks:BASE.map(t=>({...t,add:0,cr:0,min:0})),w:sc.w.map(x=>x.slice()),rp:false,st:false,punch:[],log:[],fi:0,np:0,minor:0};
+  const T=id=>S.tasks.find(t=>t.id===id);
+  if(sc.off){T('EB').min=18;T('EB').d=8;T('TB').d=21;T('EB').n='Energización B (plataforma)';T('TB').n='Pruebas de terminal B (plataforma)';}
+  if(sc.fail)for(const k in sc.fail){T(k).add+=sc.fail[k];addPunch('A','No conformidad en '+T(k).n+': primer desbloqueo fallido por una señal de medición; corregir y repetir',k);}
+  if(sc.cable){T('CP').add+=sc.cable;}
+  S.plan=sched().map(r=>({...r}));
+  // el plan del escenario es el programa antes de eventos de carga
+  if(sc.fail||sc.cable){const s0=S.tasks.map(t=>({...t}));S.tasks.forEach(t=>{t.add=0});S.plan=sched().map(r=>({...r}));S.tasks=s0;}
+  logE(0,'Escenario: '+sc.t+'. Fecha contractual: día '+sc.c+'.');
+  if(sc.fail)logE(0,'Falla del primer desbloqueo de B: +4 días a sus pruebas de terminal.');
+  if(sc.cable)logE(0,'El proveedor del cable anuncia 8 días de atraso.');
+  document.getElementById('desc').textContent=sc.desc;
+  document.getElementById('opst').disabled=!sc.off;
+  render();
+}
+function dur(t){let d=t.d+t.add-t.cr;if(S.st&&(t.id==='TM'))d-=3;if(S.st&&t.id==='TP')d-=2;return Math.max(1,d);}
+function maxCr(t){return Math.floor(0.25*(t.d+t.add));}
+function needsWin(t){return t.win&&!(S.rp&&t.id==='HR');}
+function tasksAll(){const a=S.tasks.slice();if(S.st){const i=a.findIndex(t=>t.id==='TA');a.splice(i+1,0,{id:'SA',n:'STATCOM y calentamiento con reactiva en A',d:4,pre:['TA'],st:'A',add:0,cr:0,min:0,extra:true});}return a;}
+function sched(){
+  const a=tasksAll(),R={};
+  for(const t of a){
+    let es=t.min,drv='inicio';
+    for(const p of t.pre){const r=R[p];if(r.ef>es){es=r.ef;drv='pre';}}
+    const d=dur(t);let nw=false;
+    if(needsWin(t)){
+      let s=null;for(const [w0,w1] of S.w.slice().sort((x,y)=>x[0]-y[0])){const c=Math.max(es,w0);if(c+d<=w1){s=c;break;}}
+      if(s===null){nw=true;s=es;}else if(s>es){drv='ventana';}
+      es=s;
+    }
+    R[t.id]={id:t.id,n:t.n,es,ef:es+d,d,drv,nw,win:needsWin(t),pre:t.pre,st:t.st,extra:t.extra};
+  }
+  const order=a.map(t=>t.id),end=Math.max(...order.map(i=>R[i].ef));
+  for(const i of order)R[i].lf=end;
+  for(const i of order.slice().reverse()){const r=R[i];const succ=order.filter(j=>R[j].pre.includes(i));
+    if(succ.length)r.lf=Math.min(...succ.map(j=>R[j].win?R[j].es:R[j].lf-R[j].d));
+    r.ls=r.win?r.es:r.lf-r.d; r.sl=Math.max(0,r.ls-r.es);}
+  // ruta crítica: hacia atrás desde la última
+  const cr=new Set(),q=order.filter(i=>R[i].ef===end);let winDrv=false;
+  while(q.length){const i=q.pop();if(cr.has(i))continue;cr.add(i);const r=R[i];if(r.drv==='ventana'){winDrv=true;continue;}for(const p of r.pre)if(R[p].ef===r.es)q.push(p);}
+  return order.map(i=>({...R[i],cr:cr.has(i),winDrv}));
+}
+function addPunch(c,txt,task){S.np++;S.punch.push({n:S.np,c,txt,task,open:true});}
+function logE(day,txt){S.log.unshift({day,txt});}
+function crUsed(){return S.tasks.reduce((s,t)=>s+t.cr,0);}
+function curDay(){return 0;}
+let lastSig='';
+function render(){
+  const R=sched(),end=Math.max(...R.map(r=>r.ef)),noWin=R.some(r=>r.nw);
+  const A=S.punch.filter(p=>p.open&&p.c==='A').length,B=S.punch.filter(p=>p.open&&p.c==='B').length,C=S.punch.filter(p=>p.open&&p.c==='C').length;
+  const late=end-S.sc.c, crN=R.filter(r=>r.cr).length;
+  let estado,ec;
+  if(noWin){estado='Sin ventana';ec='crit';}else if(A){estado='Bloqueada';ec='crit';}else if(B){estado='Entrega con B abiertos';ec='warn';}else{estado='Se puede entregar';ec='ok';}
+  const tiles=[
+   ['Entrega (fin de la operación de prueba)',noWin?'—':'día '+end,'contractual: día '+S.sc.c,noWin?'crit':late>0?'crit':'ok'],
+   ['Atraso respecto del contrato',noWin?'—':(late>0?'+':'')+late+' días',late>0?'hay que recuperar':'dentro del plazo',late>0?'crit':'ok'],
+   ['Ruta crítica',crN+' pruebas',R[0].winDrv?'la ventana de energía manda':'la mandan los prerrequisitos',R[0].winDrv?'warn':'ac'],
+   ['Turnos extra',crUsed()+' / '+BUDGET,'días de prueba acortados',crUsed()>=BUDGET?'warn':'ac'],
+   ['Pendientes abiertos','A '+A+' · B '+B+' · C '+C,'A impide entregar',A?'crit':B?'warn':'ok'],
+   ['Estado',estado,noWin?'una prueba no cabe en ninguna ventana':A?'cerrar los pendientes A':'según la lista de pendientes',ec]];
+  document.getElementById('tiles').innerHTML=tiles.map(t=>`<div class="tile ${t[3]}"><span class="k">${t[0]}</span><span class="v">${t[1]}</span><span class="s">${t[2]}</span></div>`).join('');
+  drawGantt(R,end);
+  // tabla de tareas (memoizada)
+  const sig=JSON.stringify(R.map(r=>[r.id,r.es,r.ef,r.sl,r.cr]))+crUsed()+S.st;
+  if(sig!==lastSig){lastSig=sig;
+    const tk=document.getElementById('tk');
+    tk.innerHTML='<tr><th>Prueba</th><th>Estación</th><th>Prerrequisitos</th><th>Inicio</th><th>Fin</th><th>Duración</th><th>Holgura</th><th>Turnos</th></tr>'+R.map(r=>{const t=S.tasks.find(x=>x.id===r.id);
+      const pre=r.pre.map(p=>(R.find(x=>x.id===p)||{n:p}).n.replace(/ \(.*\)/,'')).join(', ')||'—';
+      const b=t?`<button type="button" data-cr="${r.id}" data-v="-1" aria-label="Quitar turno">−</button> ${t.cr} <button type="button" data-cr="${r.id}" data-v="1" aria-label="Agregar turno">+</button>`:'—';
+      return `<tr class="${r.cr?'cr':''}"><td>${r.n}${r.win?' ⚡':''}</td><td>${r.st}</td><td class="small">${pre}</td><td class="n">${r.es}</td><td class="n">${r.ef}</td><td class="n">${r.d}</td><td class="n">${r.cr?'0 (crítica)':r.sl}</td><td>${b}</td></tr>`}).join('');
+    const sel=document.getElementById('evtask'),v=sel.value;
+    sel.innerHTML=R.filter(r=>r.id!=='OP'&&!r.extra).map(r=>`<option value="${r.id}">${r.n}</option>`).join('');if(v)sel.value=v;
+  }
+  document.getElementById('pl').innerHTML=S.punch.length?S.punch.map(p=>`<tr class="${p.open?'':'closed'}"><td>${p.n}</td><td><span class="cat ${p.c}">${p.c}</span></td><td>${p.txt}</td><td>${p.open?`<button type="button" data-close="${p.n}">Cerrar</button>`:'cerrado'}</td></tr>`).join(''):'<tr><td colspan="4" class="small">Sin pendientes.</td></tr>';
+  document.getElementById('log').innerHTML=S.log.map(l=>`<tr><td class="t">${l.day}</td><td>${l.txt}</td></tr>`).join('');
+  document.getElementById('oprp').setAttribute('aria-pressed',S.rp);document.getElementById('opst').setAttribute('aria-pressed',S.st);
+  window.__state={end,late,A,B,C,noWin,crit:R.filter(r=>r.cr).map(r=>r.id),R};
+}
+let G={};
+function drawGantt(R,end){
+  const svg=document.getElementById('gantt'),W=Math.max(600,svg.clientWidth||900),lw=230,rh=24,top=26,H=top+R.length*rh+34;
+  const span=Math.max(90,Math.ceil((Math.max(end,S.sc.c,...S.w.map(w=>w[1]))+5)/10)*10);
+  const X=d=>lw+(W-lw-14)*d/span;G={X,lw,W,span,R,top,rh};
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+  let o='';
+  for(const [a,b] of S.w)o+=`<rect class="win" x="${X(a)}" y="${top-6}" width="${X(b)-X(a)}" height="${R.length*rh+8}"/>`;
+  for(let d=0;d<=span;d+=10)o+=`<line class="gridl" x1="${X(d)}" y1="${top-6}" x2="${X(d)}" y2="${top+R.length*rh+2}"/><text class="ax" x="${X(d)}" y="${top+R.length*rh+18}" text-anchor="middle">${d}</text>`;
+  o+=`<text class="ax" x="${(lw+W)/2}" y="${H-2}" text-anchor="middle">días desde la primera energización</text>`;
+  o+=`<line class="ct" x1="${X(S.sc.c)}" y1="${top-14}" x2="${X(S.sc.c)}" y2="${top+R.length*rh+2}"/><text class="ax" x="${X(S.sc.c)}" y="${top-16}" text-anchor="middle" style="fill:var(--warn)">contrato</text>`;
+  R.forEach((r,i)=>{const y=top+i*rh;const p=S.plan.find(x=>x.id===r.id);
+    o+=`<text class="lbl${r.cr?' cr':''}" x="${lw-8}" y="${y+14}" text-anchor="end">${r.n}${r.win?' ⚡':''}</text>`;
+    if(p)o+=`<rect class="ghost" x="${X(p.es)}" y="${y+2}" width="${X(p.ef)-X(p.es)}" height="16" rx="3"/>`;
+    o+=`<rect class="bar${r.cr?' cr':''}" x="${X(r.es)}" y="${y+4}" width="${Math.max(2,X(r.ef)-X(r.es))}" height="12" rx="3"><title>${r.n}: días ${r.es} a ${r.ef}, holgura ${r.sl}${r.drv==='ventana'?', espera la ventana':''}</title></rect>`;
+    if(!r.cr&&r.sl>0)o+=`<line class="slk" x1="${X(r.ef)}" y1="${y+10}" x2="${X(r.ef+r.sl)}" y2="${y+10}"/>`;
+    if(r.nw)o+=`<text x="${X(r.ef)+6}" y="${y+14}" style="fill:var(--crit);font-weight:600">no cabe en ninguna ventana</text>`;
+  });
+  o+='<line class="cur" id="cur" x1="-10" x2="-10" y1="'+(top-6)+'" y2="'+(top+R.length*rh+2)+'"/>';
+  svg.innerHTML=o;
+}
+document.getElementById('gantt').addEventListener('mousemove',e=>{const svg=e.currentTarget,b=svg.getBoundingClientRect();const x=(e.clientX-b.left)*(G.W/b.width);if(x<G.lw)return;const d=Math.round((x-G.lw)/(G.W-G.lw-14)*G.span);
+  const act=G.R.filter(r=>r.es<=d&&d<r.ef).map(r=>r.n);const w=S.w.some(([a,c])=>d>=a&&d<=c);
+  document.getElementById('cur').setAttribute('x1',G.X(d));document.getElementById('cur').setAttribute('x2',G.X(d));
+  document.getElementById('readout').textContent='Día '+d+': '+(act.length?act.join(', '):'sin pruebas')+(w?' · ventana de energía':'');});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cr){const t=S.tasks.find(x=>x.id===b.dataset.cr),v=+b.dataset.v;
+    if(v>0){if(crUsed()>=BUDGET){logE('—','Sin turnos extra disponibles.');}else if(t.cr>=maxCr(t)){logE('—',t.n+': no se puede acortar más del 25 %.');}else{t.cr++;logE('—','Turno extra en '+t.n+' (−1 día).');}}
+    else if(t.cr>0){t.cr--;logE('—','Se quita un turno extra de '+t.n+'.');}
+    render();}
+  if(b.dataset.close){const p=S.punch.find(x=>x.n==+b.dataset.close);p.open=false;logE('—','Pendiente '+p.n+' cerrado.');render();}
+});
+document.getElementById('evfail').onclick=()=>{const id=document.getElementById('evtask').value,t=S.tasks.find(x=>x.id===id),R=sched(),r=R.find(x=>x.id===id);const k=FAILSEQ[S.fi++%FAILSEQ.length];t.add+=k;
+  addPunch('A','No conformidad en '+t.n+': analizar la causa, corregir y repetir',id);logE(r.es,t.n+' falla: +'+k+' días para corregir y repetir'+(r.cr?' (está en la ruta crítica).':` (holgura ${r.sl} días).`));render();};
+document.getElementById('evcable').onclick=()=>{const t=S.tasks.find(x=>x.id==='CP');t.add+=4;const r=sched().find(x=>x.id==='CP');logE(r.es,'El cable se atrasa 4 días más.');render();};
+document.getElementById('evwin').onclick=()=>{const R=sched(),h=R.find(r=>r.win);if(!h){logE('—','Con round power el calentamiento no usa ventana.');render();return;}
+  const i=S.w.findIndex(([a,b])=>h.es>=a&&h.ef<=b);if(i<0){logE('—','No hay ventana en uso para cancelar.');return;}const [a,b]=S.w[i];S.w.splice(i,1);S.w.push([b+10,b+10+(b-a)]);
+  addPunch('B','Renegociar con los operadores de red la ventana de energía (nueva: días '+(b+10)+' a '+(b+10+b-a)+')','HR');logE(a,'El operador de red cancela la ventana de los días '+a+' a '+b+'; ofrece otra entre los días '+(b+10)+' y '+(b+10+b-a)+'.');render();};
+document.getElementById('evminor').onclick=()=>{const id=document.getElementById('evtask').value,t=S.tasks.find(x=>x.id===id);const c=(S.minor++%2)?'C':'B';
+  addPunch(c,(c==='B'?'Señal mal rotulada en la HMI detectada en ':'Etiqueta faltante en un gabinete detectada en ')+t.n,id);logE('—','Hallazgo menor ('+c+') en '+t.n+'.');render();};
+document.getElementById('oprp').onclick=()=>{S.rp=!S.rp;const k=S.punch.find(p=>p.rp);
+  if(S.rp){addPunch('B','Demostrar 2000 MW en un sentido durante la operación de prueba (round power no lo cubre)','HR');S.punch[S.punch.length-1].rp=true;logE('—','Calentamiento con round power: cada polo a 1000 MW en sentido contrario, sin ventana de energía.');}
+  else{if(k)S.punch.splice(S.punch.indexOf(k),1);logE('—','Se vuelve al calentamiento con transmisión en un sentido.');}
+  render();};
+document.getElementById('opst').onclick=()=>{if(!S.sc.off)return;S.st=!S.st;logE('—',S.st?'Pruebas de A adelantadas en modo STATCOM, con calentamiento con reactiva: menos problemas en la transmisión (−3 días monopolar, −2 bipolar).':'Sin pruebas adelantadas en A.');render();};
+document.getElementById('presets').innerHTML=Object.entries(SC).map(([k,v])=>`<button type="button" data-p="${k}">${v.t}</button>`).join('');
+document.getElementById('presets').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b){location.hash=b.dataset.p;}});
+function fromHash(){const k=location.hash.slice(1);load(SC[k]?k:'base');document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.key));}
+window.addEventListener('hashchange',fromHash);window.addEventListener('resize',()=>render());
+fromHash();
+</script>
+</body>
+</html>
