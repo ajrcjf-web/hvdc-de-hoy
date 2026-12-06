@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fallas y protecciones en un polo VSC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --ink:#18222d; --muted:#5b6876; --rule:#d5dbe1;
+  --accent:#0b6a8f; --accent-soft:#dcedf4;
+  --ok:#2c7a4b; --warn:#b26a00; --crit:#c0342b; --off:#9aa5b0;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#6b3fa0;
+  --display:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11171d; --surface:#1a222b; --ink:#e6ebf0; --muted:#97a4b1; --rule:#2e3944;
+    --accent:#5cb8dc; --accent-soft:#1d3a48;
+    --ok:#5fbf85; --warn:#e3a13c; --crit:#f0746a; --off:#5d6a77;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#b99be6;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11171d; --surface:#1a222b; --ink:#e6ebf0; --muted:#97a4b1; --rule:#2e3944;
+  --accent:#5cb8dc; --accent-soft:#1d3a48;
+  --ok:#5fbf85; --warn:#e3a13c; --crit:#f0746a; --off:#5d6a77;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#b99be6;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:1260px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:14px}
+header.top{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
+.crumbs{font-size:13px;color:var(--muted)} .crumbs a{color:var(--accent)}
+h1{font-family:var(--display);font-size:26px;font-weight:600;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:14px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin:0;color:var(--muted)}
+h3{font-size:13px;font-weight:600;margin:0}
+.formula{font-family:var(--mono);font-size:14px;color:var(--muted)} .formula b{color:var(--ink);font-weight:600}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:14px 16px}
+.col{display:flex;flex-direction:column;gap:10px}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:14px;align-items:start}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:13px;padding:6px 12px;border-radius:4px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer}
+button:hover{background:var(--accent-soft)}
+button[aria-pressed="true"],button.primary{background:var(--accent);color:var(--surface)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.row label{font-size:14px}
+.row output{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}
+.row input[type=range]{grid-column:1/-1}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0;height:22px}
+select{font:inherit;font-size:14px;padding:4px 6px;border:1px solid var(--rule);border-radius:4px;background:var(--surface);color:var(--ink);max-width:100%}
+.lab{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.hint{font-size:12px;color:var(--muted);margin:0}
+.status{font-size:14px;padding:8px 12px;border-radius:4px;background:var(--accent-soft);border-left:4px solid var(--accent)}
+.status.crit{border-left-color:var(--crit)} .status.warn{border-left-color:var(--warn)} .status.ok{border-left-color:var(--ok)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--rule);border-left:4px solid var(--rule);border-radius:6px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;min-width:0;background:var(--surface)}
+.tile .k{font-size:12px;color:var(--muted)}
+.tile .v{font-family:var(--mono);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile .s{font-size:12px;color:var(--muted)}
+.tile.ok{border-left-color:var(--ok)} .tile.warn{border-left-color:var(--warn)} .tile.crit{border-left-color:var(--crit)} .tile.ac{border-left-color:var(--accent)}
+svg{width:100%;height:auto;display:block}
+.chart{display:flex;flex-direction:column;gap:4px}
+.chart svg{touch-action:none}
+.clegend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted)}
+.clegend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.clegend i.dash{border-top-style:dashed}
+.clegend b.sw{display:inline-block;width:14px;height:10px;vertical-align:middle;margin-right:6px;opacity:.5}
+.readout{font-family:var(--mono);font-size:12px;color:var(--muted);min-height:18px;font-variant-numeric:tabular-nums}
+.gridl{stroke:var(--rule);stroke-width:1} .zero{stroke:var(--muted);stroke-width:1}
+.axt{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.endl{font-family:var(--body);font-size:11px;fill:var(--ink)}
+.cross{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}
+.lbl{font-family:var(--body);font-size:12px;font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.eq{font-family:var(--mono);font-size:14px;background:var(--bg);border-radius:4px;padding:8px 10px;line-height:1.7;overflow-x:auto;white-space:nowrap}
+.eq b{color:var(--accent)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.notes p{margin:6px 0 0;font-size:14px;color:var(--muted);max-width:65ch}
+@media (max-width:940px){.main{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.ctrl{display:flex;flex-direction:column;gap:12px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{font-size:12.5px;padding:4px 9px}
+.tile.crit{border-left-color:var(--crit)} .tile.warn{border-left-color:var(--warn)} .tile.ok{border-left-color:var(--ok)}
+#sch{width:100%;display:block}
+.tiles6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+@media (max-width:1000px){.tiles6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.tiles6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#sl{width:100%;display:block}
+.small{font-size:12px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lab select{font:inherit;font-size:13px}
+table.pt{border-collapse:collapse;width:100%;font-size:12.5px}
+table.pt th,table.pt td{padding:3px 6px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+table.pt td.s{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.st-0{color:var(--muted)}.st-1{color:var(--warn);font-weight:600}.st-2{color:var(--crit);font-weight:700}.st-3{color:var(--accent)}
+.ev{max-height:260px;overflow:auto;border:1px solid var(--rule);border-radius:4px}
+.ev table{border-collapse:collapse;width:100%;font-size:12.5px}
+.ev th{position:sticky;top:0;background:var(--bg);text-align:left;color:var(--muted);font-weight:600;padding:4px 8px;border-bottom:1px solid var(--rule)}
+.ev td{padding:3px 8px;border-bottom:1px solid var(--rule)}
+.ev td.t{font-family:var(--mono);white-space:nowrap;color:var(--muted)}
+.ev tr.p1 td.m{color:var(--crit);font-weight:600}.ev tr.p2 td.m{color:var(--warn);font-weight:600}
+.ev tr.fut{display:none}
+.charts2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.charts2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="col" style="gap:2px"><span class="crumbs">Capítulo 7 · Fallas y protecciones · <a href="index.html">simuladores del libro</a> · <a href="docs/capitulo-7-fallas-y-protecciones.pdf">capítulo en PDF</a></span>
+    <h1>Fallas y protecciones en un polo VSC</h1></div>
+    <div class="formula">falla → medición → función → acción · <b>primero el bloqueo, después el interruptor AC, al final los seccionadores</b></div>
+  </header>
+  <div class="tiles6" id="tiles"></div>
+  <div class="main">
+    <div class="col" style="gap:14px">
+      <section class="panel col" style="gap:10px" aria-label="Unifilar y zonas">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h2>Polo 1 de la estación A · zonas de protección</h2><div class="btns"><button type="button" class="primary" id="run">Aplicar falla</button><button type="button" id="replay">Repetir</button></div></div>
+        <div class="status" id="status" role="status"></div>
+        <svg id="sl" viewBox="0 0 1000 290" role="img" aria-label="Unifilar del polo con zonas de protección"></svg>
+        <div class="clegend"><span><b class="sw" style="background:var(--off)"></b>reposo</span><span><b class="sw" style="background:var(--warn)"></b>arranque</span><span><b class="sw" style="background:var(--crit)"></b>disparo</span><span><b class="sw" style="background:var(--accent)"></b>bloqueada por supervisión</span></div>
+      </section>
+      <section class="panel col" style="gap:10px" aria-label="Formas de onda">
+        <h2>Formas de onda · 120 ms desde 5 ms antes de la falla</h2>
+        <div class="charts2">
+          <div class="chart"><h3>Corriente DC del polo (kA)</h3><div class="clegend"><span><i style="border-color:var(--s1)"></i>I1, terminal del convertidor</span><span><i class="dash" style="border-color:var(--s6)"></i>I2, salida al cable</span></div><svg id="c1" viewBox="0 0 520 210"></svg></div>
+          <div class="chart"><h3>Tensión DC del polo (kV)</h3><div class="clegend"><span><i style="border-color:var(--s1)"></i>polo–tierra en A</span></div><svg id="c2" viewBox="0 0 520 210"></svg></div>
+          <div class="chart"><h3>Corriente de rama máxima (kA)</h3><div class="clegend"><span><i style="border-color:var(--s2)"></i>rama</span><span><i class="dash" style="border-color:var(--muted)"></i>umbral de bloqueo</span></div><svg id="c3" viewBox="0 0 520 210"></svg></div>
+          <div class="chart"><h3>Corriente AC del polo (pu)</h3><div class="clegend"><span><i style="border-color:var(--s3)"></i>desde la red de 400 kV</span></div><svg id="c4" viewBox="0 0 520 210"></svg></div>
+        </div>
+        <div class="readout" id="ro"></div>
+      </section>
+      <section class="panel col" style="gap:8px" aria-label="Lista de eventos">
+        <h2>Lista de eventos (SER) · tiempos desde el inicio de la falla</h2>
+        <div class="ev"><table><thead><tr><th>t (ms)</th><th>Est.</th><th>Evento</th></tr></thead><tbody id="evb"></tbody></table></div>
+      </section>
+    </div>
+    <div class="col" style="gap:14px">
+      <section class="panel col" style="gap:8px" aria-label="Escenarios"><h2>Escenarios</h2><div class="btns" id="presets"></div></section>
+      <section class="panel col" style="gap:8px" aria-label="Falla">
+        <h2>Falla</h2>
+        <label class="lab">Dónde y qué<select id="ftype">
+          <option value="cable">Cable, polo a tierra, a 5 km de A</option>
+          <option value="lejos">Cable, polo a tierra, a 380 km de A</option>
+          <option value="patio">Patio DC del polo en A</option>
+          <option value="rama">Cortocircuito de una rama del convertidor</option>
+          <option value="trafo">Falla a tierra del lado válvula del transformador</option>
+          <option value="neutro">Falla a tierra en el bus de neutro</option>
+          <option value="ac">Falla trifásica en la barra de 400 kV (despejada por la red en 100 ms)</option>
+          <option value="ninguna">Sin falla (solo la medición)</option>
+        </select></label>
+        <label class="lab">Submódulo<select id="sm"><option value="HB">medio puente</option><option value="FB">puente completo</option></select></label>
+      </section>
+      <section class="panel col" style="gap:8px" aria-label="Parámetros">
+        <h2>Parámetros del polo y de la protección</h2>
+        <div class="row"><label for="larm">Reactor de rama</label><output id="o_larm"></output><input type="range" id="larm" min="20" max="80" step="5"></div>
+        <label class="lab">Reactor DC del polo<select id="ldc"><option value="0">sin reactor DC</option><option value="100">100 mH</option><option value="200">200 mH</option></select></label>
+        <div class="row"><label for="thr">Umbral de bloqueo por sobrecorriente de rama</label><output id="o_thr"></output><input type="range" id="thr" min="1.2" max="3" step="0.1"></div>
+        <div class="row"><label for="td">Retardo de detección y bloqueo</label><output id="o_td"></output><input type="range" id="td" min="50" max="1000" step="50"></div>
+        <div class="row"><label for="tcb">Tiempo de apertura del interruptor AC</label><output id="o_tcb"></output><input type="range" id="tcb" min="40" max="80" step="5"></div>
+      </section>
+      <section class="panel col" style="gap:8px" aria-label="Redundancia">
+        <h2>Redundancia y mediciones</h2>
+        <label class="lab">Arquitectura<select id="arch"><option value="v23">tres sistemas, votación 2 de 3</option><option value="par">dos sistemas en paralelo</option></select></label>
+        <label class="inl"><input type="checkbox" id="mfail"> el transductor I2 del sistema 2 queda en cero</label>
+        <label class="inl"><input type="checkbox" id="sup"> supervisión de mediciones activa</label>
+      </section>
+      <section class="panel col" style="gap:8px" aria-label="Protecciones">
+        <h2>Protecciones del polo</h2>
+        <table class="pt" id="pt"></table>
+      </section>
+    </div>
+  </div>
+  <section class="notes">
+    <div class="panel"><h2>Cómo usarlo</h2><p>Elija la falla, el submódulo y los parámetros, y presione "Aplicar falla". La simulación se reproduce en cámara lenta: mire en qué orden arrancan y disparan las protecciones, cuándo se bloquea el convertidor, cuándo abre el interruptor AC y cuándo se abren los seccionadores. Compare medio puente con puente completo, cambie el reactor de rama o el umbral, y pruebe una medición fallada con las dos arquitecturas.</p></div>
+    <div class="panel"><h2>Qué simula</h2><p>Un polo de 1000 MW y ±525 kV con corriente nominal de 1,9 kA. La falla DC sube con la tensión del polo sobre la inductancia equivalente (dos tercios del reactor de rama, más el reactor DC y la del cable hasta la falla); tras el bloqueo, el medio puente queda alimentado por la red a través de los diodos hasta que abre el interruptor AC, y el puente completo lleva la corriente a cero. Cada función tiene un principio y un tiempo ilustrativos.</p></div>
+    <div class="panel"><h2>Qué deja fuera</h2><p>Los transitorios electromagnéticos detallados, las ondas viajeras en el cable, la estación B (solo aparecen sus eventos), la dinámica de la red AC y las sobretensiones. Las formas de onda son aproximaciones por tramos. No representa las protecciones de ningún fabricante.</p></div>
+  </section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+function el(t,a={},p,tx){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(tx!==undefined)e.textContent=tx;if(p)p.appendChild(e);return e;}
+const fmt=(v,d=0)=>{if(!isFinite(v))return '—';const r=Math.abs(v)<0.5*Math.pow(10,-d)?0:v;return r.toFixed(d).replace('-','−').replace('.',',');};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+const I0=1.9, V0=525, IARM0=1.9, TF=5, DT=0.05, TEND=120;
+const FUN=[
+ {id:'50R',z:'Convertidor',n:'Sobrecorriente de rama (50)'},
+ {id:'87C',z:'Convertidor',n:'Diferencial del convertidor (87C)'},
+ {id:'87DC',z:'Polo DC',n:'Diferencial de polo (87DC)'},
+ {id:'27DC',z:'Polo DC',n:'Subtensión DC (27)'},
+ {id:'CBL',z:'Cable',n:'Cable, mediciones locales'},
+ {id:'87L',z:'Cable',n:'Diferencial de cable (87L)'},
+ {id:'GT',z:'Transformador',n:'Falla a tierra lado válvula'},
+ {id:'87N',z:'Neutro',n:'Diferencial del bus de neutro'},
+];
+let C={}, R=null, play=0, playStart=0;
+
+function cfg(){return {ft:$('ftype').value,sm:$('sm').value,larm:+$('larm').value/1000,ldc:+$('ldc').value/1000,thr:+$('thr').value,td:+$('td').value/1000,tcb:+$('tcb').value,arch:$('arch').value,mfail:$('mfail').checked,sup:$('sup').checked};}
+
+/* ---------------- modelo ---------------- */
+function simulate(c){
+  const N=Math.round(TEND/DT)+1, t=[],i1=[],i2=[],v=[],ia=[],iac=[];
+  const ev=[]; const P={}; FUN.forEach(f=>P[f.id]={pk:null,tr:null,blk:false,sys:[null,null,null]});
+  const log=(tm,stn,pri,m)=>ev.push({t:tm,stn,pri,m});
+  const thrA=c.thr*IARM0;
+  const dist={cable:5,lejos:380,patio:0}[c.ft]??0, dl=dist/170;
+  const Leq=2*c.larm/3+c.ldc+0.0003*dist; const didt=V0/Leq/1000; // kA/ms
+  const Iss=400/(2*Math.PI*50*(0.134+c.larm/2))/1000*1000/1000*1; // kA
+  const IssK=400/(2*Math.PI*50*(0.134+c.larm/2)); // kA (kV/ohm)
+  let lastPre=I0,lastArm=IARM0,tBlock=null,tTrip=null,tOpen=null,tIso=null,tTempB=null,tDeb=null, tArm=null, ib=0, iopen=0, vb=0, falseTrip=false, ok=true;
+  const isDC=['cable','lejos','patio'].includes(c.ft);
+  for(let k=0;k<N;k++){
+    const tm=k*DT-5; t.push(tm); // tiempo relativo a la falla
+    const tt=tm; let a1=I0,a2=I0,vv=V0,arm=IARM0,ac=1;
+    if(tt>=0){
+      if(isDC){
+        const ts=tt-dl;
+        if(ts<0){a1=I0;vv=V0;}
+        else if(tBlock===null || tt<tBlock){
+          a1=I0+didt*ts; arm=IARM0+0.5*(a1-I0);
+          vv=c.ft==='lejos'?V0*(0.35-0.25*Math.min(1,ts/5)):V0*0.05;
+          if(tArm===null&&arm>=thrA){tArm=tt;tBlock=tt+c.td;}
+          ac=1+(a1-I0)/I0*0.3; lastPre=a1;
+        } else {
+          if(ib===0) ib=lastPre;
+          if(c.sm==='HB'){
+            if(tOpen===null||tt<tOpen){ const s=tt-tBlock; a1=IssK+(ib-IssK)*Math.exp(-s/12)+0.35*Math.sin(2*Math.PI*0.3*s)*(1-Math.exp(-s/3)); ac=a1/I0*0.55; iopen=a1; }
+            else { a1=iopen*Math.exp(-(tt-tOpen)/8); ac=0; }
+          } else { a1=Math.max(0,ib*Math.exp(-(tt-tBlock)/1.2)-0.02*(tt-tBlock)); ac=0.3; }
+          vv=V0*0.03; arm=c.sm==='HB'?(tOpen===null||tt<tOpen? a1/3+0.6*ac:a1/3):a1/3;
+        }
+        if(c.ft==='patio'){ a2=tt<0?I0:(I0-3.1*(1-Math.exp(-tt/2)))*(tBlock===null||tt<tBlock+8?1:Math.exp(-(tt-tBlock-8)/4)); }
+        else a2=a1*0.99;
+      } else if(c.ft==='rama'){
+        const s=tt; if(tBlock===null||tt<tBlock){arm=IARM0+V0/c.larm/1000*s*0.6; a1=I0*Math.max(0,1-s/4); ac=1+s*0.25; if(tArm===null&&arm>=thrA){tArm=tt;tBlock=tt+c.td;} lastArm=arm;}
+        else if(tOpen===null||tt<tOpen){if(ib===0)ib=lastArm; arm=Math.max(IARM0,ib*0.9); a1=Math.max(0,I0*(1-s/4)); ac=2.1;}
+        else {arm=ib*0.9*Math.exp(-(tt-tOpen)/6); a1=0; ac=0;}
+        a2=a1; vv=tBlock&&tt>tBlock?V0*Math.exp(-(tt-tBlock)/15):V0*(1-0.1*Math.min(1,s/2));
+      } else if(c.ft==='trafo'){
+        if(tBlock===null||tt<tBlock){a1=I0;vv=V0;ac=1.02;}
+        else {a1=I0*Math.exp(-(tt-tBlock)/3); vv=V0*Math.exp(-(tt-tBlock)/20); ac=tOpen===null||tt<tOpen?0.2:0;}
+        a2=a1; arm=IARM0*(a1/I0)*0.8+0.4*ac;
+      } else if(c.ft==='neutro'){
+        if(tBlock===null||tt<tBlock){a1=I0;vv=V0;}
+        else {a1=I0*Math.exp(-(tt-tBlock)/3); vv=V0*Math.exp(-(tt-tBlock)/20);}
+        ac=tOpen!==null&&tt>=tOpen?0:(tBlock&&tt>tBlock?0.2:1); a2=a1*(tBlock===null||tt<tBlock?0.93:1); arm=IARM0*(a1/I0);
+      } else if(c.ft==='ac'){
+        const clr=100;
+        let spike=tt<3?1.3+0.05*(c.larm<0.04?2:1):1.1;
+        if(tt<clr){ a1=I0*(0.3+0.7*Math.exp(-tt/3)); arm=IARM0*(tt<3?spike:1.05); ac=1.1; vv=V0*1.03; }
+        else { const s=tt-clr; a1=I0*(0.3+0.7*Math.min(1,s/30)); arm=IARM0*(s<2?1.15:1); ac=1+0.1*Math.exp(-s/10); vv=V0*(1+0.03*Math.exp(-s/10)); }
+        if(tTempB===null&&arm>=thrA){tTempB=tt;}
+        if(tTempB!==null&&tt>=tTempB&&(tDeb===null)){ if(tt>=clr+20){tDeb=tt;} }
+        if(tTempB!==null&&tt>=tTempB&&(tDeb===null||tt<tDeb)){a1=0;ac=tt<clr?0.05:0.05;arm=0.3;}
+        a2=a1;
+      }
+    }
+    i1.push(a1); i2.push(a2); v.push(vv); ia.push(Math.max(0,arm)); iac.push(Math.max(0,ac));
+    // ---- protecciones (decisiones) ----
+    if(tt>=0){
+      if(isDC){
+        if(tArm!==null&&P['50R'].pk===null){P['50R'].pk=tArm;P['50R'].tr=tArm;}
+        if(c.ft==='patio'&&P['87DC'].pk===null&&Math.abs(a1-a2)>0.2+0.3*(Math.abs(a1)+Math.abs(a2))/2){P['87DC'].pk=tt;P['87DC'].tr=tt+1;}
+        if(vv<0.5*V0&&P['27DC'].pk===null){P['27DC'].pk=tt;P['27DC'].tr=tt+1.5;}
+        if(c.ft!=='patio'&&P.CBL.pk===null&&tt>=dl+0.2){P.CBL.pk=tt;P.CBL.tr=tt+1.5;}
+        if(c.ft!=='patio'&&P['87L'].pk===null&&tt>=dl+18){P['87L'].pk=tt;P['87L'].tr=tt+2;}
+      }
+      if(c.ft==='rama'){ if(tArm!==null&&P['50R'].pk===null){P['50R'].pk=tArm;P['50R'].tr=tArm;} if(P['87C'].pk===null&&tt>=0.8){P['87C'].pk=tt;P['87C'].tr=tt+1;} }
+      if(c.ft==='trafo'&&P.GT.pk===null&&tt>=8){P.GT.pk=tt;P.GT.tr=tt+12;}
+      if(c.ft==='neutro'&&P['87N'].pk===null&&tt>=10){P['87N'].pk=tt;P['87N'].tr=tt+40;}
+      if(c.ft==='ac'&&tTempB!==null&&P['50R'].pk===null){P['50R'].pk=tTempB;}
+    }
+    // ---- acciones ----
+    if(tt>=0&&tTrip===null){
+      let first=null;
+      for(const f of FUN){const p=P[f.id];if(p.tr!==null&&tt>=p.tr&&!(c.ft==='ac')){first=f;break;}}
+      if(first){
+        tTrip=tt; if(tBlock===null)tBlock=tt;
+        if(!(c.sm==='FB'&&isDC)) tOpen=tt+c.tcb;
+      }
+    }
+    if(tTrip!==null&&tIso===null&&tt>tTrip+5&&Math.abs(a1)<0.05&&(tOpen===null||tt>tOpen)) tIso=tt+2;
+  }
+  // medición fallada (afecta al 87DC del sistema 2)
+  let meas=null;
+  if(c.mfail){
+    const pre=-5; // la falla de medición existe desde antes
+    if(c.sup){ meas={kind:'sup'}; P['87DC'].blk=true; }
+    else { meas={kind:'pick'}; P['87DC'].sys[1]=pre; if(c.arch==='par'){ falseTrip=c.ft==='ninguna'||!isDC||true; } }
+  }
+  // armar eventos
+  const fname={cable:'falla polo–tierra en el cable a 5 km',lejos:'falla polo–tierra en el cable a 380 km',patio:'falla en el patio DC del polo',rama:'cortocircuito de rama',trafo:'falla a tierra lado válvula del transformador',neutro:'falla a tierra en el bus de neutro',ac:'falla trifásica en la barra de 400 kV',ninguna:'sin falla'}[c.ft];
+  if(c.ft!=='ninguna') log(0,'A',3,'Inicio de la '+fname);
+  if(meas&&meas.kind==='sup') log(-5,'A',2,'Supervisión: transductor I2 del sistema 2 fuera de rango; 87DC del sistema 2 bloqueado');
+  if(meas&&meas.kind==='pick'){
+    if(c.arch==='par'){ log(-4,'A',2,'87DC sistema 2: arranque (Id = 1,9 kA, sin falla)'); log(-3,'A',1,'87DC sistema 2: DISPARO del polo 1 (arquitectura en paralelo)'); }
+    else { log(-4,'A',2,'87DC sistema 2: arranque; sistemas 1 y 3 en reposo'); log(-3.9,'A',2,'Votación 2 de 3: un solo voto, sin disparo; alarma de discrepancia entre sistemas'); }
+  }
+  for(const f of FUN){const p=P[f.id]; if(p.pk!==null){
+    if(c.ft==='ac'&&f.id==='50R'){log(p.pk,'A',2,`${f.n}: arranque, bloqueo temporal del convertidor`);continue;}
+    log(p.pk,'A',2,`${f.n}: arranque`+(f.id==='87DC'||f.id==='50R'?'':''));
+    if(p.tr!==null) log(p.tr,'A',1,`${f.n}: disparo`+(c.arch==='v23'?' (votación 2 de 3)':' (sistemas 1 y 2)'));
+  }}
+  if(c.ft==='ac'){
+    if(tTempB!==null){log(tTempB+c.td,'A',2,'Convertidor bloqueado en forma temporal');if(tDeb!==null)log(tDeb,'A',3,'Falla despejada por la red: convertidor desbloqueado, potencia en recuperación');}
+    else {log(100,'A',3,'Falla despejada por la red en 100 ms; el polo siguió en servicio (paso a través de fallas)');}
+  }
+  // falsos disparos por medición en paralelo
+  if(falseTrip&&c.arch==='par'&&meas&&meas.kind==='pick'&&tTrip===null){ tTrip=-3; tBlock=-3; tOpen=-3+c.tcb; tIso=tOpen+10; }
+  if(tTrip===-3){ for(let k=0;k<t.length;k++){const tm=t[k]; if(tm>=-3){const e=Math.exp(-(tm+3)/3); i1[k]*=e; i2[k]*=e; v[k]=V0*Math.exp(-(tm+3)/20); ia[k]=IARM0*e; iac[k]=tm<tOpen?0.2:0;}} }
+  if(tTrip!==null&&c.ft!=='ac'){
+    log(tBlock,'A',1,'Polo 1: bloqueo del convertidor');
+    log(tBlock+1.5,'B',2,'Polo 1: bloqueo por disparo del extremo remoto');
+    if(tOpen!==null){log(tOpen,'A',1,'Interruptor AC del polo 1 abierto');log(tOpen+0.5,'A',2,'Relé de bloqueo de cierre (86) actuado');}
+    else log(tBlock+3,'A',3,'Puente completo: corriente DC en cero sin abrir el interruptor AC; el convertidor puede seguir entregando reactiva');
+    if(isDC&&c.ft!=='patio'){const ti=Math.max(tIso||0,(tOpen||tBlock)+10);log(ti,'A',3,'Corriente en cero: seccionadores DC del polo 1 abiertos en A y B (cable aislado)');}
+    else if(tIso!==null) log(tIso,'A',3,'Corriente en cero: seccionador DC del polo 1 abierto');
+    log((tOpen||tBlock)+12,'—',3,'Polo 2: compensación por pérdida de polo, hasta 1000 MW');
+  }
+  ev.sort((a,b)=>a.t-b.t);
+  const imax=Math.max(...i1), iamax=Math.max(...ia);
+  let res;
+  if(c.ft==='ac') res=tTempB===null?'Pasó la falla sin bloquear':'Bloqueo temporal y recuperación';
+  else if(c.ft==='ninguna') res=falseTrip&&c.arch==='par'&&meas&&meas.kind==='pick'?'DISPARO INDESEADO':'Sin disparo';
+  else res=c.sm==='FB'&&isDC?'Polo bloqueado sin abrir AC':'Polo 1 disparado y aislado';
+  return {t,i1,i2,v,ia,iac,ev,P,tBlock,tOpen,tArm,imax,iamax,res,thrA,meas,falseTrip:(falseTrip&&c.arch==='par'&&meas&&meas.kind==='pick'),didt};
+}
+
+/* ---------------- dibujo ---------------- */
+function chart(svg,xs,series,o,cut){
+  const vb=svg.viewBox.baseVal,W=vb.width,H=vb.height,L=48,Rr=14,T=10,B=24; svg.innerHTML='';
+  const X=v=>L+(W-L-Rr)*(v-o.x0)/(o.x1-o.x0), Y=v=>T+(H-T-B)*(o.y1-clamp(v,o.y0,o.y1))/(o.y1-o.y0);
+  for(let v=o.y0;v<=o.y1+1e-9;v+=o.ys){el('line',{x1:L,x2:W-Rr,y1:Y(v),y2:Y(v),class:Math.abs(v)<1e-9?'zero':'gridl'},svg);el('text',{x:L-6,y:Y(v)+4,class:'axt','text-anchor':'end'},svg,fmt(v,o.yd||0));}
+  for(let v=0;v<=110;v+=20) el('text',{x:X(v),y:H-6,class:'axt','text-anchor':'middle'},svg,fmt(v)+(v===100?' ms':''));
+  el('line',{x1:X(0),x2:X(0),y1:T,y2:H-B,stroke:'var(--crit)','stroke-dasharray':'3 3','stroke-width':1},svg);
+  for(const s of series){let d='',pen=false;for(let i=0;i<xs.length&&xs[i]<=cut;i++){const vv=s.data[i];if(!isFinite(vv)){pen=false;continue;}d+=(pen?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(vv).toFixed(1);pen=true;}
+    el('path',{d,fill:'none',stroke:`var(--${s.c})`,'stroke-width':s.w||2,'stroke-dasharray':s.dash?'5 4':'none'},svg);}
+  if(o.hline!==undefined) el('line',{x1:L,x2:W-Rr,y1:Y(o.hline),y2:Y(o.hline),stroke:'var(--muted)','stroke-dasharray':'5 4'},svg);
+  if(cut<TEND-5) el('line',{x1:X(cut),x2:X(cut),y1:T,y2:H-B,class:'cross'},svg);
+}
+function state(id,cut){const p=R.P[id];if(p.blk)return 3;if(id==='87DC'&&R.meas&&R.meas.kind==='pick'&&cut>=-4){return R.falseTrip?2:1;}if(p.tr!==null&&cut>=p.tr&&!(C.ft==='ac'))return 2;if(p.pk!==null&&cut>=p.pk)return 1;return 0;}
+const SC=['var(--off)','var(--warn)','var(--crit)','var(--accent)'];
+function drawSL(cut){
+  const s=$('sl'); s.innerHTML='';
+  const ln=(x1,y1,x2,y2,c,w=2.4,d)=>el('line',{x1,y1,x2,y2,stroke:c,'stroke-width':w,'stroke-dasharray':d||'none'},s);
+  const tx=(x,y,t,a='middle',cls='axt',ex={})=>el('text',{x,y,'text-anchor':a,class:cls,...ex},s,t);
+  const zone=(x,y,w,h,c,lab)=>{el('rect',{x,y,width:w,height:h,rx:8,fill:c,'fill-opacity':0.07,stroke:c,'stroke-dasharray':'6 4','stroke-width':1.4},s);tx(x+w/2,y-6,lab,'middle','lbl',{fill:c});};
+  const blocked=R.tBlock!==null&&cut>=R.tBlock, opened=R.tOpen!==null&&cut>=R.tOpen;
+  const y=120;
+  ln(30,60,30,180,'var(--s2)',4);tx(30,198,'400 kV');
+  ln(30,y,96,y,'var(--s2)');
+  el('rect',{x:96,y:y-9,width:18,height:18,fill:opened?'var(--surface)':'var(--ink)',stroke:'var(--ink)','stroke-width':1.6},s);tx(105,y+28,opened?'abierto':'cerrado');
+  ln(114,y,170,y,opened?'var(--off)':'var(--s2)');
+  el('circle',{cx:184,cy:y,r:13,fill:'none',stroke:opened?'var(--off)':'var(--s2)','stroke-width':2},s);el('circle',{cx:203,cy:y,r:13,fill:'none',stroke:opened?'var(--off)':'var(--s2)','stroke-width':2},s);
+  ln(216,y,290,y,opened?'var(--off)':'var(--s2)');
+  el('rect',{x:290,y:y-38,width:110,height:76,rx:5,fill:'var(--surface)',stroke:blocked?'var(--crit)':'var(--s1)','stroke-width':2.4},s);
+  tx(345,y-6,'MMC '+(C.sm==='HB'?'medio puente':'puente completo'),'middle','lbl');tx(345,y+14,blocked?'BLOQUEADO':'en servicio','middle','axt',{fill:blocked?'var(--crit)':'var(--muted)'});
+  const iso=R.ev.some(e=>/seccionador/.test(e.m)&&e.t<=cut);
+  ln(400,y-20,560,y-20,'var(--s1)',2.6);tx(480,y-28,'polo +525 kV');
+  ln(560,y-20,600,y-20,'var(--s1)',2.6);
+  if(iso){ln(600,y-20,606,y-20,'var(--ink)');el('line',{x1:606,y1:y-20,x2:628,y2:y-32,stroke:'var(--ink)','stroke-width':2.2},s);} else ln(600,y-20,630,y-20,'var(--s1)',2.6);
+  ln(630,y-20,980,y-20,'var(--s1)',3);tx(820,y+8,'cable a la estación B (400 km)');
+  ln(400,y+20,560,y+20,'var(--muted)',2);ln(560,y+20,560,y+60,'var(--muted)',2);ln(560,y+60,980,y+60,'var(--muted)',2,'6 4');tx(800,y+76,'retorno metálico');
+  for(const [x,yy] of [[80,y],[150,y],[275,y],[420,y-20],[640,y-20],[430,y+20]]) el('circle',{cx:x,cy:yy,r:5,fill:'var(--surface)',stroke:'var(--ok)','stroke-width':1.8},s);
+  tx(420,y-36,'I1','middle','axt',{fill:'var(--ok)'});tx(640,y-36,'I2','middle','axt',{fill:'var(--ok)'});
+  zone(160,80,120,80,'var(--s4)','transformador');zone(268,72,145,96,'var(--s1)','convertidor');zone(410,84,245,52,'var(--s6)','polo DC');zone(410,128,170,70,'var(--muted)','neutro');zone(625,92,365,44,'var(--crit)','cable');
+  // falla
+  const fx={cable:665,lejos:960,patio:520,rama:345,trafo:240,neutro:500,ac:30,ninguna:null}[C.ft];
+  const fy={cable:y-20,lejos:y-20,patio:y-20,rama:y,trafo:y,neutro:y+20,ac:95}[C.ft];
+  if(fx!==null&&cut>=0){el('path',{d:`M${fx-7},${fy-16} L${fx+3},${fy-6} L${fx-4},${fy} L${fx+7},${fy+12}`,fill:'none',stroke:'var(--crit)','stroke-width':3},s);}
+  // lámparas por zona
+  const zl={Transformador:[20,215],Convertidor:[250,215],'Polo DC':[500,215],Neutro:[500,215],Cable:[760,215]};
+  const used={};
+  FUN.forEach(f=>{const [x0]=zl[f.z];const k=(used[x0]=(used[x0]||0)+1)-1;const yy=225+k*16;const st=state(f.id,cut);
+    el('circle',{cx:x0+6,cy:yy-4,r:5,fill:SC[st]},s);tx(x0+16,yy,f.n,'start','axt',{fill:st===2?'var(--crit)':st===1?'var(--warn)':'var(--muted)'});});
+}
+function drawCharts(cut){
+  const o={x0:-5,x1:115};
+  const ymax=Math.max(4,Math.ceil(Math.max(...R.i1,...R.i2)+0.5));
+  chart($('c1'),R.t,[{c:'s1',data:R.i1},{c:'s6',data:R.i2,dash:true}],{...o,y0:Math.min(-2,Math.floor(Math.min(...R.i2))),y1:ymax,ys:ymax>8?2:1},cut);
+  chart($('c2'),R.t,[{c:'s1',data:R.v}],{...o,y0:0,y1:600,ys:150},cut);
+  const am=Math.max(6,Math.ceil(Math.max(...R.ia)+0.5));
+  chart($('c3'),R.t,[{c:'s2',data:R.ia}],{...o,y0:0,y1:am,ys:am>8?2:1,hline:R.thrA},cut);
+  chart($('c4'),R.t,[{c:'s3',data:R.iac}],{...o,y0:0,y1:2.5,ys:0.5,yd:1},cut);
+  const i=R.t.findIndex(x=>x>=cut); const k=i<0?R.t.length-1:i;
+  $('ro').textContent=`t = ${fmt(Math.min(cut,115),1)} ms · I1 ${fmt(R.i1[k],2)} kA · I2 ${fmt(R.i2[k],2)} kA · V ${fmt(R.v[k])} kV · rama ${fmt(R.ia[k],2)} kA · AC ${fmt(R.iac[k],2)} pu`;
+}
+function drawTable(cut){
+  $('pt').innerHTML='<tr><th>Zona</th><th>Función</th><th>Estado</th></tr>'+FUN.map(f=>{const p=R.P[f.id],st=state(f.id,cut);
+    const txt=st===3?'bloqueada':st===2?`disparo ${fmt(f.id==='87DC'&&R.meas&&R.meas.kind==='pick'&&R.falseTrip?-3:p.tr,1)} ms`:st===1?`arranque ${fmt(f.id==='87DC'&&R.meas&&R.meas.kind==='pick'?-4:p.pk,1)} ms`:'reposo';
+    return `<tr><td>${f.z}</td><td>${f.n}</td><td class="s st-${st}">${txt}</td></tr>`;}).join('');
+}
+function drawEv(cut){
+  $('evb').innerHTML=R.ev.map(e=>`<tr class="p${e.pri}${e.t>cut?' fut':''}"><td class="t">${fmt(e.t,1)}</td><td>${e.stn}</td><td class="m">${e.m}</td></tr>`).join('');
+}
+function tiles(cut){
+  const t=(cls,k,v,s)=>`<div class="tile ${cls}"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${s}</span></div>`;
+  const fin=cut>=TEND-6;
+  const first=R.ev.find(e=>e.pri<=2&&e.t>=-5&&!/^Inicio/.test(e.m));
+  $('tiles').innerHTML=t('', 'Falla',{cable:'Cable 5 km',lejos:'Cable 380 km',patio:'Patio DC',rama:'Rama',trafo:'Lado válvula',neutro:'Neutro',ac:'Red AC',ninguna:'Ninguna'}[C.ft],C.sm==='HB'?'medio puente':'puente completo')+
+   t(first?'warn':'','Primera actuación',first?fmt(first.t,1)+' ms':'—',first?first.m.split(':')[0].slice(0,34):'')+
+   t(R.tBlock!==null?'crit':'ok','Bloqueo',R.tBlock!==null?fmt(R.tBlock,2)+' ms':'—',R.tArm!==null?'umbral a '+fmt(R.tArm,2)+' ms':'')+
+   t(R.tOpen!==null?'crit':'ok','Interruptor AC',R.tOpen!==null?fmt(R.tOpen,1)+' ms':'cerrado',`apertura ${C.tcb} ms`)+
+   t(R.imax>6?'crit':R.imax>3?'warn':'ok','Corriente DC máx.',fmt(R.imax,1)+' kA',['cable','lejos','patio'].includes(C.ft)?`pendiente ${fmt(R.didt,1)} kA/ms`:'')+
+   t(/INDESEADO/.test(R.res)?'crit':/disparado|bloqueado/i.test(R.res)?'warn':'ok','Resultado',fin?R.res:'…',fin?'':'reproduciendo');
+}
+function status(cut){
+  const e=$('status'); let m,l='';
+  if(cut<TEND-6){m='Reproduciendo en cámara lenta…';}
+  else if(R.falseTrip){m='Disparo indeseado: con dos sistemas en paralelo, basta que uno vea una diferencia falsa para sacar el polo. Active la supervisión de mediciones o use votación 2 de 3.';l='crit';}
+  else if(C.ft==='ninguna'&&R.meas&&R.meas.kind==='pick'){m='La votación 2 de 3 descartó la medición fallada: un solo sistema arrancó, no hubo disparo y quedó una alarma de discrepancia.';l='ok';}
+  else if(C.ft==='ac'&&R.P['50R'].pk!==null){m='El umbral de bloqueo es tan bajo que la falla de la red provocó un bloqueo temporal: el enlace dejó de transmitir justo cuando la red lo necesitaba. Suba el umbral.';l='warn';}
+  else if(C.ft==='ac'){m='La falla de la red no hizo actuar ninguna protección del polo: el convertidor pasó a través de la falla, como pide el código de red.';l='ok';}
+  else if(C.sm==='FB'&&['cable','lejos','patio'].includes(C.ft)){m='Con puente completo, la corriente DC llegó a cero en milisegundos y el interruptor AC no tuvo que abrir.';l='ok';}
+  else if(['cable','lejos','patio'].includes(C.ft)) m=`Bloqueo a ${fmt(R.tBlock,2)} ms y apertura AC a ${R.tOpen!==null?fmt(R.tOpen,1)+' ms':'—'}: la red alimentó la falla a través de los diodos durante ${R.tOpen!==null?fmt(R.tOpen-R.tBlock,0):'—'} ms.`;
+  else m=`Falla interna: bloqueo a ${fmt(R.tBlock,2)} ms y apertura del interruptor AC a ${R.tOpen!==null?fmt(R.tOpen,1)+' ms':'—'}, con bloqueo de cierre. El polo queda fuera de servicio hasta revisar el equipo.`;
+  e.textContent=m; e.className='status '+l;
+}
+function frame(now){
+  const el_=(now-playStart)/1000; const cut=Math.min(TEND-5, -5+el_*45);
+  drawSL(cut);drawCharts(cut);drawTable(cut);drawEv(cut);tiles(cut);status(cut);
+  if(cut<TEND-5) play=requestAnimationFrame(frame);
+}
+function run(){C=cfg();R=simulate(C);cancelAnimationFrame(play);playStart=performance.now();play=requestAnimationFrame(frame);}
+function sync(){$('o_larm').textContent=$('larm').value+' mH';$('o_thr').textContent=fmt(+$('thr').value,1)+' pu';$('o_td').textContent=$('td').value+' µs';$('o_tcb').textContent=$('tcb').value+' ms';}
+const PRE={
+ cable:['Falla en el cable',{ftype:'cable',sm:'HB'}],
+ lejos:['Cable lejos',{ftype:'lejos',sm:'HB'}],
+ 'puente-completo':['Puente completo',{ftype:'cable',sm:'FB'}],
+ patio:['Patio DC',{ftype:'patio',sm:'HB'}],
+ rama:['Rama',{ftype:'rama',sm:'HB'}],
+ trafo:['Lado válvula',{ftype:'trafo'}],
+ neutro:['Bus de neutro',{ftype:'neutro'}],
+ 'red-ac':['Falla en la red AC',{ftype:'ac',thr:2.0}],
+ 'red-ac-sensible':['Red AC, umbral bajo',{ftype:'ac',thr:1.2}],
+ votacion:['Votación con medición fallada',{ftype:'ninguna',arch:'v23',mfail:true,sup:false}],
+ paralelo:['Paralelo con medición fallada',{ftype:'ninguna',arch:'par',mfail:true,sup:false}],
+};
+function load(k){if(!PRE[k])k='cable';const d={ftype:'cable',sm:'HB',larm:50,ldc:100,thr:2.0,td:200,tcb:50,arch:'v23',mfail:false,sup:false,...PRE[k][1]};
+  $('ftype').value=d.ftype;$('sm').value=d.sm;$('larm').value=d.larm;$('ldc').value=d.ldc;$('thr').value=d.thr;$('td').value=d.td;$('tcb').value=d.tcb;$('arch').value=d.arch;$('mfail').checked=d.mfail;$('sup').checked=d.sup;
+  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===k)));sync();run();}
+for(const k in PRE){const b=document.createElement('button');b.type='button';b.textContent=PRE[k][0];b.dataset.k=k;b.onclick=()=>{history.replaceState(null,'','#'+k);load(k);};$('presets').appendChild(b);}
+['larm','thr','td','tcb'].forEach(id=>$(id).addEventListener('input',sync));
+$('run').onclick=run;$('replay').onclick=()=>{cancelAnimationFrame(play);playStart=performance.now();play=requestAnimationFrame(frame);};
+load(location.hash.slice(1)||'cable');
+addEventListener('hashchange',()=>load(location.hash.slice(1)));
+</script>
+</body>
+</html>

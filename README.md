@@ -2,6 +2,13 @@
 
 Capítulos de un posible libro sobre transmisión HVDC, cada uno con sus simuladores interactivos.
 
+## Capítulo 7 · Fallas y protecciones en HVDC
+
+- **Capítulo en PDF:** [docs/capitulo-7-fallas-y-protecciones.pdf](docs/capitulo-7-fallas-y-protecciones.pdf)
+- **Simulador:** [Fallas y protecciones](https://ajrcjf-web.github.io/hvdc-de-hoy/fallas.html), con su [guía de uso en PDF](docs/guia-simulador-fallas.pdf). Escenarios: `#cable`, `#lejos`, `#puente-completo`, `#patio`, `#rama`, `#trafo`, `#neutro`, `#red-ac`, `#red-ac-sensible`, `#votacion`, `#paralelo`.
+
+![Simulador de fallas y protecciones](docs/captura-fallas.jpg)
+
 ## Capítulo 6 · Funciones de control y modos de operación del VSC
 
 - **Capítulo en PDF:** [docs/capitulo-6-funciones-de-control.pdf](docs/capitulo-6-funciones-de-control.pdf)
@@ -68,7 +75,7 @@ Los costos, resistencias y anchos de franja son valores típicos ilustrativos, n
 
 ## Uso
 
-Cada simulador es una sola página HTML sin dependencias de compilación: abrir `index.html`, `topologias.html`, `multiterminal.html`, `mmc.html`, `precarga.html`, `hmi.html` o `pq.html` en el navegador o publicarlo con GitHub Pages (rama `main`, carpeta raíz).
+Cada simulador es una sola página HTML sin dependencias de compilación: abrir `index.html`, `topologias.html`, `multiterminal.html`, `mmc.html`, `precarga.html`, `hmi.html`, `pq.html` o `fallas.html` en el navegador o publicarlo con GitHub Pages (rama `main`, carpeta raíz).
 
 ## Licencia
 
