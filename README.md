@@ -2,6 +2,13 @@
 
 Capítulos de un posible libro sobre transmisión HVDC, cada uno con sus simuladores interactivos.
 
+## Capítulo 6 · Funciones de control y modos de operación del VSC
+
+- **Capítulo en PDF:** [docs/capitulo-6-funciones-de-control.pdf](docs/capitulo-6-funciones-de-control.pdf)
+- **Simulador:** [Modos y límites P–Q](https://ajrcjf-web.github.io/hvdc-de-hoy/pq.html), con su [guía de uso en PDF](docs/guia-simulador-pq.pdf). Escenarios: `#base`, `#red-debil`, `#limite`, `#escalon`, `#frecuencia`, `#inversion`.
+
+![Simulador de modos y límites P–Q](docs/captura-pq.jpg)
+
 ## Capítulo 5 · El sistema de control y protección
 
 - **Capítulo en PDF:** [docs/capitulo-5-el-sistema-de-control-y-proteccion.pdf](docs/capitulo-5-el-sistema-de-control-y-proteccion.pdf)
@@ -61,7 +68,7 @@ Los costos, resistencias y anchos de franja son valores típicos ilustrativos, n
 
 ## Uso
 
-Cada simulador es una sola página HTML sin dependencias de compilación: abrir `index.html`, `topologias.html`, `multiterminal.html`, `mmc.html`, `precarga.html` o `hmi.html` en el navegador o publicarlo con GitHub Pages (rama `main`, carpeta raíz).
+Cada simulador es una sola página HTML sin dependencias de compilación: abrir `index.html`, `topologias.html`, `multiterminal.html`, `mmc.html`, `precarga.html`, `hmi.html` o `pq.html` en el navegador o publicarlo con GitHub Pages (rama `main`, carpeta raíz).
 
 ## Licencia
 
