@@ -2,6 +2,13 @@
 
 Capítulos de un posible libro sobre transmisión HVDC, cada uno con sus simuladores interactivos.
 
+## Capítulo 9 · Pruebas de fábrica de equipos
+
+- **Capítulo en PDF:** [docs/capitulo-9-pruebas-de-fabrica-de-equipos.pdf](docs/capitulo-9-pruebas-de-fabrica-de-equipos.pdf)
+- **Simulador:** [Banco de pruebas de fábrica](https://ajrcjf-web.github.io/hvdc-de-hoy/fabrica.html), con su [guía de uso en PDF](docs/guia-simulador-fabrica.pdf). Escenarios: `#base`, `#perdidas`, `#descargas`, `#tc-nucleo`, `#rele-ajuste`.
+
+![Simulador banco de pruebas de fábrica](docs/captura-fabrica.jpg)
+
 ## Capítulo 8 · El proceso de commissioning
 
 - **Capítulo en PDF:** [docs/capitulo-8-proceso-de-commissioning.pdf](docs/capitulo-8-proceso-de-commissioning.pdf)
@@ -82,7 +89,7 @@ Los costos, resistencias y anchos de franja son valores típicos ilustrativos, n
 
 ## Uso
 
-Cada simulador es una sola página HTML sin dependencias de compilación: abrir `index.html`, `topologias.html`, `multiterminal.html`, `mmc.html`, `precarga.html`, `hmi.html`, `pq.html`, `fallas.html` o `planificador.html` en el navegador o publicarlo con GitHub Pages (rama `main`, carpeta raíz).
+Cada simulador es una sola página HTML sin dependencias de compilación: abrir `index.html`, `topologias.html`, `multiterminal.html`, `mmc.html`, `precarga.html`, `hmi.html`, `pq.html`, `fallas.html`, `planificador.html` o `fabrica.html` en el navegador o publicarlo con GitHub Pages (rama `main`, carpeta raíz).
 
 ## Licencia
 
