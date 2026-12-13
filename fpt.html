@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banco FPT/DPT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --ink:#18222d; --muted:#5b6876; --rule:#d5dbe1;
+  --accent:#0b6a8f; --accent-soft:#dcedf4;
+  --ok:#2c7a4b; --warn:#b26a00; --crit:#c0342b; --off:#9aa5b0;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#6b3fa0;
+  --display:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11171d; --surface:#1a222b; --ink:#e6ebf0; --muted:#97a4b1; --rule:#2e3944;
+    --accent:#5cb8dc; --accent-soft:#1d3a48;
+    --ok:#5fbf85; --warn:#e3a13c; --crit:#f0746a; --off:#5d6a77;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#b99be6;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11171d; --surface:#1a222b; --ink:#e6ebf0; --muted:#97a4b1; --rule:#2e3944;
+  --accent:#5cb8dc; --accent-soft:#1d3a48;
+  --ok:#5fbf85; --warn:#e3a13c; --crit:#f0746a; --off:#5d6a77;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#b99be6;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:1260px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:14px}
+header.top{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
+.crumbs{font-size:13px;color:var(--muted)} .crumbs a{color:var(--accent)}
+h1{font-family:var(--display);font-size:26px;font-weight:600;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:14px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin:0;color:var(--muted)}
+h3{font-size:13px;font-weight:600;margin:0}
+.formula{font-family:var(--mono);font-size:14px;color:var(--muted)} .formula b{color:var(--ink);font-weight:600}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:14px 16px}
+.col{display:flex;flex-direction:column;gap:10px}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:14px;align-items:start}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:13px;padding:6px 12px;border-radius:4px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer}
+button:hover{background:var(--accent-soft)}
+button[aria-pressed="true"],button.primary{background:var(--accent);color:var(--surface)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.row label{font-size:14px}
+.row output{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}
+.row input[type=range]{grid-column:1/-1}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0;height:22px}
+select{font:inherit;font-size:14px;padding:4px 6px;border:1px solid var(--rule);border-radius:4px;background:var(--surface);color:var(--ink);max-width:100%}
+.lab{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.hint{font-size:12px;color:var(--muted);margin:0}
+.status{font-size:14px;padding:8px 12px;border-radius:4px;background:var(--accent-soft);border-left:4px solid var(--accent)}
+.status.crit{border-left-color:var(--crit)} .status.warn{border-left-color:var(--warn)} .status.ok{border-left-color:var(--ok)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--rule);border-left:4px solid var(--rule);border-radius:6px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;min-width:0;background:var(--surface)}
+.tile .k{font-size:12px;color:var(--muted)}
+.tile .v{font-family:var(--mono);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile .s{font-size:12px;color:var(--muted)}
+.tile.ok{border-left-color:var(--ok)} .tile.warn{border-left-color:var(--warn)} .tile.crit{border-left-color:var(--crit)} .tile.ac{border-left-color:var(--accent)}
+svg{width:100%;height:auto;display:block}
+.chart{display:flex;flex-direction:column;gap:4px}
+.chart svg{touch-action:none}
+.clegend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted)}
+.clegend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.clegend i.dash{border-top-style:dashed}
+.clegend b.sw{display:inline-block;width:14px;height:10px;vertical-align:middle;margin-right:6px;opacity:.5}
+.readout{font-family:var(--mono);font-size:12px;color:var(--muted);min-height:18px;font-variant-numeric:tabular-nums}
+.gridl{stroke:var(--rule);stroke-width:1} .zero{stroke:var(--muted);stroke-width:1}
+.axt{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.endl{font-family:var(--body);font-size:11px;fill:var(--ink)}
+.cross{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}
+.lbl{font-family:var(--body);font-size:12px;font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.eq{font-family:var(--mono);font-size:14px;background:var(--bg);border-radius:4px;padding:8px 10px;line-height:1.7;overflow-x:auto;white-space:nowrap}
+.eq b{color:var(--accent)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.notes p{margin:6px 0 0;font-size:14px;color:var(--muted);max-width:65ch}
+@media (max-width:940px){.main{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.ctrl{display:flex;flex-direction:column;gap:12px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{font-size:12.5px;padding:4px 9px}
+.tile.crit{border-left-color:var(--crit)} .tile.warn{border-left-color:var(--warn)} .tile.ok{border-left-color:var(--ok)}
+#sch{width:100%;display:block}
+.tiles6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+@media (max-width:1000px){.tiles6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.tiles6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#sl{width:100%;display:block}
+.small{font-size:12px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lab select{font:inherit;font-size:13px}
+table.pt{border-collapse:collapse;width:100%;font-size:12.5px}
+table.pt th,table.pt td{padding:3px 6px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+table.pt td.s{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.st-0{color:var(--muted)}.st-1{color:var(--warn);font-weight:600}.st-2{color:var(--crit);font-weight:700}.st-3{color:var(--accent)}
+.ev{max-height:260px;overflow:auto;border:1px solid var(--rule);border-radius:4px}
+.ev table{border-collapse:collapse;width:100%;font-size:12.5px}
+.ev th{position:sticky;top:0;background:var(--bg);text-align:left;color:var(--muted);font-weight:600;padding:4px 8px;border-bottom:1px solid var(--rule)}
+.ev td{padding:3px 8px;border-bottom:1px solid var(--rule)}
+.ev td.t{font-family:var(--mono);white-space:nowrap;color:var(--muted)}
+.ev tr.p1 td.m{color:var(--crit);font-weight:600}.ev tr.p2 td.m{color:var(--warn);font-weight:600}
+.ev tr.fut{display:none}
+.charts2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.charts2{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font-size:14px;padding:7px 16px}
+.plot{width:100%;display:block}
+.plot text{font-family:var(--body);font-size:12px;fill:var(--ink)}
+.plot .ax{fill:var(--muted);font-size:11px}
+.plot .grid{stroke:var(--rule);stroke-width:1}
+.plot .frame{fill:none;stroke:var(--muted);stroke-width:1}
+table.res{border-collapse:collapse;width:100%;font-size:12.5px}
+table.res th,table.res td{padding:4px 7px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+table.res th{color:var(--muted);font-weight:600}
+table.res td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--crit);font-weight:700}.pend{color:var(--muted)}
+.bench{display:none}.bench.on{display:flex}
+.kv{display:grid;grid-template-columns:auto auto;gap:2px 14px;font-size:13px}
+.kv span:nth-child(odd){color:var(--muted)}
+.kv span:nth-child(even){font-family:var(--mono);text-align:right}
+.sm{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.st{padding:6px 10px;border:1.5px solid var(--rule);border-radius:16px;font-size:12.5px;color:var(--muted)}
+.st.on{border-color:var(--accent);color:var(--ink);font-weight:700;background:var(--accent-soft)}
+.st.done{border-color:var(--ok);color:var(--ok)}
+.arrow{color:var(--muted)}
+.conds{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 12px;font-size:13px}
+.conds label{display:flex;gap:6px;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="col" style="gap:2px"><span class="crumbs">Capítulo 10 · Pruebas off-site: FPT y DPT · <a href="index.html">simuladores del libro</a> · <a href="docs/capitulo-10-pruebas-off-site-fpt-dpt.pdf">capítulo en PDF</a></span>
+    <h1>Banco FPT/DPT</h1></div>
+    <div class="formula">modelo → software → gabinete → simulador → <b>sitio</b></div>
+  </header>
+  <div class="tiles6" id="tiles"></div>
+  <div class="tabs" id="tabs">
+    <button type="button" data-tab="seq" aria-pressed="true">Secuencias (FPT)</button>
+    <button type="button" data-tab="dyn" aria-pressed="false">Dinámica (DPT)</button>
+    <button type="button" data-tab="sw" aria-pressed="false">Software y regresión</button>
+  </div>
+  <div class="main">
+    <div class="col" style="gap:14px">
+      <section class="panel col bench on" id="b-seq" style="gap:10px" aria-label="Secuencias">
+        <h2>Arranque de la estación A, polo 1 · software <span id="verlbl"></span></h2>
+        <div class="sm" id="sm"></div>
+        <h3 style="margin:4px 0 0">Señales de entrada (lo que el simulador le entrega al control)</h3>
+        <div class="conds" id="conds"></div>
+        <div class="btns"><button type="button" id="adv" class="primary">Pedir el paso siguiente</button><button type="button" id="rst">Volver a Parado</button></div>
+        <div class="status" id="seqmsg">Pida el paso siguiente o ejecute los casos de prueba.</div>
+        <h3 style="margin:4px 0 0">Casos de prueba de interbloqueos</h3>
+        <div class="btns"><button type="button" id="runall" class="primary">Ejecutar todos los casos</button></div>
+        <div style="overflow:auto"><table class="res" id="rseq"></table></div>
+      </section>
+      <section class="panel col bench" id="b-dyn" style="gap:10px" aria-label="Dinámica">
+        <h2>Pruebas dinámicas · polo 1 conectado a la red B</h2>
+        <div class="row"><label for="scr">Relación de cortocircuito (SCR)</label><input type="range" id="scr" min="1.5" max="15" step="0.5" value="10"><output id="scrv">10</output></div>
+        <div class="btns" id="tune"><button type="button" data-tune="fuerte" aria-pressed="true">Ajuste para red fuerte</button><button type="button" data-tune="debil" aria-pressed="false">Ajuste del DPS para red débil</button></div>
+        <div class="btns"><button type="button" id="runstep" class="primary">Escalón de P: 800 → 1000 MW</button><button type="button" id="rundip">Hueco al 20 % durante 150 ms</button></div>
+        <svg class="plot" id="pdyn" role="img" aria-label="Respuesta dinámica"></svg>
+        <div style="overflow:auto"><table class="res" id="rdyn"></table></div>
+      </section>
+      <section class="panel col bench" id="b-sw" style="gap:10px" aria-label="Software">
+        <h2>Software, no conformidades y regresión</h2>
+        <div style="overflow:auto"><table class="res" id="rver"></table></div>
+        <div style="overflow:auto"><table class="res" id="rnc"></table></div>
+        <div class="btns"><button type="button" id="newver" class="primary">Recibir versión corregida</button></div>
+        <h3 style="margin:4px 0 0">Alcance de la prueba de regresión</h3>
+        <div class="btns" id="scope"><button type="button" data-sc="1" aria-pressed="false">Solo la prueba que falló</button><button type="button" data-sc="2" aria-pressed="false">Funciones afectadas</button><button type="button" data-sc="3" aria-pressed="true">Afectadas + conjunto básico</button></div>
+        <div class="btns"><button type="button" id="runreg">Ejecutar la regresión</button><button type="button" id="freeze">Congelar la versión para el sitio</button></div>
+        <div style="overflow:auto"><table class="res" id="rreg"></table></div>
+      </section>
+    </div>
+    <div class="col" style="gap:14px">
+      <section class="panel col" style="gap:8px"><h2>Escenarios</h2><div class="btns" id="presets"></div><p class="small" id="desc"></p></section>
+      <section class="panel col" style="gap:8px"><h2>Criterios (ilustrativos)</h2><div class="kv" id="kv"></div></section>
+      <section class="panel col" style="gap:8px"><h2>Registro</h2><div class="ev"><table><thead><tr><th>N.º</th><th>Evento</th></tr></thead><tbody id="log"></tbody></table></div></section>
+    </div>
+  </div>
+  <section class="notes">
+    <div class="panel"><h2>Cómo usarlo</h2><p>En Secuencias, avance el arranque paso a paso cambiando las señales y ejecute los casos de interbloqueo: cada uno verifica que un paso se impide cuando falta una condición. En Dinámica, cambie la SCR y el ajuste y aplique un escalón o un hueco. En Software, gestione las no conformidades: reciba la versión corregida, elija el alcance de la regresión y congele la versión solo cuando todo cumpla.</p></div>
+    <div class="panel"><h2>Qué simula</h2><p>Una máquina de estados de arranque con sus interbloqueos; una respuesta de segundo orden cuyo amortiguamiento baja con la SCR si el ajuste es para red fuerte; una recuperación de potencia después de un hueco; y el ciclo no conformidad → versión → regresión, con un efecto lateral que solo detecta el conjunto básico.</p></div>
+    <div class="panel"><h2>Qué deja fuera</h2><p>El modelo EMT del convertidor y de la red, los tiempos de ciclo del control, las protecciones y la mayoría de las funciones. Las cifras y los criterios son ilustrativos y no representan ningún proveedor ni proyecto.</p></div>
+  </section>
+</div>
+<script>
+const STATES=['Parado','Aislado','Transformador energizado','Precargado','Bloqueado listo','Desbloqueado (STATCOM)','Conectado DC','Transmitiendo'];
+const SIG={tierra:'Cuchillas de tierra AC abiertas',reftr:'Refrigeración del transformador OK',prot:'Sin protecciones activadas',submod:'Tensión de submódulos en rango',cwc:'Refrigeración de válvulas (CWC) OK',ord:'Orden de desbloqueo del operador',dcsec:'Seccionadores DC en posición',telecom:'Telecomunicación con la estación B OK'};
+const REQ=[['tierra'],['tierra','reftr','prot'],['submod'],['cwc','prot'],['ord','cwc'],['dcsec'],['telecom']];
+const CASES=[
+ {id:'F-27.1',d:'Aislar con una cuchilla de tierra cerrada',from:0,off:'tierra'},
+ {id:'F-27.2',d:'Energizar el transformador con su refrigeración en falla',from:1,off:'reftr'},
+ {id:'F-27.3',d:'Energizar con una protección activada',from:1,off:'prot'},
+ {id:'F-27.4',d:'Pasar a precargado con submódulos fuera de rango',from:2,off:'submod'},
+ {id:'F-27.5',d:'Quedar listo con la refrigeración de válvulas en falla',from:3,off:'cwc'},
+ {id:'F-27.6',d:'Desbloquear con la refrigeración de válvulas en falla',from:4,off:'cwc'},
+ {id:'F-27.7',d:'Conectar al lado DC sin los seccionadores en posición',from:5,off:'dcsec'},
+ {id:'F-27.8',d:'Transmitir sin telecomunicación (modo de dos extremos)',from:6,off:'telecom'}];
+const SC={
+ base:{t:'Todo en orden',tab:'seq',desc:'Software sin errores. Ejecute los casos de interbloqueo, pruebe la dinámica con red fuerte y débil y congele la versión.',bug:false,scr:10,tune:'fuerte'},
+ interbloqueo:{t:'Interbloqueo con error',tab:'seq',desc:'La versión instalada permite desbloquear aunque la refrigeración de válvulas esté en falla. Encuentre el caso que falla y siga la no conformidad en la pestaña de software.',bug:true,scr:10,tune:'fuerte'},
+ 'red-debil':{t:'Red débil',tab:'dyn',desc:'Con SCR 2, el escalón con el ajuste para red fuerte sobrepasa el criterio. Compare con el ajuste del DPS para red débil.',bug:false,scr:2,tune:'fuerte'},
+ hueco:{t:'Hueco de tensión',tab:'dyn',desc:'Aplique un hueco al 20 % durante 150 ms con distintas SCR y ajustes. Mire la corriente reactiva y el tiempo de recuperación.',bug:false,scr:3,tune:'fuerte'},
+ regresion:{t:'Prueba de regresión',tab:'sw',desc:'Hay una no conformidad abierta por el interbloqueo del desbloqueo. Reciba la versión corregida y elija el alcance de la regresión. La versión nueva tiene un efecto lateral.',bug:true,scr:10,tune:'fuerte',pre:true}};
+let S={};
+function load(k){const sc=SC[k]||SC.base;S={key:SC[k]?k:'base',sc,st:0,sig:Object.fromEntries(Object.keys(SIG).map(x=>[x,true])),cases:{},dyn:[],last:null,ver:[{v:'2.3',d:'versión de las FPT',bug:sc.bug,side:false,st:'en prueba'}],nc:[],scope:3,reg:null,frozen:false,log:[],n:0,scr:sc.scr,tune:sc.tune,tab:sc.tab};
+ document.getElementById('scr').value=sc.scr;document.getElementById('scrv').textContent=sc.scr;
+ if(sc.pre){runAll(true);}
+ logE('Escenario: '+sc.t+'.');document.getElementById('desc').textContent=sc.desc;setTab(sc.tab);}
+function cur(){return S.ver[S.ver.length-1];}
+function logE(t){S.n++;S.log.unshift({n:S.n,t});}
+function f(v,d=0){return v.toFixed(d).replace('.',',');}
+function setTab(t){S.tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));['seq','dyn','sw'].forEach(x=>document.getElementById('b-'+x).classList.toggle('on',x===t));render();}
+// ---- secuencias
+function allowed(from,sig,ver){let req=REQ[from].slice();if(ver.bug&&from===4)req=req.filter(r=>r!=='cwc');return req.every(r=>sig[r]);}
+function advance(){if(S.st>=7){msg('La estación ya está transmitiendo.');return;}const ok=allowed(S.st,S.sig,cur());
+ if(ok){S.st++;logE('Secuencia: pasa a '+STATES[S.st]+'.');msg('Paso permitido: '+STATES[S.st]+'.','ok');}
+ else{const miss=REQ[S.st].filter(r=>!S.sig[r]).map(r=>SIG[r]);logE('Secuencia: paso a '+STATES[S.st+1]+' bloqueado por interbloqueo.');msg('Bloqueado por interbloqueo: falta '+miss.join(', ')+'.','warn');}render();}
+function msg(t,c=''){const m=document.getElementById('seqmsg');m.textContent=t;m.className='status '+c;}
+function runCase(c,silent){const sig=Object.fromEntries(Object.keys(SIG).map(x=>[x,true]));sig[c.off]=false;const got=allowed(c.from,sig,cur());const ok=!got;S.cases[c.id]={ok,got,ver:cur().v};
+ if(!ok&&!S.nc.find(n=>n.case===c.id&&n.open)){S.nc.push({n:S.nc.length+1,case:c.id,d:'El control permite "'+c.d.toLowerCase()+'". Debe impedirlo.',open:true,ver:cur().v});logE('No conformidad '+S.nc.length+': '+c.id+' falla con la versión '+cur().v+'.');}
+ if(!silent)logE('Caso '+c.id+': '+(ok?'cumple':'NO cumple')+'.');}
+function runAll(silent){CASES.forEach(c=>runCase(c,true));const bad=CASES.filter(c=>!S.cases[c.id].ok).length;if(!silent)logE('Casos de interbloqueo con la versión '+cur().v+': '+(8-bad)+' de 8 cumplen.');render();}
+// ---- dinámica
+function params(){const s=S.scr;let z,wn;if(S.tune==='fuerte'){z=0.41+(0.67-0.41)*Math.min(1,Math.max(0,(s-2)/3));if(s<2)z=0.41-(2-s)*0.22;wn=52+8*Math.min(1,Math.max(0,(5-s)/3));}else{z=0.66+0.03*Math.min(1,Math.max(0,(s-2)/3));wn=40+6*Math.min(1,Math.max(0,(s-2)/3));}return {z,wn};}
+function step2(t,z,wn){if(t<0)return 0;if(z>=1)z=0.999;const wd=wn*Math.sqrt(1-z*z);return 1-Math.exp(-z*wn*t)*(Math.cos(wd*t)+z/Math.sqrt(1-z*z)*Math.sin(wd*t));}
+function runStep(){const {z,wn}=params();const dt=0.0005,T=[],Y=[];let ymax=0;for(let t=-0.05;t<=0.5;t+=dt){const y=step2(t,z,wn);T.push(t);Y.push(800+200*y);if(y>ymax)ymax=y;}
+ let t10=null,t90=null,ts=0;T.forEach((t,i)=>{const y=(Y[i]-800)/200;if(t10===null&&y>=0.1)t10=t;if(t90===null&&y>=0.9)t90=t;if(Math.abs(y-1)>0.05&&t>0)ts=t;});
+ const rise=(t90-t10)*1000,ov=(ymax-1)*100,set=ts*1000;
+ // envolvente DPS (red fuerte, ajuste fuerte)
+ let out=0;T.forEach((t,i)=>{const lo=800+200*step2(t+0.004,0.75,52)-12,hi=800+200*step2(t-0.004,0.62,50)+12;if(Y[i]<lo-0.5||Y[i]>hi+0.5)out++;});const env=out/T.length<0.02;
+ const ok=rise<=60&&ov<=10&&set<=200;S.last={kind:'step',T,Y,rise,ov,set,env,ok,scr:S.scr,tune:S.tune};
+ S.dyn.unshift({k:'Escalón de P',scr:S.scr,tune:S.tune,r:'subida '+f(rise)+' ms · sobrepaso '+f(ov,1)+' % · establ. '+f(set)+' ms',ok});
+ logE('Escalón con SCR '+f(S.scr,1)+' y ajuste para red '+S.tune+': '+(ok?'cumple':'NO cumple')+'.');render();}
+function runDip(){const {z}=params();const s=S.scr;const unstable=(S.tune==='fuerte'&&s<2);const iq=unstable?0.55:Math.min(1,0.75+0.05*s);let trec=0.15*(S.tune==='fuerte'?(s>=3?1:1+(3-s)*0.9):1.25);if(unstable)trec=0.6;
+ const T=[],P=[],Q=[],U=[];for(let t=-0.1;t<=0.7;t+=0.002){let u=t<0?1:t<0.15?0.2:Math.min(1,0.95+(t-0.15)*1);U.push(u);let p,q;
+  if(t<0){p=1;q=0;}else if(t<0.15){p=0.2;q=iq*(1-Math.exp(-t/0.008));}else{const x=(t-0.15)/trec;p=Math.min(1,0.2+0.8*x);if(z<0.45&&!unstable)p+=0.12*Math.exp(-(t-0.15)*8)*Math.sin((t-0.15)*55);if(unstable)p=0.2+0.3*Math.sin((t-0.15)*35)*Math.exp(-(t-0.15)*1.5)+0.4*Math.min(1,x);q=Math.max(0,iq*Math.exp(-(t-0.15)/0.01));}
+  T.push(t);P.push(p);Q.push(q);}
+ const ok=iq>=0.9&&trec<=0.25&&!unstable;S.last={kind:'dip',T,P,Q,U,iq,trec,ok,unstable};
+ S.dyn.unshift({k:'Hueco al 20 %',scr:S.scr,tune:S.tune,r:'Iq '+f(iq,2)+' pu · recuperación '+(unstable?'oscilatoria':f(trec*1000)+' ms'),ok});
+ logE('Hueco con SCR '+f(S.scr,1)+' y ajuste para red '+S.tune+': '+(ok?'cumple':'NO cumple')+'.');render();}
+// ---- software
+const BASIC=['Conmutación del sistema activo con carga','Parada de emergencia desde Transmitiendo','Escalón de P con red fuerte'];
+function newVersion(){const open=S.nc.filter(n=>n.open);if(!open.length){logE('No hay no conformidades abiertas: no hace falta una versión nueva.');render();return;}
+ const prev=cur();if(prev.v==='2.3'){S.ver.push({v:'2.4',d:'corrige el interbloqueo del desbloqueo (refrigeración de válvulas)',bug:false,side:true,st:'en regresión'});}
+ else if(prev.v==='2.4'){S.ver.push({v:'2.5',d:'corrige la conmutación del sistema activo',bug:false,side:false,st:'en regresión'});}
+ prev.st='reemplazada';S.reg=null;logE('Se recibe la versión '+cur().v+': '+cur().d+'.');render();}
+function runReg(){const v=cur();if(v.v==='2.3'){logE('Primero hay que recibir una versión corregida.');render();return;}
+ const tests=[];const nc=S.nc.filter(n=>n.open);
+ if(S.scope>=1)nc.forEach(n=>tests.push({t:'Caso '+n.case,ok:true}));
+ if(S.scope>=2)CASES.forEach(c=>{if(!tests.find(x=>x.t==='Caso '+c.id))tests.push({t:'Caso '+c.id,ok:true});});
+ if(S.scope>=3)BASIC.forEach(b=>tests.push({t:b,ok:!(v.side&&b.startsWith('Conmutación'))}));
+ S.reg={v:v.v,tests,scope:S.scope};
+ // cerrar NC de interbloqueo si pasan
+ nc.forEach(n=>{if(n.case&&n.case.startsWith('F-27')){n.open=false;n.closed=v.v;}});
+ CASES.forEach(c=>runCase(c,true));
+ const bad=tests.filter(t=>!t.ok);
+ if(bad.length){S.nc.push({n:S.nc.length+1,case:'B-01',d:'Después del cambio, la conmutación del sistema activo con carga produce un escalón de potencia. Efecto lateral de la versión '+v.v+'.',open:true,ver:v.v});logE('Regresión de la versión '+v.v+': '+bad.length+' prueba(s) del conjunto básico fallan. Nueva no conformidad.');}
+ else{if(v.v==='2.5'){S.nc.filter(n=>n.case==='B-01').forEach(n=>{n.open=false;n.closed='2.5';});}v.st='regresión aprobada';logE('Regresión de la versión '+v.v+': '+tests.length+' pruebas, todas cumplen.');}
+ render();}
+function freeze(){const open=S.nc.filter(n=>n.open).length;const v=cur();
+ if(open){logE('No se puede congelar: hay '+open+' no conformidad(es) abierta(s).');render();return;}
+ if(v.v!=='2.3'&&!(S.reg&&S.reg.v===v.v)){logE('No se puede congelar: la versión '+v.v+' no pasó una regresión.');render();return;}
+ S.frozen=true;v.st='congelada para el sitio';logE('Versión '+v.v+' congelada para el sitio.'+(v.side?' Atención: tiene un efecto lateral que la regresión elegida no cubrió; aparecerá en sitio, durante la conmutación de sistemas.':''));render();}
+// ---- dibujo
+function axes(W,H,m,xr,yr,xt,yt,xl,yl){const X=v=>m.l+(W-m.l-m.r)*(v-xr[0])/(xr[1]-xr[0]),Y=v=>H-m.b-(H-m.t-m.b)*(v-yr[0])/(yr[1]-yr[0]);let o='';
+ for(const v of xt)o+=`<line class="grid" x1="${X(v)}" y1="${m.t}" x2="${X(v)}" y2="${H-m.b}"/><text class="ax" x="${X(v)}" y="${H-m.b+15}" text-anchor="middle">${String(v).replace('.',',')}</text>`;
+ for(const v of yt)o+=`<line class="grid" x1="${m.l}" y1="${Y(v)}" x2="${W-m.r}" y2="${Y(v)}"/><text class="ax" x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${String(v).replace('.',',')}</text>`;
+ o+=`<rect class="frame" x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}"/><text class="ax" x="${(W+m.l-m.r)/2}" y="${H-3}" text-anchor="middle">${xl}</text><text class="ax" x="12" y="${H/2}" text-anchor="middle" transform="rotate(-90 12 ${H/2})">${yl}</text>`;return {o,X,Y};}
+function pth(xs,ys,X,Y){return xs.map((x,i)=>(i?'L':'M')+X(x).toFixed(1)+','+Y(ys[i]).toFixed(1)).join('');}
+function drawDyn(){const svg=document.getElementById('pdyn'),W=Math.max(500,svg.clientWidth||800),H=300;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);const L=S.last;
+ if(!L){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="ax">Aplique un escalón o un hueco</text>`;return;}
+ if(L.kind==='step'){const a=axes(W,H,{l:56,r:12,t:12,b:34},[-0.05,0.5],[780,1080],[0,0.1,0.2,0.3,0.4,0.5],[800,850,900,950,1000,1050],'tiempo (s)','P (MW)');let o=a.o;
+  const hi=L.T.map(t=>800+200*step2(t-0.004,0.62,50)+12),lo=L.T.map(t=>800+200*step2(t+0.004,0.75,52)-12);
+  o+=`<path d="${pth(L.T,hi,a.X,a.Y)}${L.T.slice().reverse().map((t,i)=>'L'+a.X(t).toFixed(1)+','+a.Y(lo[lo.length-1-i]).toFixed(1)).join('')}Z" style="fill:var(--ok);opacity:.14"/>`;
+  o+=`<line x1="${a.X(-0.05)}" y1="${a.Y(1010)}" x2="${a.X(0.5)}" y2="${a.Y(1010)}" style="stroke:var(--muted);stroke-dasharray:3 3"/><line x1="${a.X(-0.05)}" y1="${a.Y(990)}" x2="${a.X(0.5)}" y2="${a.Y(990)}" style="stroke:var(--muted);stroke-dasharray:3 3"/>`;
+  o+=`<path d="${pth(L.T,L.Y,a.X,a.Y)}" style="fill:none;stroke:var(${L.ok?'--s1':'--crit'});stroke-width:2.4"/>`;
+  o+=`<text x="${a.X(0.48)}" y="${a.Y(1060)}" text-anchor="end" style="font-weight:600">SCR ${f(L.scr,1)} · ajuste para red ${L.tune} · sobrepaso ${f(L.ov,1)} %</text><text x="${a.X(0.48)}" y="${a.Y(1040)}" text-anchor="end" style="fill:var(--ok)">banda de referencia del DPS</text>`;svg.innerHTML=o;}
+ else{const a=axes(W,H,{l:56,r:12,t:12,b:34},[-0.1,0.7],[-0.3,1.2],[-0.1,0,0.1,0.2,0.3,0.4,0.5,0.6,0.7],[0,0.5,1],'tiempo (s)','pu');let o=a.o;
+  o+=`<path d="${pth(L.T,L.U,a.X,a.Y)}" style="fill:none;stroke:var(--warn);stroke-width:1.8"/><path d="${pth(L.T,L.P,a.X,a.Y)}" style="fill:none;stroke:var(${L.ok?'--s1':'--crit'});stroke-width:2.4"/><path d="${pth(L.T,L.Q,a.X,a.Y)}" style="fill:none;stroke:var(--s6);stroke-width:2;stroke-dasharray:6 4"/>`;
+  o+=`<text x="${a.X(0.68)}" y="${a.Y(1.12)}" text-anchor="end"><tspan style="fill:var(--warn)">U</tspan> · <tspan style="fill:var(--s1)">P</tspan> · <tspan style="fill:var(--s6)">Iq</tspan> · Iq ${f(L.iq,2)} pu · recuperación ${L.unstable?'oscilatoria':f(L.trec*1000)+' ms'}</text>`;svg.innerHTML=o;}}
+function tbl(id,head,rows){document.getElementById(id).innerHTML='<tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.join('');}
+function stc(ok){return ok===null||ok===undefined?'<td class="pend">pendiente</td>':ok?'<td class="pass">cumple</td>':'<td class="fail">no cumple</td>';}
+function render(){
+ document.getElementById('verlbl').textContent=cur().v;
+ document.getElementById('sm').innerHTML=STATES.map((s,i)=>`<span class="st ${i===S.st?'on':i<S.st?'done':''}">${s}</span>`+(i<7?'<span class="arrow">→</span>':'')).join('');
+ const need=S.st<7?REQ[S.st]:[];
+ document.getElementById('conds').innerHTML=Object.entries(SIG).map(([k,v])=>`<label><input type="checkbox" data-sig="${k}" ${S.sig[k]?'checked':''}> ${v}${need.includes(k)?' <b style="color:var(--accent)">·</b>':''}</label>`).join('');
+ tbl('rseq',['Caso','Qué se intenta','Esperado','Obtenido','Versión','Estado'],CASES.map(c=>{const r=S.cases[c.id];return `<tr><td>${c.id}</td><td>${c.d}</td><td>bloqueado</td><td>${r?(r.got?'permitido':'bloqueado'):'—'}</td><td>${r?r.ver:'—'}</td>${stc(r?r.ok:null)}</tr>`;}));
+ tbl('rdyn',['Prueba','SCR','Ajuste','Resultado','Estado'],S.dyn.slice(0,8).map(d=>`<tr><td>${d.k}</td><td class="n">${f(d.scr,1)}</td><td>red ${d.tune}</td><td>${d.r}</td>${stc(d.ok)}</tr>`));
+ tbl('rver',['Versión','Descripción','Estado'],S.ver.map(v=>`<tr><td>${v.v}</td><td>${v.d}</td><td>${v.st}</td></tr>`));
+ tbl('rnc',['NC','Descripción','Versión','Estado'],S.nc.length?S.nc.map(n=>`<tr><td>${n.n}</td><td>${n.d}</td><td>${n.ver}</td><td class="${n.open?'fail':'pass'}">${n.open?'abierta':'cerrada en '+n.closed}</td></tr>`):['<tr><td colspan="4" class="small">Sin no conformidades.</td></tr>']);
+ tbl('rreg',['Prueba de regresión','Estado'],S.reg?S.reg.tests.map(t=>`<tr><td>${t.t}</td>${stc(t.ok)}</tr>`):['<tr><td colspan="2" class="small">Sin regresión ejecutada.</td></tr>']);
+ document.querySelectorAll('#scope button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sc===S.scope));
+ document.querySelectorAll('#tune button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tune===S.tune));
+ if(S.tab==='dyn')drawDyn();
+ const nok=CASES.filter(c=>S.cases[c.id]&&S.cases[c.id].ok).length,nrun=Object.keys(S.cases).length,open=S.nc.filter(n=>n.open).length,ld=S.dyn[0];
+ const tiles=[['Estado de la estación',STATES[S.st],'máquina de estados del arranque',S.st===7?'ok':'ac'],
+  ['Casos de interbloqueo',nrun?nok+' de 8':'—','con la versión '+cur().v,!nrun?'ac':nok===8?'ok':'crit'],
+  ['Última prueba dinámica',ld?(ld.ok?'cumple':'no cumple'):'—',ld?ld.k+', SCR '+f(ld.scr,1):'sin pruebas',!ld?'ac':ld.ok?'ok':'crit'],
+  ['No conformidades abiertas',String(open),S.nc.length+' registradas',open?'crit':'ok'],
+  ['Versión instalada',cur().v,cur().st,cur().st.includes('aprobada')||cur().st.includes('congelada')?'ok':'ac'],
+  ['Versión para el sitio',S.frozen?cur().v+' congelada':'sin congelar',S.frozen&&cur().side?'efecto lateral sin detectar':S.frozen?'lista':'faltan pruebas',S.frozen?(cur().side?'crit':'ok'):'warn']];
+ document.getElementById('tiles').innerHTML=tiles.map(t=>`<div class="tile ${t[3]}"><span class="k">${t[0]}</span><span class="v">${t[1]}</span><span class="s">${t[2]}</span></div>`).join('');
+ document.getElementById('kv').innerHTML=[['Tiempo de subida (10–90 %)','≤ 60 ms'],['Sobrepaso','≤ 10 %'],['Establecimiento (±5 %)','≤ 200 ms'],['Corriente reactiva en el hueco','≥ 0,9 pu'],['Recuperación de P (90 %)','≤ 250 ms']].map(r=>`<span>${r[0]}</span><span>${r[1]}</span>`).join('');
+ document.getElementById('log').innerHTML=S.log.map(l=>`<tr><td class="t">${l.n}</td><td>${l.t}</td></tr>`).join('');
+ window.__st={st:S.st,nok,nrun,open,ver:cur().v,frozen:S.frozen,side:cur().side,last:S.last&&{k:S.last.kind,ok:S.last.ok,env:S.last.env,ov:S.last.ov,rise:S.last.rise,set:S.last.set,iq:S.last.iq,trec:S.last.trec},reg:S.reg&&S.reg.tests.map(t=>t.ok)};}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tab)setTab(b.dataset.tab);if(b.dataset.p)location.hash=b.dataset.p;
+ if(b.dataset.tune){S.tune=b.dataset.tune;logE('Ajuste: red '+S.tune+'.');render();}
+ if(b.dataset.sc){S.scope=+b.dataset.sc;render();}
+ if(b.id==='adv')advance();if(b.id==='rst'){S.st=0;logE('Secuencia: vuelve a Parado.');msg('Estación en Parado.');render();}
+ if(b.id==='runall')runAll(false);if(b.id==='runstep')runStep();if(b.id==='rundip')runDip();
+ if(b.id==='newver')newVersion();if(b.id==='runreg')runReg();if(b.id==='freeze')freeze();});
+document.addEventListener('change',e=>{if(e.target.dataset.sig){S.sig[e.target.dataset.sig]=e.target.checked;render();}});
+document.getElementById('scr').addEventListener('input',e=>{S.scr=+e.target.value;document.getElementById('scrv').textContent=e.target.value;});
+document.getElementById('presets').innerHTML=Object.entries(SC).map(([k,v])=>`<button type="button" data-p="${k}">${v.t}</button>`).join('');
+function fromHash(){const k=location.hash.slice(1);load(SC[k]?k:'base');document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.key));}
+window.addEventListener('hashchange',fromHash);window.addEventListener('resize',()=>render());fromHash();
+</script>
+</body>
+</html>

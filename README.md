@@ -2,6 +2,13 @@
 
 Capítulos de un posible libro sobre transmisión HVDC, cada uno con sus simuladores interactivos.
 
+## Capítulo 10 · Pruebas off-site: FPT y DPT
+
+- **Capítulo en PDF:** [docs/capitulo-10-pruebas-off-site-fpt-dpt.pdf](docs/capitulo-10-pruebas-off-site-fpt-dpt.pdf)
+- **Simulador:** [Banco FPT/DPT](https://ajrcjf-web.github.io/hvdc-de-hoy/fpt.html), con su [guía de uso en PDF](docs/guia-simulador-fpt.pdf). Escenarios: `#base`, `#interbloqueo`, `#red-debil`, `#hueco`, `#regresion`.
+
+![Simulador banco FPT/DPT](docs/captura-fpt.jpg)
+
 ## Capítulo 9 · Pruebas de fábrica de equipos
 
 - **Capítulo en PDF:** [docs/capitulo-9-pruebas-de-fabrica-de-equipos.pdf](docs/capitulo-9-pruebas-de-fabrica-de-equipos.pdf)
