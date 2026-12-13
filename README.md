@@ -2,6 +2,13 @@
 
 Capítulos de un posible libro sobre transmisión HVDC, cada uno con sus simuladores interactivos.
 
+## Capítulo 11 · Pruebas on-site
+
+- **Capítulo en PDF:** [docs/capitulo-11-pruebas-on-site.pdf](docs/capitulo-11-pruebas-on-site.pdf)
+- **Simulador:** [Banco de pruebas en sitio](https://ajrcjf-web.github.io/hvdc-de-hoy/sitio.html), con su [guía de uso en PDF](docs/guia-simulador-sitio.pdf). Escenarios: `#base`, `#inrush`, `#red-debil`, `#cable`, `#isla`.
+
+![Simulador banco de pruebas en sitio](docs/captura-sitio.jpg)
+
 ## Capítulo 10 · Pruebas off-site: FPT y DPT
 
 - **Capítulo en PDF:** [docs/capitulo-10-pruebas-off-site-fpt-dpt.pdf](docs/capitulo-10-pruebas-off-site-fpt-dpt.pdf)

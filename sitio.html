@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banco de pruebas en sitio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --ink:#18222d; --muted:#5b6876; --rule:#d5dbe1;
+  --accent:#0b6a8f; --accent-soft:#dcedf4;
+  --ok:#2c7a4b; --warn:#b26a00; --crit:#c0342b; --off:#9aa5b0;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#6b3fa0;
+  --display:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11171d; --surface:#1a222b; --ink:#e6ebf0; --muted:#97a4b1; --rule:#2e3944;
+    --accent:#5cb8dc; --accent-soft:#1d3a48;
+    --ok:#5fbf85; --warn:#e3a13c; --crit:#f0746a; --off:#5d6a77;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#b99be6;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11171d; --surface:#1a222b; --ink:#e6ebf0; --muted:#97a4b1; --rule:#2e3944;
+  --accent:#5cb8dc; --accent-soft:#1d3a48;
+  --ok:#5fbf85; --warn:#e3a13c; --crit:#f0746a; --off:#5d6a77;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#b99be6;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:1260px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:14px}
+header.top{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
+.crumbs{font-size:13px;color:var(--muted)} .crumbs a{color:var(--accent)}
+h1{font-family:var(--display);font-size:26px;font-weight:600;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:14px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin:0;color:var(--muted)}
+h3{font-size:13px;font-weight:600;margin:0}
+.formula{font-family:var(--mono);font-size:14px;color:var(--muted)} .formula b{color:var(--ink);font-weight:600}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:14px 16px}
+.col{display:flex;flex-direction:column;gap:10px}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:14px;align-items:start}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:13px;padding:6px 12px;border-radius:4px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer}
+button:hover{background:var(--accent-soft)}
+button[aria-pressed="true"],button.primary{background:var(--accent);color:var(--surface)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.row label{font-size:14px}
+.row output{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}
+.row input[type=range]{grid-column:1/-1}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0;height:22px}
+select{font:inherit;font-size:14px;padding:4px 6px;border:1px solid var(--rule);border-radius:4px;background:var(--surface);color:var(--ink);max-width:100%}
+.lab{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.hint{font-size:12px;color:var(--muted);margin:0}
+.status{font-size:14px;padding:8px 12px;border-radius:4px;background:var(--accent-soft);border-left:4px solid var(--accent)}
+.status.crit{border-left-color:var(--crit)} .status.warn{border-left-color:var(--warn)} .status.ok{border-left-color:var(--ok)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--rule);border-left:4px solid var(--rule);border-radius:6px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;min-width:0;background:var(--surface)}
+.tile .k{font-size:12px;color:var(--muted)}
+.tile .v{font-family:var(--mono);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile .s{font-size:12px;color:var(--muted)}
+.tile.ok{border-left-color:var(--ok)} .tile.warn{border-left-color:var(--warn)} .tile.crit{border-left-color:var(--crit)} .tile.ac{border-left-color:var(--accent)}
+svg{width:100%;height:auto;display:block}
+.chart{display:flex;flex-direction:column;gap:4px}
+.chart svg{touch-action:none}
+.clegend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted)}
+.clegend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.clegend i.dash{border-top-style:dashed}
+.clegend b.sw{display:inline-block;width:14px;height:10px;vertical-align:middle;margin-right:6px;opacity:.5}
+.readout{font-family:var(--mono);font-size:12px;color:var(--muted);min-height:18px;font-variant-numeric:tabular-nums}
+.gridl{stroke:var(--rule);stroke-width:1} .zero{stroke:var(--muted);stroke-width:1}
+.axt{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.endl{font-family:var(--body);font-size:11px;fill:var(--ink)}
+.cross{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}
+.lbl{font-family:var(--body);font-size:12px;font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.eq{font-family:var(--mono);font-size:14px;background:var(--bg);border-radius:4px;padding:8px 10px;line-height:1.7;overflow-x:auto;white-space:nowrap}
+.eq b{color:var(--accent)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.notes p{margin:6px 0 0;font-size:14px;color:var(--muted);max-width:65ch}
+@media (max-width:940px){.main{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.ctrl{display:flex;flex-direction:column;gap:12px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{font-size:12.5px;padding:4px 9px}
+.tile.crit{border-left-color:var(--crit)} .tile.warn{border-left-color:var(--warn)} .tile.ok{border-left-color:var(--ok)}
+#sch{width:100%;display:block}
+.tiles6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+@media (max-width:1000px){.tiles6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.tiles6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#sl{width:100%;display:block}
+.small{font-size:12px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lab select{font:inherit;font-size:13px}
+table.pt{border-collapse:collapse;width:100%;font-size:12.5px}
+table.pt th,table.pt td{padding:3px 6px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+table.pt td.s{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.st-0{color:var(--muted)}.st-1{color:var(--warn);font-weight:600}.st-2{color:var(--crit);font-weight:700}.st-3{color:var(--accent)}
+.ev{max-height:260px;overflow:auto;border:1px solid var(--rule);border-radius:4px}
+.ev table{border-collapse:collapse;width:100%;font-size:12.5px}
+.ev th{position:sticky;top:0;background:var(--bg);text-align:left;color:var(--muted);font-weight:600;padding:4px 8px;border-bottom:1px solid var(--rule)}
+.ev td{padding:3px 8px;border-bottom:1px solid var(--rule)}
+.ev td.t{font-family:var(--mono);white-space:nowrap;color:var(--muted)}
+.ev tr.p1 td.m{color:var(--crit);font-weight:600}.ev tr.p2 td.m{color:var(--warn);font-weight:600}
+.ev tr.fut{display:none}
+.charts2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.charts2{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font-size:14px;padding:7px 16px}
+.plot{width:100%;display:block}
+.plot text{font-family:var(--body);font-size:12px;fill:var(--ink)}
+.plot .ax{fill:var(--muted);font-size:11px}
+.plot .grid{stroke:var(--rule);stroke-width:1}
+.plot .frame{fill:none;stroke:var(--muted);stroke-width:1}
+table.res{border-collapse:collapse;width:100%;font-size:12.5px}
+table.res th,table.res td{padding:4px 7px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+table.res th{color:var(--muted);font-weight:600}
+table.res td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--crit);font-weight:700}.pend{color:var(--muted)}
+.bench{display:none}.bench.on{display:flex}
+.kv{display:grid;grid-template-columns:auto auto;gap:2px 14px;font-size:13px}
+.kv span:nth-child(odd){color:var(--muted)}
+.kv span:nth-child(even){font-family:var(--mono);text-align:right}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.stp{padding:5px 10px;border:1.5px solid var(--rule);border-radius:16px;font-size:12.5px;color:var(--muted)}
+.stp.on{border-color:var(--accent);color:var(--ink);font-weight:700;background:var(--accent-soft)}
+.stp.done{border-color:var(--ok);color:var(--ok)}
+.stp.bad{border-color:var(--crit);color:var(--crit)}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="col" style="gap:2px"><span class="crumbs">Capítulo 11 · Pruebas on-site · <a href="index.html">simuladores del libro</a> · <a href="docs/capitulo-11-pruebas-on-site.pdf">capítulo en PDF</a></span>
+    <h1>Banco de pruebas en sitio</h1></div>
+    <div class="formula">equipo → subsistema → energización → terminal → <b>transmisión</b></div>
+  </header>
+  <div class="tiles6" id="tiles"></div>
+  <div class="tabs" id="tabs">
+    <button type="button" data-tab="ene" aria-pressed="true">Energización</button>
+    <button type="button" data-tab="pot" aria-pressed="false">Del desbloqueo a la potencia</button>
+    <button type="button" data-tab="isla" aria-pressed="false">Arranque en negro</button>
+  </div>
+  <div class="main">
+    <div class="col" style="gap:14px">
+      <section class="panel col bench on" id="b-ene" style="gap:10px" aria-label="Energización">
+        <h2>Energización del transformador de interfaz (1100 MVA, 400 kV)</h2>
+        <div class="row"><label for="ang">Ángulo de cierre respecto del cruce por cero de la tensión</label><output id="angv"></output><input type="range" id="ang" min="0" max="90" step="5"></div>
+        <div class="row"><label for="phr">Flujo remanente del núcleo (pu)</label><output id="phrv"></output><input type="range" id="phr" min="-0.8" max="0.8" step="0.1"></div>
+        <div class="row"><label for="scc">Potencia de cortocircuito de la red el día de la prueba (MVA)</label><output id="sccv"></output><input type="range" id="scc" min="2000" max="20000" step="1000"></div>
+        <label class="chk"><input type="checkbox" id="rins"> Resistencia de preinserción en servicio</label>
+        <div class="btns"><button type="button" id="close" class="primary">Cerrar el interruptor</button><button type="button" id="cool">Esperar 30 min (enfriar la resistencia)</button></div>
+        <svg class="plot" id="pene" role="img" aria-label="Corriente y tensión de energización"></svg>
+        <div class="status" id="enemsg">Ajuste las condiciones y cierre el interruptor.</div>
+        <div style="overflow:auto"><table class="res" id="rene"></table></div>
+      </section>
+      <section class="panel col bench" id="b-pot" style="gap:10px" aria-label="Del desbloqueo a la potencia">
+        <h2>Estación A, polo 1: de la precarga a la primera transmisión</h2>
+        <div class="steps" id="steps"></div>
+        <div class="btns" id="potbtns"></div>
+        <svg class="plot" id="ppot" role="img" aria-label="Tendencia de la prueba"></svg>
+        <div class="status" id="potmsg"></div>
+        <div style="overflow:auto"><table class="res" id="rpot"></table></div>
+      </section>
+      <section class="panel col bench" id="b-isla" style="gap:10px" aria-label="Arranque en negro">
+        <h2>Arranque en negro de una red aislada desde la estación B</h2>
+        <label class="chk"><input type="checkbox" id="padj"> Ajustes de protección de la isla adaptados a la baja corriente de falla del VSC</label>
+        <div class="btns" id="islabtns"></div>
+        <svg class="plot" id="pisla" role="img" aria-label="Tensión, frecuencia y potencia de la isla"></svg>
+        <div class="status" id="islamsg"></div>
+        <div style="overflow:auto"><table class="res" id="risla"></table></div>
+      </section>
+    </div>
+    <div class="col" style="gap:14px">
+      <section class="panel col" style="gap:8px"><h2>Escenarios</h2><div class="btns" id="presets"></div><p class="small" id="desc"></p></section>
+      <section class="panel col" style="gap:8px"><h2>Criterios (ilustrativos)</h2><div class="kv" id="kv"></div></section>
+      <section class="panel col" style="gap:8px"><h2>Registro</h2><div class="ev"><table><thead><tr><th>N.º</th><th>Evento</th></tr></thead><tbody id="log"></tbody></table></div></section>
+    </div>
+  </div>
+  <section class="notes">
+    <div class="panel"><h2>Cómo usarlo</h2><p>En Energización, elija el ángulo de cierre, el flujo remanente, la potencia de cortocircuito y si la resistencia de preinserción está en servicio, y cierre el interruptor. En Del desbloqueo a la potencia, avance paso a paso: precarga, puenteo de la resistencia, desbloqueo, escalones de tensión del cable y rampas de potencia; cada paso se juzga con sus criterios. En Arranque en negro, energice la barra de la isla, conecte cargas, provoque una falla y resincronice la isla con la red.</p></div>
+    <div class="panel"><h2>Qué simula</h2><p>La energización de una fase del transformador con un núcleo de saturación de dos pendientes, la red como una fuente con su reactancia y la resistencia de preinserción en serie. La carga de los submódulos con constantes de tiempo simples. Un cable con una corriente de fuga proporcional a la tensión, salvo cuando tiene un defecto. Una isla con estatismo de frecuencia, límite de corriente del convertidor y una protección de sobrecorriente.</p></div>
+    <div class="panel"><h2>Qué deja fuera</h2><p>El sistema trifásico y el acoplamiento entre fases, la histéresis del núcleo, el modelo detallado del MMC y del cable, la temperatura real de las válvulas, la dinámica de las cargas y de los motores de la isla. Los números y los criterios son de ejemplo y no representan ningún proveedor ni proyecto.</p></div>
+  </section>
+</div>
+<script>
+const SC={
+ base:{t:'Todo en orden',tab:'ene',desc:'Condiciones razonables: red de 10 000 MVA, cierre cerca del pico de tensión, poco flujo remanente y preinserción en servicio. Recorra las tres pestañas.',ang:80,phr:0.2,scc:10000,rins:true,cable:false,padj:true},
+ inrush:{t:'Flujo remanente sin preinserción',tab:'ene',desc:'El transformador quedó con 0,7 pu de flujo remanente después de medir la resistencia de devanados, y la resistencia de preinserción está fuera de servicio. Cierre en el peor ángulo y compare con las alternativas.',ang:0,phr:0.7,scc:10000,rins:false,cable:false,padj:true},
+ 'red-debil':{t:'Red débil',tab:'ene',desc:'El día de la prueba la red tiene solo 2000 MVA de potencia de cortocircuito. Vea el hueco de tensión con y sin preinserción.',ang:0,phr:0.5,scc:2000,rins:false,cable:false,padj:true},
+ cable:{t:'Defecto en el cable',tab:'pot',desc:'Un terminal del cable tiene un defecto. Suba la tensión del cable por escalones y mire la corriente de fuga en cada uno: decida cuándo detenerse.',ang:80,phr:0.2,scc:10000,rins:true,cable:true,padj:true},
+ isla:{t:'Isla con protecciones sin adaptar',tab:'isla',desc:'Los ajustes de las protecciones de la isla son los de la red normal. Energice la isla, conecte cargas y provoque una falla en un alimentador. Después adapte los ajustes y repita.',ang:80,phr:0.2,scc:10000,rins:true,cable:false,padj:false}};
+let S={};
+const $=id=>document.getElementById(id);
+function f(v,d=0){return v.toFixed(d).replace('.',',').replace('-','−');}
+function logE(t){S.n++;S.log.unshift({n:S.n,t});}
+function load(k){const sc=SC[k]||SC.base;
+ S={key:SC[k]?k:'base',sc,tab:sc.tab,ang:sc.ang,phr:sc.phr,scc:sc.scc,rins:sc.rins,eneN:0,eneRes:[],eneLast:null,
+  pot:{st:0,usm:0,udc:0,p:0,leak:[],tr:[],tvalv:30,stopped:false,fail:false,res:[]},
+  isla:{on:false,load:0,fset:50,tr:[],fault:null,res:[],sync:false,dead:false},padj:sc.padj,log:[],n:0};
+ $('ang').value=S.ang;$('phr').value=S.phr;$('scc').value=S.scc;$('rins').checked=S.rins;$('padj').checked=S.padj;
+ logE('Escenario: '+sc.t+'.');$('desc').textContent=sc.desc;potInit();setTab(sc.tab);}
+function setTab(t){S.tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));['ene','pot','isla'].forEach(x=>$('b-'+x).classList.toggle('on',x===t));render();}
+// ---------- energización
+function inrush(theta,phr,Rins,Xg){const w=2*Math.PI*50,Lm=400,phis=1.2,Ls=0.35,Rg=0.02,dt=2e-5,T=0.2;
+ const fi=p=>{const a=Math.abs(p);let i=p/Lm;if(a>phis)i+=Math.sign(p)*(a-phis)/Ls;return i;};
+ const dfi=p=>1/Lm+(Math.abs(p)>phis?1/Ls:0);
+ let phi=phr,t=0,T_=[],I=[],V=[];let k=0;
+ while(t<T){const vs=Math.sin(w*t+theta),i=fi(phi);const vt=(vs-(Rg+Rins)*i)/(1+Xg*dfi(phi));const vp=vs-Rg*i-Xg*dfi(phi)*vt;
+  if(k%10===0){T_.push(t);I.push(i);V.push(vp);}phi+=w*vt*dt;t+=dt;k++;}
+ // rms por ciclo
+ let minr=1;for(let c=0;c<10;c++){let s=0,n=0;for(let j=0;j<T_.length;j++)if(T_[j]>=c*0.02&&T_[j]<(c+1)*0.02){s+=V[j]*V[j];n++;}if(n){const r=Math.sqrt(2*s/n);if(r<minr)minr=r;}}
+ return {T:T_,I,V,pk:Math.max(...I.map(Math.abs)),dip:Math.max(0,1-minr)};}
+function closeBreaker(){
+ if(S.rins&&S.eneN>=3){logE('Cierre rechazado: la resistencia de preinserción alcanzó 3 energizaciones seguidas y necesita enfriarse.');$('enemsg').textContent='La resistencia de preinserción necesita enfriarse antes de otra energización.';$('enemsg').className='status warn';render();return;}
+ const theta=S.ang*Math.PI/180;const Xg=1100/S.scc;const r=inrush(theta,S.phr,S.rins?1.0:0,Xg);
+ if(S.rins)S.eneN++;
+ const okPk=r.pk<=2.0,okDip=r.dip<=0.05,ok=okPk&&okDip;
+ S.eneLast=r;S.eneRes.unshift({ang:S.ang,phr:S.phr,scc:S.scc,rins:S.rins,pk:r.pk,dip:r.dip,ok});
+ logE('Energización: pico '+f(r.pk,2)+' pu, hueco '+f(r.dip*100,1)+' % ('+(ok?'cumple':'NO cumple')+').');
+ $('enemsg').textContent=ok?'La energización cumple: corriente y hueco dentro de los criterios.':(!okDip?'El hueco de tensión supera el criterio del operador de red. ':'')+(!okPk?'El pico de corriente supera el criterio y puede hacer operar la protección diferencial si su bloqueo por segundo armónico no alcanza.':'');
+ $('enemsg').className='status '+(ok?'ok':'crit');render();}
+// ---------- de la precarga a la potencia
+const PSTEPS=['Energizar (precarga)','Puentear la resistencia','Desbloquear en STATCOM','Energizar el cable','Primera transmisión'];
+function potInit(){}
+function addTr(dt,fn){const P=S.pot;let t0=P.tr.length?P.tr[P.tr.length-1].t:0;for(let k=1;k<=Math.round(dt/0.5);k++){const t=t0+k*0.5;P.tr.push(Object.assign({t},fn(k*0.5)));}}
+function potAct(a){const P=S.pot;if(P.fail){render();return;}
+ const last=()=>P.tr.length?P.tr[P.tr.length-1]:{usm:0,udc:0,p:0,leak:0};
+ if(a==='pre'){const u0=0;addTr(20,t=>({usm:0.72*(1-Math.exp(-t/2.5)),udc:0,p:0,leak:0}));P.usm=0.72;P.st=1;
+  P.res.push({k:'Precarga',r:'submódulos en 0,72 pu, dispersión 1,5 %',ok:true});logE('Precarga: tensiones de submódulos equilibradas.');}
+ if(a==='byp'){addTr(4,t=>({usm:0.72,udc:0,p:0,leak:0}));P.st=2;P.res.push({k:'Puenteo de la resistencia',r:'sin sobrecorriente al puentear',ok:true});logE('Resistencia de precarga puenteada.');}
+ if(a==='deb'){addTr(16,t=>({usm:1-(0.28)*Math.exp(-t/1.5),udc:0,p:0,leak:0}));P.usm=1;P.udc=0;P.st=3;
+  P.res.push({k:'Primer desbloqueo (Q = 0)',r:'submódulos en 1,00 pu, sin oscilaciones',ok:true});logE('Primer desbloqueo en STATCOM: estable.');}
+ if(a==='up'){if(P.udc>=525){render();return;}const nu=Math.min(525,P.udc+105);
+  const ratio=S.sc.cable?(1+Math.pow(nu/420,4)):1;const leak=0.04*nu*ratio;
+  if(S.sc.cable&&nu>=525){addTr(4,t=>({usm:1,udc:nu*Math.min(1,t/2),p:0,leak:leak}));P.fail=true;P.res.push({k:'Cable: escalón a '+nu+' kV',r:'descarga en el terminal del cable: disparo y bloqueo del polo',ok:false});logE('Descarga en el terminal del cable a '+nu+' kV: disparo. La subida tendría que haberse detenido antes.');}
+  else{addTr(10,t=>({usm:1,udc:P.udc+(nu-P.udc)*Math.min(1,t/1),p:0,leak:0.04*(P.udc+(nu-P.udc)*Math.min(1,t/1))*ratio}));P.udc=nu;
+  const ok=ratio<=1.3;P.res.push({k:'Cable: escalón a '+nu+' kV',r:'fuga '+f(leak,1)+' µA ('+f(ratio,2)+' veces la esperada)',ok});logE('Cable a '+nu+' kV: fuga '+f(leak,1)+' µA.'+(ok?'':' La fuga crece más que la tensión.'));}
+  if(P.udc>=525&&!P.fail)P.st=4;}
+ if(a==='stop'){P.stopped=true;P.fail=true;addTr(6,t=>({usm:1,udc:P.udc*Math.max(0,1-t/4),p:0,leak:0}));P.udc=0;P.res.push({k:'Decisión',r:'se detiene la subida y se baja la tensión para inspeccionar el cable',ok:true});logE('Subida detenida: se inspecciona el terminal del cable antes de seguir.');}
+ if(a==='p100'||a==='p200'||a==='pm200'){const sp=a==='p100'?100:a==='p200'?200:-200;const p0=P.p;const dur=Math.abs(sp-p0)/25*60;
+  addTr(dur/60,t=>({usm:1,udc:525,p:p0+(sp-p0)*Math.min(1,t/(dur/60)),leak:21}));// tiempo comprimido: 1 s = 1 min
+  P.p=sp;P.tvalv=30+Math.abs(sp)*0.06;P.st=4;
+  P.res.push({k:'Rampa a '+sp+' MW',r:'25 MW/min, potencia igual a la consigna, válvulas a '+f(P.tvalv)+' °C',ok:true});logE('Rampa a '+sp+' MW a 25 MW/min: estable.');
+  if(sp===-200)logE('Inversión de sentido pasando por cero: estable.');}
+ render();}
+// ---------- isla
+function islaAct(a){const I=S.isla;if(I.dead&&a!=='reset'){render();return;}
+ const last=()=>I.tr.length?I.tr[I.tr.length-1]:{u:0,f:50,p:0};const t0=()=>I.tr.length?I.tr[I.tr.length-1].t:0;
+ const push=(dur,fn)=>{const s=t0();for(let k=1;k<=dur/0.05;k++){const t=k*0.05;I.tr.push(Object.assign({t:s+t},fn(t)));}};
+ const fss=p=>I.fset-2*p/1000;
+ if(a==='bar'){if(I.on)return;push(2,t=>({u:Math.min(1,t/1),f:50,p:0}));I.on=true;I.res.push({k:'Energización de la barra',r:'rampa de tensión de 1 s, sin sobretensión',ok:true});logE('Barra de la isla energizada por el convertidor.');}
+ if(a.startsWith('L')){if(!I.on){logE('Primero hay que energizar la barra.');render();return;}const st=+a.slice(1);const p0=I.load,p1=p0+st;
+  const lim=250;if(p1>lim){push(3,t=>({u:Math.max(0.55,1-0.5*Math.min(1,t/0.2)),f:fss(lim)-0.2,p:lim}));I.dead=true;I.res.push({k:'Carga +'+st+' MW',r:'supera el límite de 250 MW de la prueba: el convertidor limita corriente, la tensión cae y la isla se apaga por subtensión',ok:false});logE('Escalón de '+st+' MW sobre el límite: la isla se apaga.');render();return;}
+  const du=0.10*(st/60),df=0.35*(st/60);push(5,t=>({u:1-du*Math.exp(-t/0.25),f:fss(p1)-df*Math.exp(-t/0.6)+(fss(p0)-fss(p1))*0,p:p1}));
+  I.load=p1;const ok=du<=0.15&&df<=0.5;I.res.push({k:'Carga +'+st+' MW',r:'hueco '+f(du*100)+' %, caída de frecuencia '+f(df,2)+' Hz, f final '+f(fss(p1),2)+' Hz',ok});logE('Carga de '+st+' MW conectada: '+(ok?'dentro de los criterios':'fuera de los criterios')+'.');}
+ if(a==='fault'){if(!I.on){render();return;}
+  if(S.padj){push(1.5,t=>({u:t<0.3?0.25:Math.min(1,0.25+(t-0.3)/0.4),f:fss(I.load-30),p:t<0.3?0:I.load-30}));I.load-=30;I.res.push({k:'Falla en un alimentador',r:'corriente de falla 1,1 pu del VSC; la protección adaptada despeja en 300 ms; se pierden 30 MW de carga',ok:true});logE('Falla despejada por la protección adaptada en 300 ms.');}
+  else{push(3,t=>({u:t<1.5?0.25:Math.max(0,0.25-(t-1.5)),f:fss(I.load),p:0}));I.dead=true;I.res.push({k:'Falla en un alimentador',r:'la corriente de falla (1,1 pu del VSC) no alcanza el arranque de la protección; la falla no se despeja y el convertidor se bloquea por subtensión',ok:false});logE('La protección de la isla no ve la falla: la isla se apaga.');}}
+ if(a==='fadj'){if(!I.on)return;const df=50-fss(I.load);I.fset+=df;push(4,t=>({u:1,f:fss(I.load)-df*Math.exp(-t/1.2)+df*0+0*t, p:I.load}));I.tr.slice(-80).forEach((x,i,arr)=>{});
+  // reescribir: la frecuencia sube a 50
+  const n=80;for(let k=0;k<n;k++){const e=I.tr[I.tr.length-n+k];e.f=50-df*Math.exp(-(k*0.05)/1.2);}
+  logE('Consigna de frecuencia de la isla ajustada: la frecuencia vuelve a 50 Hz.');}
+ if(a==='sync'){if(!I.on)return;const fi=I.tr.length?I.tr[I.tr.length-1].f:50;const df=Math.abs(fi-50);const ok=df<=0.1;
+  if(ok){I.sync=true;push(2,t=>({u:1,f:50,p:I.load}));I.res.push({k:'Resincronización',r:'Δf = '+f(df,2)+' Hz: la verificación de sincronismo permite el cierre',ok:true});logE('Isla resincronizada con la red.');}
+  else{I.res.push({k:'Resincronización',r:'Δf = '+f(df,2)+' Hz: la verificación de sincronismo bloquea el cierre (límite 0,10 Hz)',ok:false});logE('Cierre bloqueado por la verificación de sincronismo.');}}
+ if(a==='reset'){S.isla={on:false,load:0,fset:50,tr:[],fault:null,res:I.res,sync:false,dead:false};logE('Isla desenergizada; se puede repetir la prueba.');}
+ render();}
+// ---------- dibujo
+function axes(W,H,m,xr,yr,xt,yt,xl,yl,fx){const X=v=>m.l+(W-m.l-m.r)*(v-xr[0])/(xr[1]-xr[0]),Y=v=>H-m.b-(H-m.t-m.b)*(v-yr[0])/(yr[1]-yr[0]);let o='';
+ for(const v of xt)o+=`<line class="grid" x1="${X(v)}" y1="${m.t}" x2="${X(v)}" y2="${H-m.b}"/><text class="ax" x="${X(v)}" y="${H-m.b+14}" text-anchor="middle">${fx?fx(v):String(v).replace('.',',')}</text>`;
+ for(const v of yt)o+=`<line class="grid" x1="${m.l}" y1="${Y(v)}" x2="${W-m.r}" y2="${Y(v)}"/><text class="ax" x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${String(v).replace('.',',').replace('-','−')}</text>`;
+ o+=`<rect class="frame" x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}"/>`+(xl?`<text class="ax" x="${(W+m.l-m.r)/2}" y="${H-2}" text-anchor="middle">${xl}</text>`:'')+`<text class="ax" x="12" y="${(H+m.t-m.b)/2}" text-anchor="middle" transform="rotate(-90 12 ${(H+m.t-m.b)/2})">${yl}</text>`;return {o,X,Y};}
+function pth(xs,ys,X,Y){return xs.map((x,i)=>(i?'L':'M')+X(x).toFixed(1)+','+Y(ys[i]).toFixed(1)).join('');}
+function sz(svg,H){const W=Math.max(480,svg.clientWidth||800);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);return W;}
+function drawEne(){const svg=$('pene'),W=sz(svg,320),r=S.eneLast;if(!r){svg.innerHTML=`<text x="${W/2}" y="160" text-anchor="middle" class="ax">Cierre el interruptor para ver la corriente y la tensión</text>`;return;}
+ const ymax=Math.max(2.5,Math.ceil(r.pk));const a=axes(W,170,{l:50,r:10,t:10,b:22},[0,0.2],[-1,ymax],[0,0.04,0.08,0.12,0.16,0.2],ymax>4?[0,2,4,6]:[0,1,2],'', 'i (pu)');
+ const b=axes(W,150,{l:50,r:10,t:8,b:30},[0,0.2],[-1.3,1.3],[0,0.04,0.08,0.12,0.16,0.2],[-1,0,1],'tiempo (s)','u PCC (pu)');
+ svg.innerHTML=a.o+`<line x1="50" x2="${W-10}" y1="${a.Y(2)}" y2="${a.Y(2)}" style="stroke:var(--crit);stroke-dasharray:4 3"/><text x="${W-14}" y="${a.Y(2)-4}" text-anchor="end" style="fill:var(--crit)">criterio 2 pu</text><path d="${pth(r.T,r.I,a.X,a.Y)}" style="fill:none;stroke:var(--s2);stroke-width:2"/><text x="60" y="26" style="font-weight:600">pico ${f(r.pk,2)} pu · hueco ${f(r.dip*100,1)} %</text>`+
+  `<g transform="translate(0,170)">${b.o}<path d="${pth(r.T,r.V,b.X,b.Y)}" style="fill:none;stroke:var(--s1);stroke-width:1.6"/></g>`;}
+function drawTrend(svg,tr,series,xl,H=300){const W=sz(svg,H);if(!tr.length){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="ax">Ejecute el primer paso</text>`;return;}
+ const T=tr.map(e=>e.t),tm=Math.max(10,T[T.length-1]);const n=series.length,h=(H-30)/n;let o='';
+ series.forEach((s,i)=>{const a=axes(W,h,{l:56,r:10,t:8,b:i===n-1?28:14},[0,tm],s.yr,[],s.yt,i===n-1?xl:'',s.lab);o+=`<g transform="translate(0,${i*h})">${a.o}<path d="${pth(T,tr.map(e=>e[s.k]),a.X,a.Y)}" style="fill:none;stroke:var(${s.c});stroke-width:2"/></g>`;});
+ svg.innerHTML=o;}
+function tbl(id,head,rows){$(id).innerHTML='<tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+(rows.length?rows.join(''):`<tr><td colspan="${head.length}" class="small">Sin resultados todavía.</td></tr>`);}
+const stc=ok=>ok?'<td class="pass">cumple</td>':'<td class="fail">no cumple</td>';
+function render(){
+ $('angv').textContent=S.ang+'°'+(S.ang===0?' (peor caso)':S.ang===90?' (pico de tensión)':'');$('phrv').textContent=f(S.phr,1);$('sccv').textContent=S.scc.toLocaleString('es')+' (SCR '+f(S.scc/1000,0)+')';
+ tbl('rene',['Ángulo','Flujo rem.','Scc (MVA)','Preinserción','Pico (pu)','Hueco','Estado'],S.eneRes.slice(0,8).map(e=>`<tr><td class="n">${e.ang}°</td><td class="n">${f(e.phr,1)}</td><td class="n">${e.scc}</td><td>${e.rins?'sí':'no'}</td><td class="n">${f(e.pk,2)}</td><td class="n">${f(e.dip*100,1)} %</td>${stc(e.ok)}</tr>`));
+ const P=S.pot;
+ $('steps').innerHTML=PSTEPS.map((s,i)=>`<span class="stp ${P.fail&&i===P.st&&!P.stopped?'bad':i<P.st?'done':i===P.st?'on':''}">${s}</span>`).join('');
+ const btn=[];if(P.st===0)btn.push(['pre','Energizar el convertidor bloqueado']);if(P.st===1)btn.push(['byp','Puentear la resistencia de precarga']);if(P.st===2)btn.push(['deb','Desbloquear en STATCOM con Q = 0']);
+ if(P.st===3&&!P.fail){btn.push(['up','Subir la tensión del cable un escalón (+105 kV)']);if(P.udc>0)btn.push(['stop','Detener la subida y bajar la tensión']);}
+ if(P.st===4&&!P.fail){btn.push(['p100','Rampa a 100 MW'],['p200','Rampa a 200 MW'],['pm200','Invertir a −200 MW']);}
+ $('potbtns').innerHTML=btn.map(b=>`<button type="button" data-pot="${b[0]}" class="${b===btn[0]?'primary':''}">${b[1]}</button>`).join('')+'<button type="button" data-pot="reset">Reiniciar la secuencia</button>';
+ $('potmsg').textContent=P.fail?(P.stopped?'Prueba detenida a tiempo: el cable se inspecciona antes de seguir. Esta era la decisión correcta.':'El polo disparó durante la energización del cable. La fuga de los escalones anteriores ya mostraba el defecto.'):['Pida la precarga del convertidor bloqueado.','Puentee la resistencia de precarga.','Desbloquee el convertidor en STATCOM con reactiva nula.','Suba la tensión del cable por escalones de 0,2 pu y mire la fuga en cada uno.','Transmita a baja potencia con la rampa acordada (tiempo comprimido: 1 s del gráfico = 1 min).'][P.st];
+ $('potmsg').className='status '+(P.fail?(P.stopped?'warn':'crit'):'');
+ tbl('rpot',['Paso','Resultado','Estado'],P.res.map(r=>`<tr><td>${r.k}</td><td>${r.r}</td>${stc(r.ok)}</tr>`));
+ const I=S.isla;
+ const ib=[['bar','Energizar la barra de la isla'],['L20','+20 MW'],['L40','+40 MW'],['L60','+60 MW'],['L100','+100 MW'],['fault','Falla en un alimentador'],['fadj','Llevar la frecuencia a 50 Hz'],['sync','Resincronizar con la red'],['reset','Desenergizar y repetir']];
+ $('islabtns').innerHTML=ib.map(b=>`<button type="button" data-isla="${b[0]}" ${(I.dead&&b[0]!=='reset')||(!I.on&&b[0]!=='bar'&&b[0]!=='reset')||(I.on&&b[0]==='bar')?'disabled':''}>${b[1]}</button>`).join('');
+ $('islamsg').textContent=I.dead?'La isla se apagó. Revise el registro, corrija la condición y repita.':I.sync?'Isla resincronizada con la red: prueba completa.':!I.on?'La estación B está conectada a su red y al cable; la isla está sin tensión y sus servicios auxiliares en diésel.':'Isla con '+I.load+' MW de carga. Límite de la prueba: 250 MW.';
+ $('islamsg').className='status '+(I.dead?'crit':I.sync?'ok':'');
+ tbl('risla',['Acción','Resultado','Estado'],I.res.map(r=>`<tr><td>${r.k}</td><td>${r.r}</td>${stc(r.ok)}</tr>`));
+ if(S.tab==='ene')drawEne();
+ if(S.tab==='pot')drawTrend($('ppot'),P.tr,[{k:'usm',yr:[0,1.1],yt:[0,0.5,1],lab:'U subm. (pu)',c:'--s1'},{k:'udc',yr:[0,600],yt:[0,250,525],lab:'U cable (kV)',c:'--s6'},{k:'leak',yr:[0,40],yt:[0,20,40],lab:'fuga (µA)',c:'--s2'},{k:'p',yr:[-250,250],yt:[-200,0,200],lab:'P (MW)',c:'--s3'}],'tiempo (s; en las rampas, 1 s = 1 min)',380);
+ if(S.tab==='isla')drawTrend($('pisla'),I.tr,[{k:'u',yr:[0,1.2],yt:[0,0.5,1],lab:'U (pu)',c:'--s2'},{k:'f',yr:[49,50.6],yt:[49,49.5,50,50.5],lab:'f (Hz)',c:'--s6'},{k:'p',yr:[0,280],yt:[0,100,200],lab:'P (MW)',c:'--s1'}],'tiempo (s)',330);
+ const le=S.eneRes[0],lp=P.res[P.res.length-1],li=I.res[I.res.length-1];
+ const tiles=[['Último pico de energización',le?f(le.pk,2)+' pu':'—',le?'criterio ≤ 2 pu':'sin cierres',!le?'ac':le.pk<=2?'ok':'crit'],
+  ['Último hueco de tensión',le?f(le.dip*100,1)+' %':'—','criterio ≤ 5 %',!le?'ac':le.dip<=0.05?'ok':'crit'],
+  ['Preinserción',S.rins?S.eneN+' de 3':'fuera de servicio','energizaciones seguidas',S.rins?(S.eneN>=3?'warn':'ok'):'warn'],
+  ['Tensión del cable',f(P.udc)+' kV',P.fail?(P.stopped?'subida detenida':'polo disparado'):'de 525 kV',P.fail?(P.stopped?'warn':'crit'):P.udc>=525?'ok':'ac'],
+  ['Potencia del polo',f(P.p)+' MW','primera transmisión',P.p!==0?'ok':'ac'],
+  ['Isla',I.dead?'apagada':I.on?I.load+' MW':'sin tensión',I.sync?'resincronizada':I.on?'f '+f(I.tr.length?I.tr[I.tr.length-1].f:50,2)+' Hz':'arranque en negro',I.dead?'crit':I.sync?'ok':'ac']];
+ $('tiles').innerHTML=tiles.map(t=>`<div class="tile ${t[3]}"><span class="k">${t[0]}</span><span class="v">${t[1]}</span><span class="s">${t[2]}</span></div>`).join('');
+ $('kv').innerHTML=[['Pico de corriente de energización','≤ 2 pu'],['Hueco de tensión en el punto de conexión','≤ 5 %'],['Energizaciones seguidas con preinserción','≤ 3'],['Fuga del cable respecto de la esperada','≤ 1,3 veces'],['Rampa de potencia','25 MW/min'],['Hueco por escalón de carga en la isla','≤ 15 %'],['Caída de frecuencia por escalón','≤ 0,5 Hz'],['Δf para resincronizar','≤ 0,10 Hz']].map(r=>`<span>${r[0]}</span><span>${r[1]}</span>`).join('');
+ $('log').innerHTML=S.log.map(l=>`<tr><td class="t">${l.n}</td><td>${l.t}</td></tr>`).join('');
+ window.__st={tab:S.tab,ene:S.eneRes[0]||null,eneN:S.eneN,pot:{st:P.st,udc:P.udc,p:P.p,fail:P.fail,stopped:P.stopped,res:P.res.map(r=>r.ok)},isla:{on:I.on,load:I.load,dead:I.dead,sync:I.sync,f:I.tr.length?I.tr[I.tr.length-1].f:null,res:I.res.map(r=>r.ok)}};}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.tab)setTab(b.dataset.tab);if(b.dataset.p)location.hash=b.dataset.p;
+ if(b.id==='close')closeBreaker();if(b.id==='cool'){S.eneN=0;logE('Pasaron 30 min: la resistencia de preinserción se enfrió.');render();}
+ if(b.dataset.pot){if(b.dataset.pot==='reset'){S.pot={st:0,usm:0,udc:0,p:0,leak:[],tr:[],tvalv:30,stopped:false,fail:false,res:[]};logE('Secuencia reiniciada.');render();}else potAct(b.dataset.pot);}
+ if(b.dataset.isla)islaAct(b.dataset.isla);});
+$('ang').addEventListener('input',e=>{S.ang=+e.target.value;render();});
+$('phr').addEventListener('input',e=>{S.phr=+e.target.value;render();});
+$('scc').addEventListener('input',e=>{S.scc=+e.target.value;render();});
+$('rins').addEventListener('change',e=>{S.rins=e.target.checked;logE('Resistencia de preinserción '+(S.rins?'en servicio':'fuera de servicio')+'.');render();});
+$('padj').addEventListener('change',e=>{S.padj=e.target.checked;logE('Ajustes de protección de la isla '+(S.padj?'adaptados':'normales')+'.');render();});
+$('presets').innerHTML=Object.entries(SC).map(([k,v])=>`<button type="button" data-p="${k}">${v.t}</button>`).join('');
+function fromHash(){const k=location.hash.slice(1);load(SC[k]?k:'base');document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.key));}
+window.addEventListener('hashchange',fromHash);window.addEventListener('resize',()=>render());fromHash();
+</script>
+</body>
+</html>
