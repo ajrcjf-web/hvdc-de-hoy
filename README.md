@@ -2,6 +2,13 @@
 
 Capítulos de un posible libro sobre transmisión HVDC, cada uno con sus simuladores interactivos.
 
+## Capítulo 12 · Operación de prueba y pruebas de aceptación
+
+- **Capítulo en PDF:** [docs/capitulo-12-operacion-de-prueba-y-aceptacion.pdf](docs/capitulo-12-operacion-de-prueba-y-aceptacion.pdf)
+- **Simulador:** [Banco de aceptación](https://ajrcjf-web.github.io/hvdc-de-hoy/aceptacion.html), con su [guía de uso en PDF](docs/guia-simulador-aceptacion.pdf). Escenarios: `#base`, `#corto`, `#calor`, `#perdidas`, `#operacion`.
+
+![Simulador banco de aceptación](docs/captura-aceptacion.jpg)
+
 ## Capítulo 11 · Pruebas on-site
 
 - **Capítulo en PDF:** [docs/capitulo-11-pruebas-on-site.pdf](docs/capitulo-11-pruebas-on-site.pdf)

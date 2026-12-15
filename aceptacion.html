@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banco de aceptación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --ink:#18222d; --muted:#5b6876; --rule:#d5dbe1;
+  --accent:#0b6a8f; --accent-soft:#dcedf4;
+  --ok:#2c7a4b; --warn:#b26a00; --crit:#c0342b; --off:#9aa5b0;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#6b3fa0;
+  --display:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11171d; --surface:#1a222b; --ink:#e6ebf0; --muted:#97a4b1; --rule:#2e3944;
+    --accent:#5cb8dc; --accent-soft:#1d3a48;
+    --ok:#5fbf85; --warn:#e3a13c; --crit:#f0746a; --off:#5d6a77;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#b99be6;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11171d; --surface:#1a222b; --ink:#e6ebf0; --muted:#97a4b1; --rule:#2e3944;
+  --accent:#5cb8dc; --accent-soft:#1d3a48;
+  --ok:#5fbf85; --warn:#e3a13c; --crit:#f0746a; --off:#5d6a77;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#b99be6;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:1260px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:14px}
+header.top{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
+.crumbs{font-size:13px;color:var(--muted)} .crumbs a{color:var(--accent)}
+h1{font-family:var(--display);font-size:26px;font-weight:600;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-size:14px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin:0;color:var(--muted)}
+h3{font-size:13px;font-weight:600;margin:0}
+.formula{font-family:var(--mono);font-size:14px;color:var(--muted)} .formula b{color:var(--ink);font-weight:600}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:14px 16px}
+.col{display:flex;flex-direction:column;gap:10px}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:14px;align-items:start}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:13px;padding:6px 12px;border-radius:4px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer}
+button:hover{background:var(--accent-soft)}
+button[aria-pressed="true"],button.primary{background:var(--accent);color:var(--surface)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.row label{font-size:14px}
+.row output{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}
+.row input[type=range]{grid-column:1/-1}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0;height:22px}
+select{font:inherit;font-size:14px;padding:4px 6px;border:1px solid var(--rule);border-radius:4px;background:var(--surface);color:var(--ink);max-width:100%}
+.lab{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.hint{font-size:12px;color:var(--muted);margin:0}
+.status{font-size:14px;padding:8px 12px;border-radius:4px;background:var(--accent-soft);border-left:4px solid var(--accent)}
+.status.crit{border-left-color:var(--crit)} .status.warn{border-left-color:var(--warn)} .status.ok{border-left-color:var(--ok)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--rule);border-left:4px solid var(--rule);border-radius:6px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;min-width:0;background:var(--surface)}
+.tile .k{font-size:12px;color:var(--muted)}
+.tile .v{font-family:var(--mono);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile .s{font-size:12px;color:var(--muted)}
+.tile.ok{border-left-color:var(--ok)} .tile.warn{border-left-color:var(--warn)} .tile.crit{border-left-color:var(--crit)} .tile.ac{border-left-color:var(--accent)}
+svg{width:100%;height:auto;display:block}
+.chart{display:flex;flex-direction:column;gap:4px}
+.chart svg{touch-action:none}
+.clegend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted)}
+.clegend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.clegend i.dash{border-top-style:dashed}
+.clegend b.sw{display:inline-block;width:14px;height:10px;vertical-align:middle;margin-right:6px;opacity:.5}
+.readout{font-family:var(--mono);font-size:12px;color:var(--muted);min-height:18px;font-variant-numeric:tabular-nums}
+.gridl{stroke:var(--rule);stroke-width:1} .zero{stroke:var(--muted);stroke-width:1}
+.axt{font-family:var(--mono);font-size:11px;fill:var(--muted)}
+.endl{font-family:var(--body);font-size:11px;fill:var(--ink)}
+.cross{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}
+.lbl{font-family:var(--body);font-size:12px;font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.eq{font-family:var(--mono);font-size:14px;background:var(--bg);border-radius:4px;padding:8px 10px;line-height:1.7;overflow-x:auto;white-space:nowrap}
+.eq b{color:var(--accent)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.notes p{margin:6px 0 0;font-size:14px;color:var(--muted);max-width:65ch}
+@media (max-width:940px){.main{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.ctrl{display:flex;flex-direction:column;gap:12px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{font-size:12.5px;padding:4px 9px}
+.tile.crit{border-left-color:var(--crit)} .tile.warn{border-left-color:var(--warn)} .tile.ok{border-left-color:var(--ok)}
+#sch{width:100%;display:block}
+.tiles6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+@media (max-width:1000px){.tiles6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.tiles6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#sl{width:100%;display:block}
+.small{font-size:12px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lab select{font:inherit;font-size:13px}
+table.pt{border-collapse:collapse;width:100%;font-size:12.5px}
+table.pt th,table.pt td{padding:3px 6px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+table.pt td.s{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.st-0{color:var(--muted)}.st-1{color:var(--warn);font-weight:600}.st-2{color:var(--crit);font-weight:700}.st-3{color:var(--accent)}
+.ev{max-height:260px;overflow:auto;border:1px solid var(--rule);border-radius:4px}
+.ev table{border-collapse:collapse;width:100%;font-size:12.5px}
+.ev th{position:sticky;top:0;background:var(--bg);text-align:left;color:var(--muted);font-weight:600;padding:4px 8px;border-bottom:1px solid var(--rule)}
+.ev td{padding:3px 8px;border-bottom:1px solid var(--rule)}
+.ev td.t{font-family:var(--mono);white-space:nowrap;color:var(--muted)}
+.ev tr.p1 td.m{color:var(--crit);font-weight:600}.ev tr.p2 td.m{color:var(--warn);font-weight:600}
+.ev tr.fut{display:none}
+.charts2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.charts2{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font-size:14px;padding:7px 16px}
+.plot{width:100%;display:block}
+.plot text{font-family:var(--body);font-size:12px;fill:var(--ink)}
+.plot .ax{fill:var(--muted);font-size:11px}
+.plot .grid{stroke:var(--rule);stroke-width:1}
+.plot .frame{fill:none;stroke:var(--muted);stroke-width:1}
+table.res{border-collapse:collapse;width:100%;font-size:12.5px}
+table.res th,table.res td{padding:4px 7px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+table.res th{color:var(--muted);font-weight:600}
+table.res td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--crit);font-weight:700}.pend{color:var(--muted)}
+.bench{display:none}.bench.on{display:flex}
+.kv{display:grid;grid-template-columns:auto auto;gap:2px 14px;font-size:13px}
+.kv span:nth-child(odd){color:var(--muted)}
+.kv span:nth-child(even){font-family:var(--mono);text-align:right}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px}
+.cal{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px}
+.day{border:1px solid var(--rule);border-radius:4px;font-size:11px;text-align:center;padding:4px 0;font-family:var(--mono);color:var(--muted)}
+.day.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ink)}
+.day.ev{background:color-mix(in srgb,var(--warn) 25%,transparent);color:var(--ink);font-weight:700}
+.day.rs{background:color-mix(in srgb,var(--crit) 25%,transparent);color:var(--ink);font-weight:700}
+.day.end{outline:2px solid var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="col" style="gap:2px"><span class="crumbs">Capítulo 12 · Operación de prueba y pruebas de aceptación · <a href="index.html">simuladores del libro</a> · <a href="docs/capitulo-12-operacion-de-prueba-y-aceptacion.pdf">capítulo en PDF</a></span>
+    <h1>Banco de aceptación</h1></div>
+    <div class="formula">calentamiento → pérdidas → operación de prueba → <b>entrega</b></div>
+  </header>
+  <div class="tiles6" id="tiles"></div>
+  <div class="tabs" id="tabs">
+    <button type="button" data-tab="cal" aria-pressed="true">Calentamiento</button>
+    <button type="button" data-tab="per" aria-pressed="false">Pérdidas</button>
+    <button type="button" data-tab="op" aria-pressed="false">Operación de prueba</button>
+  </div>
+  <div class="main">
+    <div class="col" style="gap:14px">
+      <section class="panel col bench on" id="b-cal" style="gap:10px" aria-label="Calentamiento">
+        <h2>Prueba de calentamiento de una estación del bipolo</h2>
+        <div class="row"><label for="pw">Potencia mantenida (pu de 2000 MW)</label><output id="pwv"></output><input type="range" id="pw" min="0.6" max="1" step="0.05"></div>
+        <div class="row"><label for="amb">Temperatura ambiente el día de la prueba (°C)</label><output id="ambv"></output><input type="range" id="amb" min="5" max="35" step="1"></div>
+        <div class="row"><label for="dur">Duración a potencia constante (h)</label><output id="durv"></output><input type="range" id="dur" min="2" max="12" step="1"></div>
+        <label class="chk"><input type="checkbox" id="ovl"> Agregar 1 h de sobrecarga a 1,1 pu al final</label>
+        <label class="chk"><input type="checkbox" id="fan"> Un ventilador de los enfriadores de agua fuera de servicio</label>
+        <div class="btns"><button type="button" id="runcal" class="primary">Ejecutar la prueba</button></div>
+        <svg class="plot" id="pcal" role="img" aria-label="Temperaturas de la prueba de calentamiento"></svg>
+        <div class="status" id="calmsg">Elija las condiciones y ejecute la prueba.</div>
+        <div style="overflow:auto"><table class="res" id="rcal"></table></div>
+      </section>
+      <section class="panel col bench" id="b-per" style="gap:10px" aria-label="Pérdidas">
+        <h2>Pérdidas de una estación: método directo frente a cálculo por componentes</h2>
+        <div class="row"><label for="cls">Clase de exactitud de los medidores AC y DC (±%)</label><output id="clsv"></output><input type="range" id="cls" min="0" max="3" step="1"></div>
+        <div class="row"><label for="pp">Potencia de la medición (MW)</label><output id="ppv"></output><input type="range" id="pp" min="500" max="2000" step="250"></div>
+        <div class="btns"><button type="button" id="meas" class="primary">Medir 10 veces por diferencia</button><button type="button" id="calc">Calcular por componentes</button></div>
+        <svg class="plot" id="pper" role="img" aria-label="Pérdidas medidas y calculadas"></svg>
+        <div class="status" id="permsg">La garantía es de 18,5 MW a 2000 MW. Mida o calcule.</div>
+        <div style="overflow:auto"><table class="res" id="rper"></table></div>
+      </section>
+      <section class="panel col bench" id="b-op" style="gap:10px" aria-label="Operación de prueba">
+        <h2>Operación de prueba: 30 días seguidos sin interrupciones imputables al enlace</h2>
+        <p class="small" id="rules"></p>
+        <div id="evs" class="col" style="gap:8px"></div>
+        <div class="cal" id="cal"></div>
+        <div class="status" id="opmsg"></div>
+      </section>
+    </div>
+    <div class="col" style="gap:14px">
+      <section class="panel col" style="gap:8px"><h2>Escenarios</h2><div class="btns" id="presets"></div><p class="small" id="desc"></p></section>
+      <section class="panel col" style="gap:8px"><h2>Criterios (ilustrativos)</h2><div class="kv" id="kv"></div></section>
+      <section class="panel col" style="gap:8px"><h2>Registro</h2><div class="ev"><table><thead><tr><th>N.º</th><th>Evento</th></tr></thead><tbody id="log"></tbody></table></div></section>
+    </div>
+  </div>
+  <section class="notes">
+    <div class="panel"><h2>Cómo usarlo</h2><p>En Calentamiento, elija potencia, temperatura ambiente, duración, sobrecarga y si falta un ventilador, y ejecute: la prueba se juzga por las temperaturas medidas, por la estabilidad al final y por la extrapolación a 40 °C de ambiente. En Pérdidas, compare la banda de incertidumbre del método directo con la del cálculo frente a la garantía. En Operación de prueba, clasifique cada evento como imputable o no según las reglas acordadas y vea cómo cambia la fecha de fin.</p></div>
+    <div class="panel"><h2>Qué simula</h2><p>Tres temperaturas con calentamiento exponencial proporcional al cuadrado de la potencia, cada una con su constante de tiempo; la extrapolación suma el calentamiento final a la temperatura ambiente máxima del contrato. Pérdidas con una parte fija y una proporcional al cuadrado de la potencia; mediciones con error aleatorio dentro de la clase. Un calendario de 60 días con eventos.</p></div>
+    <div class="panel"><h2>Qué deja fuera</h2><p>Los modelos térmicos reales, con su dependencia de la carga y del viento; el punto caliente del transformador; las pérdidas por armónicos; la incertidumbre de la medición de potencia DC; y la negociación contractual de cada evento. Los números, los límites y las reglas son de ejemplo y no representan ningún proveedor ni proyecto.</p></div>
+  </section>
+</div>
+<script>
+const AMAX=40;
+const EQ=[{k:'w',n:'agua de válvulas, salida',rise:18,tau:0.15,lim:60,c:'--s1'},{k:'r',n:'reactor de fase',rise:40,tau:0.8,lim:85,c:'--s6'},{k:'o',n:'aceite del transformador, superior',rise:38,tau:3.0,lim:80,c:'--s2'}];
+const EVSETS={
+ base:[{d:12,t:'Parada pedida por el operador de la red para trabajar en una línea cercana.',imp:false},{d:20,t:'Falla de una tarjeta del sistema de control A; el sistema B toma el control sin disparo ni cambio de potencia.',imp:false}],
+ operacion:[{d:6,t:'Hueco de 150 ms al 30 % por una falla en una línea cercana, dentro de la curva especificada; un polo bloquea por una protección ajustada de más por el proveedor.',imp:true},{d:12,t:'Parada pedida por el operador de la red para trabajar en una línea cercana.',imp:false},{d:20,t:'Falla de una tarjeta del sistema de control A; el sistema B toma el control sin disparo ni cambio de potencia.',imp:false},{d:27,t:'Disparo por falla de una bomba de refrigeración que no conmutó a la de reserva.',imp:true},{d:41,t:'Hueco de 400 ms al 0 % por una falla trifásica cercana, fuera de la curva especificada; el enlace dispara.',imp:false}]};
+const SC={
+ base:{t:'Todo en orden',tab:'cal',desc:'Prueba a 1 pu durante 10 h con 25 °C de ambiente, pérdidas reales de 18 MW y una operación de prueba sin eventos imputables.',pw:1,amb:25,dur:10,ovl:true,fan:false,cls:1,pp:2000,loss:18.0,ev:'base'},
+ corto:{t:'Calentamiento demasiado corto',tab:'cal',desc:'La red solo da una ventana de 4 horas. Ejecute la prueba y vea si se puede concluir algo sobre el transformador. Después pruebe con más horas.',pw:1,amb:25,dur:4,ovl:false,fan:false,cls:1,pp:2000,loss:18.0,ev:'base'},
+ calor:{t:'Ventilador fuera de servicio',tab:'cal',desc:'Un ventilador de los enfriadores no funciona. La prueba de hoy, con 18 °C de ambiente, puede pasar; mire qué dice la extrapolación a 40 °C.',pw:1,amb:18,dur:10,ovl:false,fan:true,cls:1,pp:2000,loss:18.0,ev:'base'},
+ perdidas:{t:'Pérdidas por el método directo',tab:'per',desc:'Las pérdidas reales son algo mayores que la garantía. Intente decidirlo con el método directo y con distintas clases de medidor, y después con el cálculo por componentes.',pw:1,amb:25,dur:10,ovl:false,fan:false,cls:1,pp:2000,loss:19.4,ev:'base'},
+ operacion:{t:'Operación de prueba con disparos',tab:'op',desc:'Cinco eventos en la operación de prueba. Clasifique cada uno según las reglas y vea en qué día termina el período.',pw:1,amb:25,dur:10,ovl:false,fan:false,cls:1,pp:2000,loss:18.0,ev:'operacion'}};
+const CLS=[0.5,0.2,0.1,0.05];
+let S={};const $=id=>document.getElementById(id);
+function f(v,d=0){return v.toFixed(d).replace('.',',').replace('-','−');}
+function logE(t){S.n++;S.log.unshift({n:S.n,t});}
+function load(k){const sc=SC[k]||SC.base;S={key:SC[k]?k:'base',sc,tab:sc.tab,pw:sc.pw,amb:sc.amb,dur:sc.dur,ovl:sc.ovl,fan:sc.fan,cls:sc.cls,pp:sc.pp,loss:sc.loss,calRes:[],calLast:null,meas:[],calc:null,perRes:[],evs:EVSETS[sc.ev].map(e=>Object.assign({u:null},e)),log:[],n:0,seed:7};
+ $('pw').value=S.pw;$('amb').value=S.amb;$('dur').value=S.dur;$('ovl').checked=S.ovl;$('fan').checked=S.fan;$('cls').value=S.cls;$('pp').value=S.pp;
+ logE('Escenario: '+sc.t+'.');$('desc').textContent=sc.desc;setTab(sc.tab);}
+function rnd(){S.seed=(S.seed*16807)%2147483647;return S.seed/2147483647;}
+function gauss(){let u=0,v=0;while(!u)u=rnd();v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function setTab(t){S.tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));['cal','per','op'].forEach(x=>$('b-'+x).classList.toggle('on',x===t));render();}
+// ---------- calentamiento
+function rise(e,p){return e.rise*p*p*(e.k==='w'&&S.fan?1.35:1);}
+function runCal(){const T=S.dur+(S.ovl?1:0),dt=0.05,tr=[];
+ for(let t=0;t<=T+1e-9;t+=dt){const o={t};EQ.forEach(e=>{let v=S.amb+rise(e,S.pw)*(1-Math.exp(-t/e.tau));if(S.ovl&&t>S.dur){v+=(rise(e,1.1)-rise(e,S.pw))*(1-Math.exp(-(t-S.dur)/e.tau));}o[e.k]=v;});tr.push(o);}
+ const atEnd=tr.find(x=>Math.abs(x.t-S.dur)<dt/2)||tr[tr.length-1];
+ const rows=EQ.map(e=>{const mx=Math.max(...tr.map(x=>x[e.k]));const rate=rise(e,S.pw)/e.tau*Math.exp(-S.dur/e.tau);const stable=rate<1;const finalRise=rise(e,S.pw===1?1:1);const ext=AMAX+rise(e,1);
+  return {e,mx,rate,stable,ext,okT:mx<=e.lim,okE:ext<=e.lim};});
+ const ok=rows.every(r=>r.okT&&r.stable&&r.okE);
+ S.calLast={tr,T};S.calRes=rows;
+ const msgs=[];rows.forEach(r=>{if(!r.okT)msgs.push(r.e.n+': superó su límite durante la prueba.');if(!r.stable)msgs.push(r.e.n+': todavía subía '+f(r.rate,1)+' K/h al final; no se puede extrapolar.');if(r.stable&&!r.okE)msgs.push(r.e.n+': extrapolado a '+AMAX+' °C de ambiente llega a '+f(r.ext)+' °C, sobre su límite de '+r.e.lim+' °C.');});
+ $('calmsg').textContent=ok?'La prueba cumple: temperaturas dentro de los límites, estables al final y con margen extrapoladas a '+AMAX+' °C.':msgs.join(' ');
+ $('calmsg').className='status '+(ok?'ok':'crit');
+ logE('Calentamiento de '+S.dur+' h a '+f(S.pw,2)+' pu: '+(ok?'cumple':'NO cumple')+'.');S.calOk=ok;render();}
+// ---------- pérdidas
+function lossAt(p){return (S.loss/18)*(2.4+15.6*Math.pow(p/2000,2));}
+function meas(){const c=CLS[S.cls]/100,p=S.pp,L=lossAt(p);S.meas=[];for(let i=0;i<10;i++){const ea=gauss()*c*p/2,ed=gauss()*c*(p-L)/2;S.meas.push(L+ea-ed);}
+ const band=c*p+c*(p-L);const avg=S.meas.reduce((a,b)=>a+b,0)/10;const g=18.5*(2.4+15.6*Math.pow(p/2000,2))/18;
+ const dec=avg+band<=g?'cumple':avg-band>g?'no cumple':'no se puede decidir';
+ S.perRes.unshift({m:'Directo ±'+f(CLS[S.cls]*1,2)+' %',p,v:avg,u:band,g,dec});S.lastDec=dec;
+ logE('Medición directa a '+p+' MW: '+f(avg,1)+' ± '+f(band,1)+' MW → '+dec+'.');
+ $('permsg').textContent='Promedio '+f(avg,1)+' MW, banda en el peor caso ±'+f(band,1)+' MW frente a una garantía de '+f(g,1)+' MW a '+p+' MW: '+dec+'.';$('permsg').className='status '+(dec==='no se puede decidir'?'warn':dec==='cumple'?'ok':'crit');render();}
+function calc(){const p=S.pp,L=lossAt(p),u=0.5*(L/18);const g=18.5*(2.4+15.6*Math.pow(p/2000,2))/18;
+ const dec=L+u<=g?'cumple':L-u>g?'no cumple':'no se puede decidir';S.calc={v:L,u};
+ S.perRes.unshift({m:'Cálculo por componentes',p,v:L,u,g,dec});S.lastDec=dec;logE('Cálculo por componentes a '+p+' MW: '+f(L,1)+' ± '+f(u,1)+' MW → '+dec+'.');
+ $('permsg').textContent='Cálculo con datos de fábrica y auxiliares medidos en sitio: '+f(L,1)+' ± '+f(u,1)+' MW frente a '+f(g,1)+' MW: '+dec+'.';$('permsg').className='status '+(dec==='cumple'?'ok':dec==='no cumple'?'crit':'warn');render();}
+// ---------- operación de prueba
+function opEnd(useUser){let start=1;const ev=S.evs.slice().sort((a,b)=>a.d-b.d);const rs=[];
+ for(const e of ev){const imp=useUser?e.u:e.imp;if(e.d<start+30&&imp){start=e.d+1;rs.push(e.d);}}
+ return {end:start+29,rs};}
+// ---------- dibujo
+function axes(W,H,m,xr,yr,xt,yt,xl,yl){const X=v=>m.l+(W-m.l-m.r)*(v-xr[0])/(xr[1]-xr[0]),Y=v=>H-m.b-(H-m.t-m.b)*(v-yr[0])/(yr[1]-yr[0]);let o='';
+ for(const v of xt)o+=`<line class="grid" x1="${X(v)}" y1="${m.t}" x2="${X(v)}" y2="${H-m.b}"/><text class="ax" x="${X(v)}" y="${H-m.b+14}" text-anchor="middle">${String(v).replace('.',',')}</text>`;
+ for(const v of yt)o+=`<line class="grid" x1="${m.l}" y1="${Y(v)}" x2="${W-m.r}" y2="${Y(v)}"/><text class="ax" x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${String(v).replace('.',',')}</text>`;
+ o+=`<rect class="frame" x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}"/><text class="ax" x="${(W+m.l-m.r)/2}" y="${H-2}" text-anchor="middle">${xl}</text><text class="ax" x="12" y="${(H+m.t-m.b)/2}" text-anchor="middle" transform="rotate(-90 12 ${(H+m.t-m.b)/2})">${yl}</text>`;return {o,X,Y};}
+function sz(svg,H){const W=Math.max(480,svg.clientWidth||800);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);return W;}
+function drawCal(){const svg=$('pcal'),W=sz(svg,300),L=S.calLast;if(!L){svg.innerHTML=`<text x="${W/2}" y="150" text-anchor="middle" class="ax">Ejecute la prueba</text>`;return;}
+ const xt=[];for(let i=0;i<=Math.ceil(L.T);i+=2)xt.push(i);const a=axes(W,300,{l:50,r:10,t:10,b:30},[0,Math.ceil(L.T)],[0,100],xt,[0,20,40,60,80,100],'tiempo (h)','°C');let o=a.o;
+ if(S.ovl)o+=`<rect x="${a.X(S.dur)}" y="10" width="${a.X(L.T)-a.X(S.dur)}" height="260" style="fill:var(--muted);opacity:.08"/><text x="${a.X(S.dur)+4}" y="24" class="ax">sobrecarga</text>`;
+ EQ.forEach((e,i)=>{o+=`<line x1="50" x2="${W-10}" y1="${a.Y(e.lim)}" y2="${a.Y(e.lim)}" style="stroke:var(${e.c});stroke-dasharray:5 4;opacity:.8"/><path d="${L.tr.map((x,j)=>(j?'L':'M')+a.X(x.t).toFixed(1)+','+a.Y(x[e.k]).toFixed(1)).join('')}" style="fill:none;stroke:var(${e.c});stroke-width:2.2"/><text x="${W-14}" y="${a.Y(e.lim)-4}" text-anchor="end" style="fill:var(${e.c})">${e.n} · límite ${e.lim} °C</text>`;});
+ svg.innerHTML=o;}
+function drawPer(){const svg=$('pper'),W=sz(svg,240);const g=18.5*(2.4+15.6*Math.pow(S.pp/2000,2))/18;const ymax=Math.max(30,g*2);
+ const a=axes(W,240,{l:50,r:10,t:10,b:24},[0,12],[0,ymax],[],[0,10,20,30,40].filter(v=>v<=ymax),'','MW');let o=a.o;
+ o+=`<line x1="50" x2="${W-10}" y1="${a.Y(g)}" y2="${a.Y(g)}" style="stroke:var(--ink);stroke-dasharray:6 4"/><text x="${W-14}" y="${a.Y(g)-5}" text-anchor="end" style="font-weight:600">garantía ${f(g,1)} MW</text>`;
+ S.meas.forEach((m,i)=>{o+=`<circle cx="${a.X(i+1)}" cy="${a.Y(Math.max(0,Math.min(ymax,m)))}" r="5" style="fill:var(--s2)"/>`;});
+ if(S.meas.length){const r=S.perRes.find(x=>x.m.startsWith('Directo'));if(r)o+=`<rect x="${a.X(0.5)}" y="${a.Y(Math.min(ymax,r.v+r.u))}" width="${a.X(10.5)-a.X(0.5)}" height="${a.Y(Math.max(0,r.v-r.u))-a.Y(Math.min(ymax,r.v+r.u))}" style="fill:var(--s2);opacity:.12"/><text x="${a.X(0.6)}" y="${a.Y(Math.min(ymax,r.v+r.u))+14}" style="fill:var(--s2)">directo: banda ±${f(r.u,1)} MW</text>`;}
+ if(S.calc)o+=`<rect x="${a.X(11)-10}" y="${a.Y(S.calc.v+S.calc.u)}" width="20" height="${a.Y(S.calc.v-S.calc.u)-a.Y(S.calc.v+S.calc.u)}" style="fill:var(--ok);opacity:.35"/><line x1="${a.X(11)-14}" x2="${a.X(11)+14}" y1="${a.Y(S.calc.v)}" y2="${a.Y(S.calc.v)}" style="stroke:var(--ok);stroke-width:2.5"/><text x="${a.X(11)}" y="232" text-anchor="middle" style="fill:var(--ok)">cálculo</text>`;
+ svg.innerHTML=o;}
+function tbl(id,head,rows){$(id).innerHTML='<tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+(rows.length?rows.join(''):`<tr><td colspan="${head.length}" class="small">Sin resultados todavía.</td></tr>`);}
+const okc=ok=>ok?'<td class="pass">cumple</td>':'<td class="fail">no cumple</td>';
+function render(){
+ $('pwv').textContent=f(S.pw,2)+' pu = '+Math.round(S.pw*2000)+' MW';$('ambv').textContent=S.amb+' °C';$('durv').textContent=S.dur+' h';$('clsv').textContent='±'+f(CLS[S.cls],2)+' %';$('ppv').textContent=S.pp+' MW';
+ tbl('rcal',['Equipo','Máx. en la prueba','Subida al final','Extrapolado a '+AMAX+' °C','Límite','Estado'],S.calRes.map(r=>`<tr><td>${r.e.n}</td><td class="n">${f(r.mx,1)} °C</td><td class="n">${f(r.rate,2)} K/h</td><td class="n">${r.stable?f(r.ext,1)+' °C':'—'}</td><td class="n">${r.e.lim} °C</td>${okc(r.okT&&r.stable&&r.okE)}</tr>`));
+ tbl('rper',['Método','Potencia','Pérdidas','Incertidumbre','Garantía','Decisión'],S.perRes.slice(0,8).map(r=>`<tr><td>${r.m}</td><td class="n">${r.p} MW</td><td class="n">${f(r.v,1)} MW</td><td class="n">±${f(r.u,1)} MW</td><td class="n">${f(r.g,1)} MW</td><td class="${r.dec==='cumple'?'pass':r.dec==='no cumple'?'fail':'pend'}">${r.dec}</td></tr>`));
+ $('rules').innerHTML='<b>Reglas acordadas antes de empezar.</b> Cuenta como interrupción imputable un disparo o bloqueo forzado causado por equipos, software o ajustes del enlace, aunque lo dispare un evento de la red que estaba dentro de la especificación. No cuentan: los eventos de la red fuera de la especificación, las paradas pedidas por el operador y las conmutaciones a reserva sin pérdida de transmisión. Un evento imputable reinicia el período de 30 días al día siguiente.';
+ $('evs').innerHTML=S.evs.map((e,i)=>`<div class="panel" style="padding:8px 10px;display:flex;flex-direction:column;gap:6px"><span><b>Día ${e.d}.</b> ${e.t}</span><div class="btns"><button type="button" data-ev="${i}" data-v="1" aria-pressed="${e.u===true}">Imputable: reinicia</button><button type="button" data-ev="${i}" data-v="0" aria-pressed="${e.u===false}">No cuenta</button>${e.u===null?'':`<span class="small ${e.u===e.imp?'pass':'fail'}">${e.u===e.imp?'de acuerdo con las reglas':'no coincide con las reglas'}</span>`}</div></div>`).join('');
+ const done=S.evs.every(e=>e.u!==null);const R=opEnd(false),U=done?opEnd(true):null;
+ const evd=Object.fromEntries(S.evs.map(e=>[e.d,e]));
+ let cal='';for(let d=1;d<=60;d++){const e=evd[d];const inP=d>=(R.rs.length?R.rs[R.rs.length-1]+1:1)&&d<=R.end;cal+=`<div class="day ${e?(R.rs.includes(d)?'rs':'ev'):inP?'ok':''} ${d===R.end?'end':''}">${d}</div>`;}
+ $('cal').innerHTML=cal;
+ $('opmsg').textContent=!done?'Clasifique todos los eventos para ver el resultado.':(U.end===R.end?'Su clasificación coincide con las reglas: la operación de prueba termina el día '+R.end+'.':'Con su clasificación terminaría el día '+U.end+'; según las reglas acordadas, termina el día '+R.end+'. La diferencia es la razón para acordar la clasificación antes.');
+ $('opmsg').className='status '+(!done?'':U.end===R.end?'ok':'warn');
+ if(S.tab==='cal')drawCal();if(S.tab==='per')drawPer();
+ const lr=S.perRes[0];
+ const tiles=[['Calentamiento',S.calRes.length?(S.calOk?'cumple':'no cumple'):'—',S.calRes.length?S.dur+' h a '+f(S.pw,2)+' pu':'sin ejecutar',!S.calRes.length?'ac':S.calOk?'ok':'crit'],
+  ['Aceite al final',S.calRes.length?f(S.calRes[2].rate,2)+' K/h':'—','criterio < 1 K/h',!S.calRes.length?'ac':S.calRes[2].stable?'ok':'crit'],
+  ['Último resultado de pérdidas',lr?f(lr.v,1)+' MW':'—',lr?lr.m:'sin medir',!lr?'ac':lr.dec==='cumple'?'ok':lr.dec==='no cumple'?'crit':'warn'],
+  ['Decisión sobre la garantía',lr?lr.dec:'—',lr?'±'+f(lr.u,1)+' MW':'garantía 18,5 MW',!lr?'ac':lr.dec==='cumple'?'ok':lr.dec==='no cumple'?'crit':'warn'],
+  ['Eventos clasificados',S.evs.filter(e=>e.u!==null).length+' de '+S.evs.length,'operación de prueba',done?'ok':'ac'],
+  ['Fin de la operación de prueba','día '+R.end,R.rs.length?R.rs.length+' reinicio(s)':'sin reinicios',R.rs.length?'warn':'ok']];
+ $('tiles').innerHTML=tiles.map(t=>`<div class="tile ${t[3]}"><span class="k">${t[0]}</span><span class="v">${t[1]}</span><span class="s">${t[2]}</span></div>`).join('');
+ $('kv').innerHTML=[['Agua de válvulas, salida','≤ 60 °C'],['Reactor de fase','≤ 85 °C'],['Aceite del transformador, superior','≤ 80 °C'],['Estabilidad al final','< 1 K/h'],['Ambiente máximo del contrato',AMAX+' °C'],['Garantía de pérdidas a 2000 MW','18,5 MW'],['Operación de prueba','30 días seguidos']].map(r=>`<span>${r[0]}</span><span>${r[1]}</span>`).join('');
+ $('log').innerHTML=S.log.map(l=>`<tr><td class="t">${l.n}</td><td>${l.t}</td></tr>`).join('');
+ window.__st={tab:S.tab,cal:S.calRes.map(r=>({k:r.e.k,mx:r.mx,rate:r.rate,ext:r.ext,ok:r.okT&&r.stable&&r.okE})),calOk:S.calOk,per:S.perRes.map(r=>({m:r.m,v:r.v,u:r.u,dec:r.dec})),op:{end:R.end,rs:R.rs,user:U&&U.end}};}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tab)setTab(b.dataset.tab);if(b.dataset.p)location.hash=b.dataset.p;
+ if(b.id==='runcal')runCal();if(b.id==='meas')meas();if(b.id==='calc')calc();
+ if(b.dataset.ev!==undefined){const ev=S.evs[+b.dataset.ev];ev.u=b.dataset.v==='1';logE('Día '+ev.d+': clasificado como '+(ev.u?'imputable':'no imputable')+'.');render();}});
+[['pw','pw'],['amb','amb'],['dur','dur'],['cls','cls'],['pp','pp']].forEach(([id,k])=>$(id).addEventListener('input',e=>{S[k]=+e.target.value;render();}));
+$('ovl').addEventListener('change',e=>{S.ovl=e.target.checked;render();});$('fan').addEventListener('change',e=>{S.fan=e.target.checked;render();});
+$('presets').innerHTML=Object.entries(SC).map(([k,v])=>`<button type="button" data-p="${k}">${v.t}</button>`).join('');
+function fromHash(){const k=location.hash.slice(1);load(SC[k]?k:'base');document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.key));}
+window.addEventListener('hashchange',fromHash);window.addEventListener('resize',()=>render());fromHash();
+</script>
+</body>
+</html>
