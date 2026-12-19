@@ -1,0 +1,101 @@
+
+<h3>10.1 Por qué se prueba el control fuera del sitio</h3>
+<p>En sitio no se puede provocar una falla trifásica en la red de 400 kV para ver cómo responde el convertidor, ni bajar la potencia de cortocircuito de la red para probar el control en una red débil, ni simular la pérdida de los dos sistemas de control a la vez. En un simulador, sí. El TB 697 lo dice claramente: el desempeño del control y la protección se prueba completo en fábrica, mientras que en sitio solo puede demostrarse un subconjunto, porque no es práctico provocar toda la gama de condiciones de operación y dinámicas, como las fallas en la red AC, en una red en servicio [1, sección 4.2].</p>
+<p>Las pruebas off-site tienen tres objetivos:</p>
+<ul>
+<li><b>Verificar el software</b>: que cada función hace lo que dice la especificación funcional, en todas las condiciones, incluidas las que nunca se verán en sitio.</li>
+<li><b>Verificar el hardware del control</b>: que el software corre bien en los gabinetes del proyecto, con sus tiempos de ciclo, sus comunicaciones y su redundancia.</li>
+<li><b>Llegar al sitio con pocos errores</b>: cada error encontrado en el laboratorio es un error que no aparece frente a la red real, con el operador de red mirando y la ventana de energía corriendo (capítulo 8, sección 8.8).</li>
+</ul>
+<p>IEC publicó en 2024 un informe técnico dedicado a estas pruebas, IEC TR 63368. Da guía sobre las pruebas off-site con simulación en tiempo real del control y la protección HVDC, que se hacen después de probar los dispositivos de control y protección y antes de las pruebas de sistema en sitio, y cubre enlaces LCC, VSC e híbridos, punto a punto, back-to-back y multiterminal [2].</p>
+
+<h3>10.2 Los nombres</h3>
+<p>Cada proveedor llama a estas pruebas a su manera, y no siempre separa las mismas cosas. Los nombres más comunes son:</p>
+<ul>
+<li><b>FST</b> <i>(factory system test)</i>: prueba del sistema de control y protección en fábrica, como nombre general.</li>
+<li><b>FPT</b> <i>(functional performance test)</i>: pruebas funcionales: secuencias, enclavamientos, modos de operación, conmutaciones, señales, respuesta en régimen permanente. Responden a la pregunta "¿hace lo que tiene que hacer?".</li>
+<li><b>DPT</b> <i>(dynamic performance test)</i>: pruebas dinámicas: respuesta a escalones, a fallas, a redes débiles, interacción con la red. Responden a "¿lo hace con el desempeño que se exige?".</li>
+<li><b>FAT del control</b>: a veces se llama así a la presentación formal de estas pruebas al dueño.</li>
+</ul>
+<p>IEC TR 63368 organiza el contenido de forma parecida: un capítulo de entorno de prueba, uno de pruebas funcionales, uno de pruebas dinámicas y uno de protecciones [2]. IEC TS 63336, la especificación de commissioning de VSC, considera las pruebas de sistema en fábrica del control y la protección como parte del precommissioning [3]. Este capítulo usa FPT y DPT, que es lo más común en la práctica.</p>
+
+<h3>10.3 Del modelo al hardware: las fases</h3>
+<p>Las pruebas off-site no son un evento sino un proceso largo, que avanza desde el modelo hacia el hardware real del proyecto. La figura 10.1 lo muestra. En la práctica se divide en fases:</p>
+<ol>
+<li><b>Estudios con modelos.</b> El estudio de desempeño dinámico <i>(dynamic performance study, DPS)</i> se hace con un programa de transitorios electromagnéticos (EMT) y un modelo detallado del sistema HVDC que incluye una representación del software real de control y protección; los ajustes que salen del DPS van directamente al software final [1, sección 4.1]. En esta fase las funciones del software se desarrollan y se prueban en simulación, típicamente con herramientas como PSCAD y MATLAB/Simulink.</li>
+<li><b>Software en el hardware de laboratorio.</b> El software se instala en dispositivos de control de prueba, equivalentes a los del proyecto, conectados a un simulador en tiempo real. Aquí se corrigen los errores de implementación: lo que funcionaba en el modelo tiene que funcionar en el procesador real, con sus tiempos de ciclo y sus comunicaciones.</li>
+<li><b>Software en el hardware del proyecto.</b> Cuando el software funciona bien en el laboratorio, se instala en los gabinetes del proyecto. Aquí empiezan las pruebas del software en el hardware real: las FPT y las DPT formales, con el dueño presente o informado.</li>
+</ol>
+<figure>{{fig:f10_1}}<figcaption><b>Figura 10.1.</b> Las fases de las pruebas off-site: del modelo de simulación al software en hardware de laboratorio y de ahí al hardware del proyecto. Los resultados de cada fase son la referencia de la siguiente, y los del final, la del sitio y de la réplica. Elaboración propia a partir de [1, 2].</figcaption></figure>
+
+<h4>Cuánto dura</h4>
+<p>Desde que el software se instala por primera vez en hardware, es decir, desde la segunda fase, hasta que terminan las FPT y DPT formales pueden pasar <b>de uno a tres años</b>. La duración depende de la complejidad del software, es decir, de cuántas funciones tiene, y eso depende a su vez de la configuración de las estaciones: no es lo mismo un monopolo que un bipolo, ni un enlace punto a punto que una red multiterminal. Cada polo, cada modo de operación, cada configuración del retorno y cada estación adicional multiplican las combinaciones que hay que probar.</p>
+
+<h4>Los modelos tienen que coincidir</h4>
+<p>A lo largo del proyecto conviven varios modelos: el de flujo de carga de los primeros estudios, el EMT del DPS y el del simulador en tiempo real. El TB 697 recomienda compararlos entre sí para asegurar que dan resultados coherentes y, si un ajuste cambia durante las pruebas en tiempo real, actualizar el modelo EMT [1, sección 4.2.2]. Al final, el dueño debería recibir los modelos actualizados.</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Para el ingeniero de commissioning, las pruebas off-site son la mejor escuela del control. Ahí ve, con tiempo y sin la red real, cómo arranca la estación, qué alarmas aparecen, cómo responde a cada falla y qué dice la HMI en cada caso. Si puede participar en la fase con el hardware del proyecto, llega al sitio sabiendo qué esperar. El TB 697 menciona las pruebas de fábrica como una oportunidad de capacitación del personal del dueño [1, sección 4.2.3].</p>
+</div>
+
+<h3>10.4 El laboratorio</h3>
+<p>La figura 10.2 muestra el montaje. El TB 697 enumera lo que hace falta: el hardware real del control y la protección, o una réplica equivalente; el software real; un simulador en tiempo real; un modelo EMT detallado del sistema HVDC; y una representación EMT de la red AC [1, sección 4.2.1].</p>
+<figure>{{fig:f10_2}}<figcaption><b>Figura 10.2.</b> Laboratorio de pruebas off-site con el control en el lazo: el simulador en tiempo real calcula la red y el convertidor, las interfaces convierten sus salidas en las señales que el control recibiría en sitio, y las órdenes del control vuelven al simulador. El simulador de la subestación entrega los estados de los equipos y recibe las órdenes de maniobra. Elaboración propia a partir de [1, 2, 4, 7].</figcaption></figure>
+<ul>
+<li><b>El simulador en tiempo real</b> resuelve el modelo EMT de la red y del sistema HVDC paso a paso, con la condición de que cada paso termine antes de que pase el mismo tiempo en el reloj real. Así el control no "sabe" que está conectado a una simulación. Uno de los más usados en la industria es el RTDS <i>(Real Time Digital Simulator)</i>, de RTDS Technologies. Un artículo de IPST 2013 describe el montaje con RTDS usado para las FPT y DPT de un enlace VSC offshore: el convertidor y el cable se calculan con un paso de unos 3 µs, la red AC con un paso de unos 60 µs, y el control y la protección se conectan por tarjetas de entrada y salida analógicas y digitales [7].</li>
+<li><b>Las interfaces</b> convierten las tensiones y corrientes calculadas en las señales que el control recibiría de los transformadores de medida y de las mediciones DC, analógicas o digitales, y devuelven al simulador las órdenes del control: disparos de interruptores, referencias, señales a las válvulas.</li>
+<li><b>El modelo de la válvula</b> es lo más exigente. Un MMC tiene cientos de submódulos por brazo que conmutan miles de veces por segundo. El TB 697 indica que la válvula a veces se modela en hardware conectado al simulador, o en software como una fuente de tensión variable [1, sección 4.2.1.4]. En el montaje de [7], cada brazo se representa con un modelo equivalente que calcula solo la tensión media de los condensadores: el simulador recibe del control cuántos submódulos están bloqueados y cuántos conectados, no cada pulso de disparo. Es mucho más liviano, pero tiene un costo: con ese modelo no se pueden probar las fallas de un submódulo individual [7].</li>
+<li><b>El simulador de la subestación</b> reproduce lo que el modelo eléctrico no calcula: las posiciones de interruptores, seccionadores y cuchillas de tierra, con sus tiempos de maniobra; el estado de los servicios auxiliares y de la refrigeración de válvulas; las alarmas y los disparos de los equipos. Responde a las órdenes del control como lo harían los equipos reales y le entrega las mismas señales digitales que recibiría en sitio. Sin él no se podrían probar las secuencias ni los enclavamientos, y con él se simulan también las fallas de equipos: un interruptor que no abre, una bomba de refrigeración que se detiene, un seccionador que queda a mitad de camino.</li>
+<li><b>Los gabinetes</b> son los reales del proyecto o una réplica. Las interfaces externas y los gabinetes que no participan, como protecciones AC, ventilación, refrigeración e incendio, se prueban por separado [1, sección 4.2.1.1] (capítulo 9, sección 9.12).</li>
+<li><b>Las estaciones de prueba</b> reproducen la HMI y el SCADA, y el simulador registra todo lo que pasa, como un registrador de perturbaciones.</li>
+</ul>
+
+<h4>Cómo se representa la red</h4>
+<p>El TB 697 distingue dos formas de representar la red AC (figura 10.3) [1, sección 4.2.1.3]. Un <b>equivalente de Thevenin</b> simple, una fuente con una impedancia, sirve para crear condiciones extremas de tensión, de potencia de cortocircuito, de secuencia negativa y de armónicas, y para probar todas las funciones sin interacción con otros controladores. Un <b>equivalente de red</b> reducido incluye la dinámica y las resonancias: generadores con sus excitatrices, compensadores, líneas, compensación serie y en derivación. Debe basarse en el modelo del DPS y compararse con él, y se usa para estudiar la interacción entre la red AC y el sistema HVDC.</p>
+<figure>{{fig:f10_3}}<figcaption><b>Figura 10.3.</b> Dos formas de representar la red AC en el simulador: un equivalente de Thevenin, simple y fácil de llevar a condiciones extremas, y un equivalente de red con generadores, líneas y compensación, que reproduce dinámicas y resonancias. Elaboración propia a partir de [1].</figcaption></figure>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>La red de 400 kV de la estación B tiene, en condiciones normales, una potencia de cortocircuito de 10 000 MVA (valor ilustrativo). Con un polo de 1000 MW, la relación de cortocircuito <i>(short-circuit ratio, SCR)</i> es 10 000 / 1000 = 10: una red fuerte. Con varias líneas fuera de servicio, la potencia de cortocircuito puede caer a 2000 MVA: SCR = 2, una red débil. En el equivalente de Thevenin basta cambiar la impedancia de 16 Ω a 80 Ω (Z = U² / S<sub>cc</sub> = 400² / 10 000 y 400² / 2000) para probar el control en las dos condiciones. En sitio, conseguir una red con SCR 2 a voluntad es imposible.</p>
+</div>
+
+<h3>10.5 Preparación</h3>
+<p>Las pruebas formales con el hardware del proyecto necesitan la misma preparación que el commissioning en sitio (capítulo 8, sección 8.12), en pequeño:</p>
+<ul>
+<li><b>Matriz de pruebas.</b> La lista de todas las pruebas, con sus condiciones, y para cada una si se hace solo en fábrica o también en sitio. El TB 697 recomienda que el dueño y el proveedor acuerden ese alcance antes de empezar [1, sección 4.2.3]. La figura 10.4 muestra un extracto.</li>
+<li><b>Procedimientos y criterios.</b> Para cada prueba: condiciones iniciales, secuencia, magnitudes que se registran y criterio de aceptación. En las pruebas dinámicas, el criterio suele ser la comparación con el resultado del DPS o una envolvente alrededor de él.</li>
+<li><b>Configuración y versiones.</b> Qué versión de software se prueba, en qué gabinetes, con qué archivo de ajustes y con qué versión del modelo del simulador. Sin esto, un resultado no se puede reproducir.</li>
+<li><b>Presencia del dueño.</b> Qué pruebas presencia, cuáles se le informan, cómo se firman los registros.</li>
+</ul>
+<figure>{{fig:f10_4}}<figcaption><b>Figura 10.4.</b> Extracto ilustrativo de una matriz de pruebas off-site del bipolo: cada fila es una prueba, con su tipo, la representación de red que usa, la configuración y si se repite en sitio. Elaboración propia a partir de [1, 2].</figcaption></figure>
+
+<h3>10.6 Pruebas funcionales (FPT)</h3>
+<p>Las FPT verifican que cada función hace lo que tiene que hacer. Son pruebas <b>no dinámicas</b>: se hacen en régimen permanente o con cambios lentos, como una rampa, y no juzgan la respuesta transitoria, que es tarea de las DPT. El artículo de [7] las resume como pruebas de la funcionalidad general: secuencias de maniobra, desempeño en régimen permanente y rampas de potencia activa y reactiva. La mayoría se apoya en el simulador de la subestación, que entrega las posiciones y los estados de los equipos. IEC TR 63368 incluye, entre otras, la energización de los transformadores de conversión, la prueba de línea abierta del control HVDC, las pruebas de desbloqueo y bloqueo, las de cambio del modo de mando, las de estados de operación y las del control del cambiador de tomas [2]. En un enlace VSC, las FPT típicas son:</p>
+<ul>
+<li><b>Secuencias</b>: arranque y parada de cada polo y de la estación, energización del transformador con la resistencia de preinserción, precarga, desbloqueo, conexión al lado DC, transferencia de potencia; y las paradas normales y de emergencia.</li>
+<li><b>Enclavamientos</b>: que cada paso se impida cuando falta una condición. No basta con probar que la secuencia funciona cuando todo está bien; hay que probar que se detiene cuando algo falta.</li>
+<li><b>Modos de operación</b>: control de potencia activa, de tensión DC, de potencia reactiva y de tensión AC, modo STATCOM, y los cambios entre ellos (capítulo 6).</li>
+<li><b>Rampas y consignas</b>: rampas de potencia activa y reactiva, cambios de sentido, límites del diagrama P–Q.</li>
+<li><b>Redundancia</b>: conmutación entre los sistemas de control activo y de reserva, con carga y sin perturbación; pérdida de un sistema; pérdida de ambos.</li>
+<li><b>Mando y comunicaciones</b>: cambio de lugar de mando, pérdida de la telecomunicación entre estaciones, operación desde el SCADA.</li>
+<li><b>Señales</b>: alarmas, eventos y estados en la HMI, con los textos y las prioridades correctas.</li>
+</ul>
+<figure>{{fig:f10_5}}<figcaption><b>Figura 10.5.</b> Arranque de una estación como máquina de estados. Cada transición necesita sus condiciones (enclavamientos); la prueba funcional verifica tanto que la transición ocurre cuando se cumplen como que no ocurre cuando falta alguna. Simplificado e ilustrativo. Elaboración propia.</figcaption></figure>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Las secuencias que se probaron off-site son las mismas que se ejecutan en sitio en la primera energización y en el primer desbloqueo. Si el ingeniero de commissioning conoce la máquina de estados, sabe en qué paso está la estación y por qué no avanza. La lista de condiciones de cada transición, tal como la probó la FPT, es una de las herramientas más útiles en sitio.</p>
+</div>
+
+<h3>10.7 Pruebas dinámicas (DPT)</h3>
+<p>Las DPT verifican el desempeño: no solo que la función existe, sino que responde con la velocidad, la estabilidad y la precisión que exige la especificación. IEC TR 63368 incluye pruebas relacionadas con el sistema AC, pruebas de las funciones de control de estabilidad, de restauración del sistema y de código de red [2]. Las típicas son:</p>
+<ul>
+<li><b>Escalones</b> de potencia activa, de potencia reactiva, de tensión DC y de tensión AC, con red fuerte y con red débil.</li>
+<li><b>Huecos y fallas en la red AC</b>: la respuesta del convertidor durante la falla y la recuperación de la potencia después.</li>
+<li><b>Variaciones de la red</b>: frecuencia, tensión, desequilibrio, armónicas.</li>
+<li><b>Funciones de soporte a la red</b>: respuesta de frecuencia, amortiguamiento de oscilaciones, inyección de corriente reactiva durante las fallas.</li>
+<li><b>Código de red</b>: las pruebas de cumplimiento que pueden demostrarse en simulación (capítulo 12).</li>
+</ul>
+
+<h4>Cómo se juzga una respuesta</h4>
+<p>Una respuesta a un escalón se caracteriza con pocos números (figura 10.6): el tiempo de subida, de 10 % a 90 % del escalón; el sobrepaso, cuánto se pasa del valor final; y el tiempo de establecimiento, cuánto tarda en quedar dentro de una banda alrededor del valor final. La especificación fija límites para cada uno. A eso se suma la comparación con el DPS: la respuesta del control real debería caer dentro de una envolvente alrededor de la respuesta simulada.</p>
+<figure>{{fig:f10_6}}<figcaption><b>Figura 10.6.</b> Respuesta a un escalón de potencia activa y cómo se juzga: tiempo de subida, sobrepaso, tiempo de establecimiento y envolvente del DPS. Con red débil (línea discontinua) la respuesta oscila más y puede salir de la envolvente. Valores ilustrativos. Elaboración propia.</figcaption></figure>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>Se pide un escalón de potencia de 800 a 1000 MW en un polo. La especificación pide (valores ilustrativos) tiempo de subida de 60 ms como máximo, sobrepaso de 10 % como máximo y establecimiento dentro de ±5 % en 200 ms. Con red fuerte se mide: subida 39 ms, sobrepaso 6 % (12 MW sobre los 200 MW del escalón), establecimiento 94 ms. Cumple. Con red débil (SCR 2) se mide: subida 24 ms, sobrepaso 24 %, establecimiento 125 ms. No cumple por el sobrepaso: el control está ajustado para red fuerte, y en red débil responde más rápido pero mucho menos amortiguado. Es el tipo de resultado que lleva a revisar los ajustes del DPS para red débil antes de ir al sitio.</p>
+</div>
+<figure>{{fig:f10_7}}<figcaption><b>Figura 10.7.</b> Hueco de tensión en la red AC: la tensión cae al 20 % durante 150 ms; el convertidor reduce la potencia activa, inyecta corriente reactiva y, al despejarse la falla, recupera la potencia con una rampa. La prueba verifica la corriente reactiva y el tiempo de recuperación. Valores ilustrativos. Elaboración propia.</figcaption></figure>

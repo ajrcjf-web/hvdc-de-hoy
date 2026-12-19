@@ -1,0 +1,38 @@
+<section class="cover">
+  <div class="top">
+    <div class="k">Capítulo 1 · Transmisión HVDC</div>
+    <h1>Así llegamos a los sistemas HVDC de hoy</h1>
+    <div class="f" style="font-size:26.0pt">P = V<sub>DC</sub> · I<sub>DC</sub></div>
+    <p class="sub">De los dínamos en serie de Thury a los convertidores modulares multinivel: por qué la corriente continua volvió a la red eléctrica, qué la hace poderosa y qué no resuelve. Con un simulador interactivo para comprobar cada idea.</p>
+  </div>
+  <div class="au">ing. Angel Rojas<span>Noviembre de 2026</span></div>
+</section>
+
+<section class="chap" style="break-before:page">
+<h2 class="ct" style="font-size:16pt">Contenido</h2>
+<ul class="toc">
+<li class="s">1.1 &nbsp;&nbsp;La guerra que la corriente continua perdió… y la revancha</li>
+<li class="s">1.2 &nbsp;&nbsp;Los primeros sistemas HVDC</li>
+<li class="s">1.3 &nbsp;&nbsp;LCC: el convertidor conmutado por la red</li>
+<li class="s">1.4 &nbsp;&nbsp;VSC: el convertidor que elige su propia tensión</li>
+<li class="s">1.5 &nbsp;&nbsp;MMC: la escalera de submódulos</li>
+<li class="s">1.6 &nbsp;&nbsp;HVAC frente a HVDC</li>
+<li class="s">1.7 &nbsp;&nbsp;LCC frente a VSC</li>
+<li class="s">1.8 &nbsp;&nbsp;Lo poderoso de los sistemas HVDC</li>
+<li class="s">1.9 &nbsp;&nbsp;Lo que HVDC no resuelve</li>
+<li class="s">1.10 Resumen</li>
+<li class="s">1.11 Preguntas</li>
+<li class="s">1.12 Fuentes</li>
+</ul>
+<div class="box sim"><span class="t">Simuladores de este capítulo</span>
+<p>Propio de este capítulo: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/">HVAC frente a HVDC: distancia, cables y corredor</a>. Cada escenario se abre con un enlace directo, por ejemplo <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/#corredor">#corredor</a>.</p>
+<p>Otros simuladores que se citan como apoyo: <a href="https://ajrcjf-web.github.io/ac-power-flow-simulator/">flujo de potencia AC</a>, <a href="https://ajrcjf-web.github.io/hvdc-lcc-vs-vsc-simulator/">LCC frente a VSC</a>, <a href="https://ajrcjf-web.github.io/hvdc-control-roles-simulator/">roles de control HVDC</a> y los tres simuladores del libro <a href="https://ajrcjf-web.github.io/ecuacion-potencia-ac/">La ecuación de la potencia AC</a>.</p>
+</div>
+<div class="box key2"><span class="t">Cómo leer este capítulo</span>
+<p>Cada sección empieza por la pregunta "¿por qué?" y recién después pasa al "¿cómo?". Las fórmulas aparecen cuando hacen falta, siempre con un ejemplo numérico. Los recuadros grises son escenarios ficticios para razonar; los verdes, ejercicios con el simulador; los azules, ideas clave. Quien ya conoce la tecnología puede saltar directamente a las secciones 1.6 a 1.9.</p>
+</div>
+<div class="n">Capítulo 1</div>
+<h2 class="ct">Así llegamos a los sistemas HVDC de hoy</h2>
+<p>Si uno mira un mapa de la red eléctrica de cualquier país, ve sobre todo corriente alterna: generadores que giran sincronizados, transformadores en cada subestación y líneas trifásicas que se ramifican como un árbol. La alterna ganó esa batalla a fines del siglo XIX por una razón muy simple: el transformador permitía subir la tensión para transportar la energía y bajarla para usarla, y eso con corriente continua no se podía hacer.</p>
+<p>Sin embargo, en ese mismo mapa aparecen, cada vez más, unas líneas distintas. Cruzan mares, recorren miles de kilómetros sin una sola subestación intermedia, unen países que no comparten frecuencia o llevan al continente la energía de un parque eólico a cien kilómetros de la costa. Son enlaces de <b>corriente continua en alta tensión</b>, HVDC por sus siglas en inglés (<i>High Voltage Direct Current</i>). En 2025 la capacidad HVDC en servicio en el mundo ya se medía en cientos de gigavatios, y casi todos los planes de expansión de redes para integrar renovables la incluyen.</p>
+<p>¿Cómo puede ser que la tecnología "perdedora" sea hoy la elegida para los proyectos más ambiciosos? Este capítulo cuenta esa historia. No como una lista de fechas, sino como una cadena de problemas y soluciones: cada generación de convertidores nació para superar una limitación de la anterior. Al final, el lector debería poder responder con argumentos propios a la pregunta que se hace todo planificador de redes: <i>¿este proyecto conviene hacerlo en alterna o en continua?</i></p>

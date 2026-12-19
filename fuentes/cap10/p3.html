@@ -1,0 +1,135 @@
+
+<h3>10.8 Fallas y protecciones en el simulador</h3>
+<p>El simulador es el único lugar donde se pueden aplicar todas las fallas del capítulo 7 sin riesgo: fallas AC en cada fase y en cada punto, fallas en el lado de válvulas, fallas polo-tierra y polo-polo en el cable, fallas internas del convertidor, fallas en el retorno metálico. IEC TR 63368 dedica un capítulo a las pruebas de protección [2]. Para cada falla se verifica:</p>
+<ul>
+<li>que la protección correcta opera, y que las demás no (selectividad);</li>
+<li>que opera en el tiempo previsto, y que la secuencia de despeje (bloqueo, apertura de interruptores, descarga) es la correcta;</li>
+<li>que la estación queda en el estado seguro previsto, y que puede volver a arrancar si corresponde;</li>
+<li>que los eventos, las alarmas y los registros de perturbación dicen lo que pasó, con las marcas de tiempo correctas.</li>
+</ul>
+
+<h4>Las protecciones DC</h4>
+<p>Las protecciones del lado DC son las que más dependen del simulador, porque en sitio casi ninguna se puede verificar con una falla real. Con las funciones de la tabla 7.1 (capítulo 7, sección 7.6), las pruebas típicas son:</p>
+<ul>
+<li><b>Diferencial de polo (87DC) y diferencial del bus de neutro</b>: fallas dentro y fuera de cada zona, para verificar que disparan con la falla interna y no con la externa, aun con los transductores DC en los extremos de su error.</li>
+<li><b>Sobretensión (59) y subtensión DC (27)</b>: fallas polo-tierra y polo-polo, pérdida de la estación remota con potencia, apertura del lado DC con el convertidor desbloqueado.</li>
+<li><b>Protecciones del cable</b>: el diferencial de cable (87L) con y sin telecomunicación, y las protecciones por mediciones locales con fallas a lo largo del cable, cerca y lejos de cada estación, porque la forma de onda cambia con la distancia (capítulo 7, sección 7.4).</li>
+<li><b>Retorno metálico y puesta a tierra</b>: fallas en el conductor de retorno y desequilibrios entre polos, con la corriente por la puesta a tierra de la estación.</li>
+<li><b>Coordinación entre estaciones</b>: que las dos estaciones bloqueen y aíslen el polo con la falla y que el polo sano siga transmitiendo, como debe hacer un bipolo.</li>
+</ul>
+<p>También se prueban las fallas del propio sistema de control: la pérdida de una medición, de una comunicación, de una fuente de alimentación, de un sistema completo. Una protección redundante que dispara por la falla de su propia medición es un error de diseño que conviene descubrir en el laboratorio.</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Los registros de las fallas en el simulador son la referencia para analizar las primeras perturbaciones reales. Cuando en sitio se produce un disparo durante una prueba, comparar su registro con el de la misma falla en el simulador permite saber en minutos si la protección actuó como estaba previsto. Por eso conviene llevar al sitio una copia ordenada de los registros off-site, no solo el protocolo firmado.</p>
+</div>
+
+<h3>10.9 Estudios de interacción y el caso offshore</h3>
+<p>Algunos fenómenos dependen de la interacción entre el control del convertidor y otros elementos de la red. El TB 697 los trata como estudios de diseño, hechos en la misma época que el DPS, cuyos resultados modifican el control y se verifican después en las pruebas de fábrica [1, sección 4.3]:</p>
+<ul>
+<li><b>Interacciones torsionales subsíncronas</b> <i>(SSTI)</i>: el control puede dar amortiguamiento negativo a las oscilaciones mecánicas de los ejes de generadores cercanos. Los estudios deben estar terminados antes de empezar el commissioning; si no se cubren bien, pueden aparecer interacciones inesperadas con generadores cercanos y atrasos mientras se busca una solución [1, sección 4.3.1].</li>
+<li><b>Amortiguamiento de oscilaciones de potencia</b> <i>(POD)</i>: oscilaciones entre áreas, de menos de 1 Hz. Es difícil de probar en sitio y se verifica típicamente con el simulador en tiempo real y el control real en el lazo [1, sección 4.3.2].</li>
+<li><b>Amortiguamiento de resonancia subsíncrona</b> <i>(SSR)</i> cerca de líneas con compensación serie [1, sección 4.3.3].</li>
+<li><b>Interacción con otros equipos</b>: otros enlaces HVDC, compensadores estáticos, STATCOM y parques eólicos cercanos, cuyos controles pueden tener lazos con frecuencias parecidas. Exige modelos detallados de todos los equipos cercanos, lo que no siempre es fácil cuando son de distintos proveedores [1, sección 4.3.4].</li>
+</ul>
+
+<h4>El caso offshore</h4>
+<p>Las redes offshore que conectan parques eólicos a una estación HVDC tienen muchos cables, transformadores y convertidores en un espacio eléctrico pequeño, y pueden tener resonancias en un rango amplio de frecuencias [1, sección 4.3.4]. Los primeros enlaces de este tipo mostraron que esas resonancias pueden amplificar las armónicas que generan los convertidores. Un caso documentado es SylWin1, un enlace VSC que conecta 864 MW de generación eólica marina a la red alemana: durante el diseño y el commissioning se analizaron las distorsiones en las redes offshore de 155 kV y 33 kV causadas por la amplificación de armónicas generadas por los convertidores HVDC y de los aerogeneradores, y los problemas de amplificación en baja frecuencia se mitigaron agregando un amortiguamiento activo en el control del convertidor HVDC [5].</p>
+<figure>{{fig:f10_8}}<figcaption><b>Figura 10.8.</b> Una resonancia vista por impedancias: la impedancia de la red offshore (cables y transformadores) y la impedancia de salida del convertidor se cruzan cerca de una frecuencia donde el amortiguamiento total es bajo; un amortiguamiento activo en el control cambia la impedancia del convertidor en esa zona. Curvas ilustrativas. Elaboración propia a partir de [1, 5].</figcaption></figure>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Una función como el amortiguamiento activo se diseña en los estudios, se prueba en el simulador con el control real y se verifica en sitio con mediciones de calidad de energía. Si en sitio aparece una distorsión que el estudio no previó, la primera herramienta para entenderla es el mismo modelo del simulador, alimentado con la configuración real de la red offshore de ese día: cuántos aerogeneradores y cuántos cables estaban en servicio.</p>
+</div>
+
+<h3>10.10 Hallazgos, versiones y pruebas de regresión</h3>
+<p>Las pruebas off-site encuentran errores; para eso se hacen. Lo importante es cómo se gestionan. Cada resultado que no cumple genera una <b>no conformidad</b>, que se analiza: puede ser un error del software, un ajuste equivocado, un error del modelo del simulador o un procedimiento mal escrito. Si hace falta cambiar el software, el proveedor entrega una <b>versión nueva</b>, con la lista de cambios y el motivo de cada uno. La figura 10.9 muestra el ciclo.</p>
+<figure>{{fig:f10_9}}<figcaption><b>Figura 10.9.</b> Ciclo de un hallazgo en las pruebas off-site: no conformidad, análisis, corrección, versión nueva con su lista de cambios, prueba de regresión y cierre. Cada versión que se instala en los gabinetes queda registrada con las pruebas que pasó. Elaboración propia.</figcaption></figure>
+
+<h4>La prueba de regresión</h4>
+<p>Una versión nueva corrige un error, pero puede romper otra cosa. La <b>prueba de regresión</b> repite las pruebas que pueden verse afectadas por el cambio. Elegir su alcance es una decisión técnica con consecuencias: repetir toda la matriz después de cada cambio es imposible en un proyecto de cientos de pruebas, pero repetir solo la prueba que falló deja sin ver los efectos laterales. Lo habitual es repetir las pruebas de las funciones afectadas por el cambio más un conjunto básico fijo, que verifica en poco tiempo que lo esencial sigue funcionando: arranque, parada, conmutación de sistemas, algunas fallas.</p>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>La matriz off-site del bipolo tiene 600 pruebas (valor ilustrativo). Una corrección en la lógica de enclavamientos del arranque afecta, según el análisis de impacto, a 25 pruebas. El conjunto básico tiene 30. La regresión es de 55 pruebas, menos del 10 % de la matriz. Si la corrección hubiera tocado el control de corriente, que interviene en casi todas las pruebas dinámicas, el análisis de impacto podría llevar la regresión a cientos de pruebas, y conviene agrupar varias correcciones en una sola versión.</p>
+</div>
+
+<h4>Congelar la versión</h4>
+<p>Al final de las pruebas off-site se <b>congela</b> la versión de software que va al sitio: desde ese momento, cualquier cambio pasa por un control formal, con su análisis de impacto y su regresión. El protocolo de cierre debe dejar claro qué versión se probó, en qué gabinetes, con qué ajustes y con qué resultado, y qué pruebas quedaron pendientes para el sitio. Esa versión es la que el commissioning debe encontrar instalada el día de la primera energización.</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>En sitio también aparecen hallazgos que exigen cambiar el software. La tentación es corregir rápido y seguir. La disciplina off-site sigue valiendo: cada versión que se carga en sitio tiene que tener su lista de cambios, su regresión (en el simulador o en sitio) y su registro. Una estación que termina el commissioning con una versión que nadie probó completa en el laboratorio es un riesgo para toda la vida del enlace.</p>
+</div>
+
+<h3>10.11 Qué queda para el sitio y el benchmark</h3>
+<p>No todo lo que se probó off-site se repite en sitio, y no todo lo que se prueba en sitio se pudo probar off-site (capítulo 8, sección 8.5). La matriz de pruebas lo dice prueba por prueba. Lo que queda para el sitio es, sobre todo, lo que depende del equipo real y de la red real: las interfaces con los sistemas que no estuvieron en el laboratorio, las mediciones reales, la capacidad térmica, la calidad de energía y un subconjunto de las pruebas funcionales y dinámicas que demuestran que el control se comporta en sitio como en el simulador.</p>
+<p>Esa última comparación entre los resultados de sitio y los de la simulación se llama <b><i>benchmark</i></b>, y es valiosa en las dos direcciones. El TB 697 recomienda guardar los resultados de las pruebas de fábrica para compararlos con los de sitio, y advierte que pueden diferir porque las condiciones de la red durante las pruebas en sitio pueden no ser las simuladas [1, sección 4.2.3]. La forma correcta de hacer el <i>benchmark</i> es volver a simular la prueba con la red tal como estaba ese día (figura 10.10). Si coinciden, el modelo queda validado; si no, hay que entender por qué: un parámetro del modelo, un ajuste, una medición. Un modelo validado así permite decidir con más confianza qué pruebas no hace falta repetir y sirve para todos los estudios posteriores.</p>
+<figure>{{fig:f10_10}}<figcaption><b>Figura 10.10.</b> <i>Benchmark</i> de una prueba de sitio contra su simulación: el escalón medido en sitio, la simulación off-site con la red de diseño y la simulación repetida con la red real del día de la prueba. Valores ilustrativos. Elaboración propia a partir de [1].</figcaption></figure>
+
+<h3>10.12 La réplica para la operación</h3>
+<p>Muchos dueños compran, además del control del proyecto, una <b>réplica</b>: un conjunto de gabinetes con el mismo hardware y el mismo software, conectado a un simulador en tiempo real, que queda en manos del dueño después de la entrega. El CIGRE TB 864 trata el desarrollo de modelos de simulación en tiempo real para estudios operativos HVDC, en los que se simulan eventos reales sobre una plataforma formada por el simulador y la réplica del control [4]. Entre los usos de una réplica, una ponencia de CIGRE de 2026 enumera las pruebas de software, la capacitación de mantenimiento y de operadores, la investigación de fallas, las pruebas de HMI y SCADA y los estudios del sistema [6] (figura 10.11).</p>
+<figure>{{fig:f10_11}}<figcaption><b>Figura 10.11.</b> Usos de la réplica del control durante la operación del enlace. Elaboración propia a partir de [4, 6].</figcaption></figure>
+<p>La réplica tiene costos: hardware, espacio, simuladores caros y, sobre todo, la gestión de su ciclo de vida, que exige mantener su software igual al de las estaciones y conservar el conocimiento para operarla [6]. Por eso empiezan a usarse alternativas con el control representado en software, sin el hardware real, que el TB 864 ya contempla como metodologías posibles [4]. Una réplica que no se actualiza con cada versión que se instala en las estaciones deja de servir para lo más importante: reproducir lo que pasó en sitio.</p>
+
+<h3>10.13 Resumen</h3>
+<ul>
+<li>El control y la protección se prueban completos fuera del sitio porque en sitio no se pueden provocar fallas, redes débiles ni pérdidas de sistemas; IEC TR 63368 (2024) da guía para estas pruebas.</li>
+<li>FPT son las pruebas funcionales (¿hace lo que debe?) y DPT las dinámicas (¿con el desempeño exigido?); los nombres varían entre proveedores.</li>
+<li>Las pruebas avanzan por fases: modelos de simulación, software en hardware de laboratorio y software en el hardware del proyecto. Desde que el software se instala en hardware hasta el final de las pruebas formales pueden pasar de uno a tres años, según la complejidad del software y la configuración de las estaciones.</li>
+<li>El laboratorio tiene el control real o una réplica, un simulador en tiempo real (el RTDS es uno de los más usados), un simulador de la subestación que entrega las posiciones y los estados de los equipos, interfaces, un modelo de la válvula y una representación de la red, como equivalente de Thevenin o como equivalente de red.</li>
+<li>La preparación incluye la matriz de pruebas, los procedimientos con criterios y el control de versiones.</li>
+<li>Las FPT son pruebas no dinámicas, apoyadas en el simulador de la subestación; cubren secuencias, enclavamientos, modos, rampas, redundancia, mando y señales; hay que probar también que cada paso se impide cuando falta una condición.</li>
+<li>Las DPT juzgan escalones y fallas con tiempo de subida, sobrepaso, establecimiento y la envolvente del DPS, con red fuerte y débil.</li>
+<li>En el simulador se aplican todas las fallas del capítulo 7 y se verifican selectividad, tiempos, estados y registros.</li>
+<li>Los estudios de interacción (SSTI, POD, SSR, otros equipos) modifican el control antes de las pruebas; en redes offshore, las resonancias pueden exigir funciones como el amortiguamiento activo, como en SylWin1.</li>
+<li>Cada hallazgo genera una no conformidad, una versión nueva y una prueba de regresión con las funciones afectadas más un conjunto básico; al final, la versión se congela.</li>
+<li>El <i>benchmark</i> compara los resultados de sitio con los off-site, simulando de nuevo con la red real; así se validan los modelos.</li>
+<li>La réplica sirve durante toda la vida del enlace para pruebas de software, capacitación, investigación de fallas y estudios, si se mantiene actualizada.</li>
+</ul>
+
+<h3>10.14 Preguntas</h3>
+<ol class="ex">
+<li>¿Por qué el desempeño del control se prueba completo fuera del sitio y solo en parte en sitio?</li>
+<li>¿Qué diferencia hay entre una FPT y una DPT?</li>
+<li>¿Cuáles son las fases de las pruebas off-site, del modelo al hardware del proyecto?</li>
+<li>¿De qué depende que las pruebas off-site duren uno o tres años?</li>
+<li>¿Qué hace que un simulador sea "en tiempo real" y por qué hace falta?</li>
+<li>¿Cuándo conviene un equivalente de Thevenin y cuándo un equivalente de red?</li>
+<li>La potencia de cortocircuito de una red de 400 kV es 4000 MVA. ¿Qué SCR tiene para un polo de 1000 MW y qué impedancia de Thevenin hay que poner en el simulador?</li>
+<li>¿Por qué en una prueba de enclavamientos no basta con verificar que la secuencia avanza?</li>
+<li>¿Qué números caracterizan la respuesta a un escalón?</li>
+<li>En un escalón de 800 a 1000 MW, la potencia llega a un máximo de 1030 MW. ¿Cuál es el sobrepaso?</li>
+<li>Nombre cuatro cosas que se verifican en una prueba de falla en el simulador.</li>
+<li>¿Qué es una SSTI y por qué sus estudios deben terminar antes del commissioning?</li>
+<li>¿Qué problema se encontró en las redes offshore de SylWin1 y cómo se resolvió?</li>
+<li>¿Cómo se elige el alcance de una prueba de regresión?</li>
+<li>¿Qué significa congelar la versión de software y por qué importa en sitio?</li>
+<li>¿Por qué los resultados de sitio pueden diferir de los off-site, y cómo se hace correctamente el <i>benchmark</i>?</li>
+<li>Nombre tres usos de la réplica y la condición para que siga siendo útil.</li>
+</ol>
+
+<h4>Respuestas breves</h4>
+<ol class="ex small">
+<li>Porque en una red en servicio no se pueden provocar todas las fallas y condiciones; en el simulador, sí.</li>
+<li>La FPT verifica que cada función hace lo que debe; la DPT, que lo hace con el desempeño dinámico exigido.</li>
+<li>Estudios y desarrollo con modelos (por ejemplo, PSCAD y MATLAB/Simulink); software en hardware de laboratorio; software en el hardware del proyecto.</li>
+<li>De la complejidad del software, es decir, de cuántas funciones tiene, que depende de la configuración de las estaciones: monopolo, bipolo o multiterminal.</li>
+<li>Que cada paso de cálculo termina antes de que pase el mismo tiempo real; así el control real recibe señales como si estuviera en sitio.</li>
+<li>Thevenin para llevar la red a condiciones extremas y probar todas las funciones sin interacciones; equivalente de red para estudiar dinámicas, resonancias e interacción.</li>
+<li>SCR = 4000 / 1000 = 4; Z = 400² / 4000 = 40 Ω.</li>
+<li>Porque hay que probar también que cada paso se impide cuando falta una condición.</li>
+<li>Tiempo de subida, sobrepaso y tiempo de establecimiento, más la comparación con la envolvente del DPS.</li>
+<li>30 / 200 = 15 %.</li>
+<li>Que opera la protección correcta y no otras, en el tiempo previsto, con la secuencia de despeje correcta, dejando el estado seguro previsto y con registros correctos.</li>
+<li>Una interacción entre el control y los ejes de generadores cercanos que puede dar amortiguamiento negativo; si aparece en sitio, atrasa el commissioning mientras se busca una solución.</li>
+<li>Amplificación de armónicas por resonancias en las redes de 155 kV y 33 kV; se resolvió con amortiguamiento activo en el control del convertidor HVDC.</li>
+<li>Con un análisis de impacto: pruebas de las funciones afectadas más un conjunto básico fijo.</li>
+<li>Fijar la versión que va al sitio; desde ahí todo cambio pasa por control formal, y el commissioning debe encontrar esa versión instalada.</li>
+<li>Porque la red real puede ser distinta de la simulada; se compara simulando de nuevo con la red del día de la prueba.</li>
+<li>Pruebas de software, capacitación, investigación de fallas, pruebas de HMI y SCADA, estudios; debe mantenerse con el mismo software que las estaciones.</li>
+</ol>
+
+<h3>10.15 Fuentes</h3>
+<ol class="ex small">
+<li>CIGRE WG B4.63, Testing and Commissioning of VSC HVDC Systems, Technical Brochure 697, 2017, caps. 4 y 16.</li>
+<li>IEC TR 63368:2024, Control and protection systems for high-voltage direct current (HVDC) power transmission systems – Off-site real-time simulation testing, edición 1.0.</li>
+<li>IEC TS 63336:2024, Commissioning of VSC HVDC systems, edición 1.0.</li>
+<li>CIGRE WG B4.74, Guide to Develop Real-Time Simulation Models for HVDC Operational Studies, Technical Brochure 864, 2022.</li>
+<li>VSC HVDC active damping for the SylWin 1 offshore wind power plants, The Journal of Engineering, mayo de 2019.</li>
+<li>CIGRE, Unlock capacity through HVDC C&amp;P replica as a service business model, ponencia B4-11438, Sesión 2026.</li>
+<li>O. Venjakob, S. Kubera, R. Hibberts-Caswell, P. A. Forsyth y T. L. Maguire, Setup and Performance of the Real-Time Simulator used for Hardware-in-Loop-Tests of a VSC-Based HVDC scheme for Offshore Applications, IPST 2013.</li>
+</ol>
+</section>

@@ -1,0 +1,284 @@
+
+<h3>2.7 Topologías punto a punto</h3>
+<p>Dejemos ahora los convertidores y miremos la línea. Con dos estaciones hay varias formas de conectar polos, neutros y tierra. Se distinguen por tres preguntas: <b>¿cuántos conductores de alta tensión hay?</b>, <b>¿por dónde vuelve la corriente?</b> y, sobre todo, <b>¿qué pasa cuando algo falla?</b></p>
+<figure>{{fig:f2_6}}<figcaption><b>Figura 2.6.</b> Las seis topologías punto a punto más usadas. Naranja: polo positivo; azul: polo negativo; gris: retorno. Elaboración propia a partir de la terminología de IEC 60633 [20].</figcaption></figure>
+
+<h4>Monopolo asimétrico con retorno por tierra o mar <i>(asymmetric monopole with earth/sea return)</i></h4>
+<p>Es la configuración más barata: un solo conductor de alta tensión y la tierra (o el mar) como camino de vuelta, a través de electrodos <i>(ground electrodes)</i> en cada extremo. Fue la de los primeros cables submarinos, empezando por Gotland 1. Su problema es la corriente continua por tierra: corroe estructuras metálicas cercanas (cañerías, cascos, armaduras de cables), puede alterar brújulas y produce cloro en electrodos marinos. Hoy muchos reguladores la restringen. Para la misma potencia, además, necesita el doble de corriente que una configuración de dos conductores.</p>
+
+<h4>Monopolo asimétrico con retorno metálico <i>(asymmetric monopole with metallic return)</i></h4>
+<p>El mismo esquema, pero con un segundo conductor de baja tensión como retorno. Elimina la corriente por tierra a cambio de un segundo cable, más barato porque su aislamiento es mínimo. Las pérdidas de línea se duplican, porque la corriente recorre dos conductores.</p>
+
+<h4>Monopolo simétrico <i>(symmetrical monopole)</i></h4>
+<p>Dos conductores a +U y −U, un solo convertidor y el punto medio puesto a tierra con alta impedancia, normalmente en el lado AC. No circula corriente por tierra y el transformador no ve componente continua, de modo que puede ser un transformador estándar. Es la configuración que dominó la década del MMC: casi todas las conexiones de eólica marina y muchos interconectores en cable la usan [16]. Su debilidad es la falta de redundancia: un solo convertidor, y si falla se pierde todo el enlace. Tiene además una particularidad ante una falla de polo a tierra: casi no hay corriente de falla, pero el sistema "se corre" y el polo sano queda a 2U respecto de tierra, algo que cables y equipos deben soportar el tiempo necesario hasta que el convertidor se bloquea.</p>
+<figure>{{fig:f2_7}}<figcaption><b>Figura 2.7.</b> <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/topologias.html#simetrico-tierra">Escenario #simetrico-tierra</a>: tras la falla del polo + a tierra, el polo − pasa a −1050 kV en un enlace de ±525 kV.</figcaption></figure>
+
+<h4>Bipolo con electrodos <i>(bipole with earth return)</i></h4>
+<p>Dos convertidores por estación, uno por polo, conectados en serie del lado DC, con el punto común (neutro) unido a electrodos de tierra. En operación normal las corrientes de los dos polos son iguales y por el neutro solo circula el pequeño desbalance. Es, en la práctica, <b>dos enlaces monopolares en una sola línea</b>: si falla un polo, el otro sigue transmitiendo, con la corriente volviendo temporalmente por tierra. Es la configuración clásica de las líneas aéreas LCC de larga distancia, desde Itaipú hasta los UHVDC chinos.</p>
+<figure>{{fig:f2_8}}<figcaption><b>Figura 2.8.</b> <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/topologias.html#bipolo-falla">Escenario #bipolo-falla</a>: bipolo de 2000 MW y ±525 kV. Cae el polo negativo; el positivo sigue con 1100 MW gracias a una sobrecarga admisible de 110 %, y 2,1 kA vuelven por los electrodos.</figcaption></figure>
+
+<h4>Bipolo con retorno metálico dedicado <i>(bipole with dedicated metallic return, DMR)</i></h4>
+<p>Agrega un tercer conductor, de baja tensión, como neutro. Ante la falla de un polo, la corriente del polo sano vuelve por ese conductor y nunca por tierra. Es más caro (un tercer cable o conductor), pero es la opción que se impone en los nuevos bipolos VSC de 2 GW, donde no se admite corriente por tierra y se quiere la redundancia del bipolo [16].</p>
+
+<h4>Bipolo rígido <i>(rigid bipole)</i></h4>
+<p>Dos polos sin conductor neutro ni electrodos. Es el más barato de los bipolos, pero pierde su principal ventaja: si falla un polo, la corriente no tiene por dónde volver y hay que detener los dos, al menos hasta reconfigurar el enlace usando el conductor del polo fallado como retorno, si está sano.</p>
+<p>Los proyectos reales no siempre encajan en uno de estos esquemas puros. NordLink, por ejemplo, es un bipolo sin conductor de retorno metálico dedicado, con dos convertidores de polo muy independientes en cada estación, que pasa rápidamente de operación bipolar a monopolar si falla un polo [17].</p>
+
+<h4>Espalda con espalda <i>(back-to-back)</i></h4>
+<p>Las dos estaciones están en el mismo edificio y no hay línea DC. La tensión continua se elige libremente, normalmente baja, para optimizar el costo de los equipos. Se usa para unir redes asíncronas o de distinta frecuencia, como Garabi entre Argentina y Brasil, o para controlar el intercambio entre dos redes. La sección 2.8 vuelve sobre este tipo de enlace.</p>
+
+<h4>Variantes para grandes potencias y combinaciones</h4>
+<p>Las seis topologías anteriores son los esquemas básicos. En los proyectos aparecen además tres variantes que conviene reconocer (figura 2.9).</p>
+<figure>{{fig:f2_9}}<figcaption><b>Figura 2.9.</b> Tres variantes usadas en proyectos reales. Elaboración propia a partir de [29], [30] y [32].</figcaption></figure>
+<p><b>Bipolo con dos grupos en serie por polo</b> <i>(bipole with series-connected valve groups)</i><b>.</b> A ±800 kV o ±1100 kV, un solo convertidor de 12 pulsos por polo necesitaría transformadores y válvulas imposibles de fabricar o de transportar. Por eso cada polo se divide en dos grupos de 12 pulsos en serie, uno de "alta" y otro de "baja" tensión, cada uno con su propio interruptor de bypass. En Xiangjiaba–Shanghai (±800 kV, 6400 MW), cada polo tiene dos puentes de doce pulsos en serie en cada extremo [29]; en Changji–Guquan (±1100 kV, 12 GW) los datos de diseño indican dos convertidores en serie y tensiones de operación de 1050, 775 y 510 kV [30]. La ventaja operativa es grande: si sale un grupo, su bypass lo puentea y el polo sigue a media tensión con la misma corriente. Un bipolo así tiene escalones de 100, 75 y 50 % sin pasar por tierra, y 25 % o más en monopolar. Una variante china lleva más lejos la idea: en el extremo receptor, el grupo de alta y el de baja se conectan a redes AC distintas, de 1000 y 500 kV, lo que se llama conexión jerárquica <i>(hierarchical connection)</i> [31].</p>
+<p><b>Monopolo LCC con punto medio a tierra</b> <i>(midpoint-grounded monopole)</i><b>.</b> Es el equivalente LCC del monopolo simétrico: dos grupos de convertidores en serie con su punto medio unido a tierra del lado DC, de modo que los conductores quedan a +U/2 y −U/2. Un ejemplo con cable submarino es NorNed, entre Noruega y los Países Bajos: 700 MW en monopolo de ±450 kV con el punto medio a tierra, sobre dos cables de 580 km [34]. La misma idea aparece en muchas estaciones espalda con espalda, que trabajan con tensiones DC simétricas respecto de tierra, como los ±70 kV de Garabi [24].</p>
+<p><b>Bipolo híbrido</b> <i>(pole-hybrid bipole)</i><b>.</b> Un polo LCC y otro VSC sobre la misma línea, con un conductor de retorno que solo lleva el desbalance. Permite ampliar un enlace LCC existente con un polo nuevo de tecnología VSC. El ejemplo típico es Skagerrak, entre Noruega y Dinamarca, cuyo último polo es VSC [32].</p>
+<div class="box sim"><span class="t">Con el simulador</span>
+<p>En el escenario <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/topologias.html#uhvdc-grupo">#uhvdc-grupo</a> del simulador de topologías, un bipolo de ±800 kV pierde el grupo de alta del polo negativo: la potencia baja al 75 % y no circula corriente por tierra. Pruebe también "Sale un grupo en cada polo".</p>
+</div>
+<table style="font-size:9.6pt;line-height:1.3">
+<tr><th>Topología</th><th>Conductores AT</th><th>Corriente por tierra</th><th>Si falla un convertidor</th><th>Transformador</th></tr>
+<tr><td>Monopolo, retorno por tierra</td><td>1</td><td>siempre</td><td>se pierde todo</td><td>con componente DC</td></tr>
+<tr><td>Monopolo, retorno metálico</td><td>1 + retorno</td><td>no</td><td>se pierde todo</td><td>con componente DC</td></tr>
+<tr><td>Monopolo simétrico</td><td>2</td><td>no</td><td>se pierde todo</td><td>estándar</td></tr>
+<tr><td>Bipolo con electrodos</td><td>2</td><td>solo desbalance o en falla</td><td>sigue ≈ 50 % o más</td><td>con componente DC</td></tr>
+<tr><td>Bipolo con retorno dedicado</td><td>2 + retorno</td><td>no</td><td>sigue ≈ 50 % o más</td><td>con componente DC</td></tr>
+<tr><td>Bipolo rígido</td><td>2</td><td>no</td><td>se pierde todo hasta reconfigurar</td><td>con componente DC</td></tr>
+</table>
+<p class="small" style="margin-top:-4pt">Tabla 2.2. Comparación de topologías. "Con componente DC": el devanado de válvulas del transformador queda a un potencial continuo del orden de U/2 y debe diseñarse para ello.</p>
+<div class="box sim"><span class="t">Con el simulador</span>
+<ol>
+<li>En el <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/topologias.html">simulador de topologías</a>, elija "Bipolo con electrodos" y el evento "Falla de un convertidor". Suba la sobrecarga admisible de 100 % a 130 %: ¿cuánta potencia se recupera?</li>
+<li>Repita con "Bipolo rígido". ¿Qué cambia? Luego pruebe "Pérdida de polo y reconfiguración".</li>
+<li>Compare las pérdidas en la línea entre "Monopolo simétrico" y "Monopolo asimétrico, retorno metálico" para la misma potencia y tensión U. ¿Por qué el asimétrico pierde cuatro veces más?</li>
+<li>Con "Monopolo simétrico", provoque una "Falla de polo a tierra" y mire la tensión del polo sano.</li>
+</ol>
+</div>
+<div class="box ej"><span class="t">Escenario ficticio · ¿Simétrico o bipolo?</span>
+<p>Un operador debe conectar 2 GW de eólica marina a 150 km. Con un monopolo simétrico de ±525 kV basta un convertidor por extremo y dos cables; pero si ese convertidor falla, la red pierde de golpe 2 GW, más que la mayor central del sistema, y el operador tendría que mantener reserva para cubrirlo. Con un bipolo con retorno metálico dedicado, la falla de un polo deja 1 GW en servicio: la contingencia se reduce a la mitad, a cambio de un tercer cable y de dos convertidores por extremo. A partir de cierta potencia, la decisión deja de ser solo económica y pasa a depender del mayor desbalance que la red puede tolerar.</p>
+</div>
+
+<h3>2.8 Tipos de enlace según su aplicación</h3>
+<p>Las topologías de la sección anterior responden a la pregunta "¿cómo se conectan los polos?". Hay otra forma de clasificar los enlaces HVDC, que es la que usan los operadores y los fabricantes en sus catálogos:<b> para qué sirve el enlace y dónde están sus estaciones</b>. Se distinguen cuatro tipos (figura 2.10), y cada uno tiende a combinarse con ciertas tecnologías y topologías.</p>
+<figure>{{fig:f2_10}}<figcaption><b>Figura 2.10.</b> Los cuatro tipos de enlace según su aplicación. Una misma topología puede aparecer en varios de ellos: por ejemplo, el bipolo se usa tanto en líneas aéreas como en las nuevas conexiones de eólica marina.</figcaption></figure>
+
+<h4>Punto a punto con línea aérea <i>(point-to-point, overhead line)</i></h4>
+<p>Dos estaciones unidas por una línea aérea de cientos o miles de kilómetros. Es la aplicación clásica para llevar grandes bloques de energía desde centrales lejanas, normalmente hidroeléctricas o hoy también eólicas y solares, hasta los centros de consumo. La distancia de equilibrio del capítulo 1 decide si conviene. Un caso particular es el Caprivi Link, en Namibia: un VSC de 300 MW en monopolo con electrodos sobre unos 970 km de línea aérea, preparado para ampliarse a un bipolo de ±350 kV y 600 MW agregando el segundo polo [34]. Construir por etapas es una ventaja propia de las configuraciones con electrodos o retorno metálico. Domina el LCC en bipolo con electrodos, que llega a los ±800 y ±1100 kV de los UHVDC chinos; el VSC entra en este terreno con submódulos de puente completo o con interruptores DC para despejar las fallas por rayo, como en Ultranet o Zhangbei.</p>
+<div class="box key2"><span class="t">EL AISLAMIENTO EN CORRIENTE CONTINUA</span>
+<p>Un aislador que funciona bien en alterna no necesariamente sirve en continua. Con tensión continua el campo atrae las partículas del aire siempre en el mismo sentido, y los aisladores acumulan más contaminación. Cuando esa capa se humedece con niebla, rocío o llovizna, circula una corriente de fuga que puede terminar en un contorneo <i>(flashover)</i>. Por eso los aisladores DC necesitan mayores distancias de fuga <i>(creepage distance)</i> que los de AC; el capítulo 4 da valores típicos.</p>
+<p>En UHV esto se vuelve un problema de tamaño. A ±800 y ±1100 kV la longitud de los aisladores queda fijada sobre todo por la distancia de fuga que pide la contaminación del sitio, más que por las sobretensiones de maniobra [36]. En las líneas de ±800 kV de China se eligieron cadenas en V de aisladores compuestos, más largas incluso que las de las líneas de 1000 kV AC, que ya miden de 7,6 a 8,7 m [37]; el largo de las cadenas define a su vez el tamaño de la cabeza de las torres. En las estaciones, a ±1100 kV un patio DC interior pasa a ser una alternativa atractiva [36].</p>
+<p>La elección de los niveles de aislamiento de cada equipo, a partir de las sobretensiones que puede sufrir y de los pararrayos que lo protegen, es la <b>coordinación de aislamiento</b> <i>(insulation co-ordination)</i>. En una estación conversora es más compleja que en una subestación AC, porque los equipos ven tensiones mixtas: continua, alterna, armónicos e impulsos. Durante años la guía fue IEC 60071-5:2014, que solo cubría estaciones LCC; desde 2022 la reemplazan IEC 60071-11, con los principios para LCC y VSC, e IEC 60071-12, la guía de aplicación para LCC [35]. Un ejemplo de por qué importa es el monopolo simétrico de la sección 2.7: ante una falla a tierra, el polo sano llega a 2U respecto de tierra.</p>
+</div>
+
+<h4>Punto a punto en cable: interconectores <i>(interconnectors)</i></h4>
+<p>Dos estaciones unidas por cables submarinos o soterrados. Se usan para unir países o islas a través del mar y, cada vez más, para tramos terrestres donde una línea aérea no consigue permisos. Como vimos con la corriente de carga, más allá de 50–100 km de cable la alterna deja de ser viable. Hoy casi todos son VSC con cables XLPE, en monopolo simétrico o en bipolo, como NordLink (Noruega–Alemania, 623 km) [2]. Un ejemplo temprano de VSC es Estlink, entre Estonia y Finlandia (2006, 350 MW, ±150 kV, 2 × 105 km de cable), que además puede arrancar en negro la red de Estonia [34]. Un interconector cumple además una función de mercado: el operador decide hora a hora cuánta energía intercambiar y en qué sentido.</p>
+
+<h4>Espalda con espalda</h4>
+<p>Las dos estaciones conversoras están en el mismo sitio, a menudo en el mismo edificio, y no hay línea DC. Su razón de ser no es la distancia sino el <b>asincronismo</b>: unir redes de distinta frecuencia o que no conviene sincronizar, y controlar con precisión el intercambio. La tensión DC se elige libremente, normalmente baja, para abaratar los equipos.</p>
+<p>El ejemplo más cercano para un lector sudamericano es <b>Garabi</b>, en la frontera entre Argentina y Brasil. El sistema argentino opera a 50 Hz y el brasileño a 60 Hz, y la interconexión asíncrona se hace con convertidores de frecuencia HVDC espalda con espalda en Garabi. Cada una de sus dos fases de 1100 MW se divide en dos bloques de 550 MW; la primera entró en operación comercial en 2000 y la segunda en 2002, con una tensión DC de apenas ±70 kV [24]. Es un LCC con condensadores de conmutación (CCC), y esa tecnología permitió evitar la construcción de una planta de compensadores síncronos en Garabi, lo que es importante porque el punto de conexión brasileño es una red relativamente débil.</p>
+<p>Un caso más reciente combina espalda con espalda y eólica marina: la <b>Kriegers Flak Combined Grid Solution</b>, entre Dinamarca y Alemania. Las conexiones de los parques Baltic 1 y Baltic 2 (Alemania) y la del parque Kriegers Flak (Dinamarca) se usan también como interconector, unidas por dos cables submarinos de 25 km y 200 MW cada uno entre las subestaciones marinas. Como las redes del este de Dinamarca y de Alemania no son síncronas, la pieza clave es una estación conversora de 410 MW y 150 kV en Bentwisch, en el norte de Alemania, en configuración espalda con espalda VSC [25].</p>
+<p>La potencia de una estación espalda con espalda puede ser considerable: la de Outaouais, entre Québec y Ontario, tiene 1250 MW en dos convertidores independientes de 625 MVA, y permite a Hydro-Québec exportar energía hidroeléctrica en los picos de demanda de Ontario [34].</p>
+
+<h4>Conexión de parques eólicos marinos <i>(offshore wind connection)</i></h4>
+<p>Es la aplicación que más creció en la última década. Los aerogeneradores se conectan entre sí con cables de media tensión <i>(inter-array cables)</i>, hoy 66 kV, y entregan su energía a una plataforma conversora <i>(offshore converter platform)</i> en el mar. Desde allí, uno o dos cables DC llevan la energía a una estación en tierra. Tiene tres particularidades:</p>
+<ul>
+<li><b>Solo VSC.</b> En la plataforma no hay ninguna máquina síncrona que fije la tensión y la frecuencia: la estación marina tiene que <i>formar</i> la red del parque, y un LCC no podría conmutar. La plataforma se energiza desde tierra a través del propio cable DC.</li>
+<li><b>Peso y volumen.</b> Cada tonelada de la plataforma cuesta mucho más que en tierra. Por eso importan tanto la compacidad del MMC, la ausencia de filtros y la integración de equipos.</li>
+<li><b>Estandarización.</b> Los operadores pasaron de diseñar cada conexión a definir estándares. En Alemania, TenneT tenía una cartera de sistemas HVDC de 900 MW en monopolo simétrico de 320 kV; su nuevo estándar sube a 525 kV para alcanzar 2 GW por conexión y adopta como configuración el "bipolo con retorno metálico", que permite hacer mantenimiento en un polo manteniendo el otro en servicio, conectado a los parques de ambos polos [26]. TenneT planea conectar de esta forma 14 sistemas de 2 GW en el mar del Norte para 2032, siete en Alemania y el resto en los Países Bajos [27]. En la zona neerlandesa de IJmuiden Ver, los aerogeneradores se conectarán con cables de 66 kV directamente a la plataforma conversora de 2000 MW, sin subestación AC intermedia.</li>
+</ul>
+<p>Una variante de la misma idea es la <b>alimentación desde tierra</b> <i>(power from shore)</i> de plataformas de petróleo y gas, que reemplaza las turbinas a gas de la plataforma por energía de la red. La plataforma Troll A, en Noruega, fue en 2005 la primera instalación marina alimentada desde tierra con corriente continua, con dos enlaces VSC de unos 40 MW y cables de unos 70 km [28] Le siguió Valhall, con 78 MW llevados a la plataforma por un cable de 292 km [34].</p>
+<table style="font-size:9.6pt;line-height:1.3">
+<tr><th>Tipo de enlace</th><th>Tecnología habitual</th><th>Topología habitual</th><th>Motivo principal</th></tr>
+<tr><td>Punto a punto, línea aérea</td><td>LCC; VSC de puente completo</td><td>bipolo con electrodos</td><td>distancia, potencia, corredor</td></tr>
+<tr><td>Punto a punto, cable</td><td>VSC</td><td>monopolo simétrico o bipolo</td><td>corriente de carga del cable AC, control del intercambio</td></tr>
+<tr><td>Espalda con espalda</td><td>LCC (CCC) o VSC</td><td>sin línea DC</td><td>asincronismo, control del flujo</td></tr>
+<tr><td>Eólica marina</td><td>VSC</td><td>monopolo simétrico; bipolo con retorno metálico a 2 GW</td><td>red sin máquinas síncronas, distancia en cable</td></tr>
+</table>
+<p class="small" style="margin-top:-4pt">Tabla 2.3. Tipos de enlace según su aplicación y combinaciones más frecuentes.</p>
+<p>Los límites entre tipos se están borrando. Kriegers Flak ya mezcla eólica marina, interconexión y espalda con espalda, y los nuevos estándares de 2 GW se diseñan "preparados para multiterminal": la plataforma deja espacio para conectar más adelante otro cable hacia otra plataforma o hacia otro país. Ese es el camino hacia las redes de la sección 2.10.</p>
+<div class="box sim"><span class="t">Con el simulador</span>
+<p>En el <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/topologias.html">simulador de topologías</a>, elija "Espalda con espalda" y compárela con "Monopolo simétrico": no hay pérdidas de línea ni conductores de alta tensión, y la falla de un convertidor interrumpe todo el intercambio. En el <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/multiterminal.html">simulador multiterminal</a>, las estaciones C y D representan dos plataformas eólicas.</p>
+</div>
+
+<h3>2.9 Maniobras: operación monopolar y retorno metálico</h3>
+<p>Un bipolo con electrodos que pierde un polo queda transmitiendo con toda su corriente por tierra. Eso se tolera por un tiempo limitado, de minutos a horas según los permisos ambientales. Si el polo fallado va a tardar en volver, conviene pasar a <b>retorno metálico</b> <i>(metallic return)</i>: usar como camino de vuelta el conductor del polo que quedó fuera de servicio, siempre que la falla haya sido en el convertidor y no en ese conductor.</p>
+<p>La maniobra tiene un problema: hay que trasladar una corriente continua de miles de amperios de un camino (la tierra) a otro (el conductor) sin interrumpirla, y la continua no pasa por cero. Para eso existen interruptores DC especiales en el neutro de la estación:</p>
+<ul>
+<li><b>MRTB</b> (<i>Metallic Return Transfer Breaker</i>): abre el camino por tierra y obliga a la corriente a pasar al conductor.</li>
+<li><b>GRTS</b> (<i>Ground Return Transfer Switch</i>): hace la maniobra inversa, de retorno metálico a tierra.</li>
+</ul>
+<p>Estos interruptores no necesitan cortar la corriente como un interruptor de línea: solo la <i>transfieren</i> a un camino paralelo de resistencia comparable. Suelen ser interruptores AC adaptados con un circuito resonante LC en paralelo que crea artificialmente el cruce por cero, y un descargador que absorbe la energía.</p>
+<figure>{{fig:f2_11}}<figcaption><b>Figura 2.11.</b> Secuencia de paso a retorno metálico en un bipolo con electrodos. El precio: la corriente del polo sano recorre dos conductores y las pérdidas de línea se duplican.</figcaption></figure>
+<figure>{{fig:f2_12}}<figcaption><b>Figura 2.12.</b> <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/topologias.html#mrtb">Escenario #mrtb</a>: por tierra ya no circula corriente; las pérdidas en la línea pasan de 16,7 a 33,4 MW para los mismos 1100 MW.</figcaption></figure>
+<p>En la práctica, un bipolo tiene un repertorio de modos de operación que el operador elige según el estado de los equipos: bipolar balanceado, bipolar con corrientes distintas en cada polo, monopolar con retorno por tierra, monopolar con retorno metálico y, en algunos proyectos, polos en paralelo. Las secuencias de cambio de modo, con sus seccionadores e interruptores de neutro, son una parte importante de las pruebas de commissioning.</p>
+
+<h4>Compensación por pérdida de polo</h4>
+<p>Cuando cae un polo de un bipolo, la red pierde de golpe la mitad de la potencia transmitida. Para reducir ese escalón, el control del polo sano aplica la <b>compensación por pérdida de polo</b> (<i>pole loss compensation</i>): en fracciones de segundo, el polo sano toma toda la potencia que puede, aprovechando su capacidad de sobrecarga de corta duración, y después la reduce en una rampa lenta hasta su capacidad de sobrecarga continua, dando tiempo a la red AC para reacomodar la generación (figura 2.13). En el ejemplo de Intermountain que presenta Bahrman, la subida es del orden de 1200 MW por minuto y la bajada de 60 MW por minuto [34].</p>
+<figure>{{fig:f2_13}}<figcaption><b>Figura 2.13.</b> Compensación por pérdida de polo en un bipolo de 1600 MW: el polo sano sube en segundos a su sobrecarga de corta duración y baja lentamente hasta su capacidad continua. Valores ilustrativos, a partir del ejemplo de Intermountain en Bahrman (2008) [34].</figcaption></figure>
+<p>Si el polo va a tardar en volver, se pasa a retorno metálico con una secuencia típica [34]:</p>
+<ul>
+<li>Aislar los convertidores del polo fallado.</li>
+<li>Cerrar los seccionadores de cortocircuito del polo (<i>pole shorting switches</i>) en ambos extremos, para que su conductor quede disponible como retorno.</li>
+<li>Abrir el MRTB en la línea de electrodos: la corriente pasa del terreno al conductor.</li>
+<li>Para volver a la operación bipolar balanceada, se hace la secuencia inversa y se rearranca el polo.</li>
+</ul>
+<table style="font-size:9.6pt;line-height:1.3">
+<tr><th>Modo de operación</th><th>Cuándo se usa</th><th>Qué implica</th></tr>
+<tr><td>Bipolar balanceado</td><td>operación normal</td><td>corrientes iguales; por el neutro solo circula el desbalance</td></tr>
+<tr><td>Bipolar con corrientes distintas</td><td>un polo limitado (refrigeración, mantenimiento parcial)</td><td>la diferencia circula por tierra o por el retorno metálico</td></tr>
+<tr><td>Monopolar con retorno por tierra</td><td>inmediatamente después de perder un polo</td><td>tiempo limitado por los permisos de corriente por tierra</td></tr>
+<tr><td>Monopolar con retorno metálico</td><td>polo fuera de servicio por un tiempo largo</td><td>maniobra con MRTB; las pérdidas de línea se duplican</td></tr>
+<tr><td>Monopolar con conductores en paralelo <i>(parallel conductor operation)</i></td><td>un convertidor fuera y los dos conductores sanos</td><td>retorno por tierra con los conductores de los polos en paralelo: menos pérdidas de línea</td></tr>
+<tr><td>Tensión reducida (70–100 %) <i>(reduced voltage operation)</i></td><td>contaminación o lluvia en líneas aéreas, aislamiento degradado, control de reactiva, un grupo en serie fuera</td><td>misma corriente, menos potencia; el LCC trabaja con α mayor y consume más reactiva</td></tr>
+<tr><td>Media tensión por grupo fuera</td><td>bipolos con dos grupos en serie por polo</td><td>el bypass puentea el grupo; el polo sigue con la mitad de la tensión</td></tr>
+<tr><td>Inversión del flujo <i>(power reversal)</i></td><td>cambio del sentido del intercambio</td><td>LCC: se invierte la polaridad; VSC: se invierte la corriente</td></tr>
+</table>
+<p class="small" style="margin-top:-4pt">Tabla 2.4. Modos de operación habituales de un enlace HVDC. Elaboración propia a partir de IEC TR 60919-1 [33] y de guías de diseño de sistemas HVDC.</p>
+
+<h3>2.10 Sistemas multiterminales</h3>
+<p>Hasta aquí, dos estaciones. ¿Qué pasa si queremos tres o más sobre la misma red DC? La idea es atractiva: un parque eólico marino podría entregar su energía al país que más la necesite en cada momento, y una red DC en el mar podría unir varios países y varios parques con menos estaciones que una colección de enlaces punto a punto. Pero aparecen tres preguntas nuevas: <b>cómo se forma la red</b>, <b>quién controla la tensión</b> y<b> qué pasa ante una falla</b>.</p>
+<figure>{{fig:f2_14}}<figcaption><b>Figura 2.14.</b> Formas de red DC: radial, en anillo <i>(ring)</i> y mallada <i>(meshed)</i>. Las redes reales son, hasta hoy, radiales o de pocos nodos; la red mallada es la meta de los planes del mar del Norte.</figcaption></figure>
+
+<h4>Casos reales</h4>
+<ul>
+<li><b>SACOI</b> (Cerdeña–Córcega–Italia continental): nació en 1967 como enlace de dos terminales y a fines de los años 1980 se le agregó una tercera estación en Lucciana, Córcega. Es el primer multiterminal en servicio.</li>
+<li><b>Québec–Nueva Inglaterra</b> (LCC, ±450 kV): la red multiterminal de gran potencia pionera. Une Radisson (2250 MW, en el complejo hidroeléctrico de La Grande), Nicolet (2138 MW, cerca de Montreal, en servicio en 1992) y Sandy Pond (1800 MW, cerca de Boston), con unos 1480 km de línea aérea [4]. Funciona bien, pero como es LCC, invertir el sentido en una estación requiere maniobras.</li>
+<li><b>Nan'ao</b> (2013, tres terminales a ±160 kV) y <b>Zhoushan</b> (2014, cinco terminales a ±200 kV), en China: las primeras redes VSC multiterminal. Zhoushan usa control de tensión por desviación (droop) entre estaciones e incorporó un interruptor DC híbrido de 15 kA / 3 ms [15].</li>
+<li><b>Zhangbei</b> (China, 2020): cuatro estaciones MMC de medio puente a ±500 kV en configuración bipolar, unidas en anillo por líneas aéreas, para integrar eólica y solar en Pekín. Es la primera red que despeja fallas de líneas aéreas con interruptores DC, de 25 kA / 3 ms [14][15].</li>
+<li><b>Caithness–Moray–Shetland</b> (Escocia, 2024): primera red VSC multiterminal de Europa, monopolo simétrico de ±320 kV con tres estaciones. Cada una tiene un rol: Blackhillock (1200 MW) controla la tensión DC; Spittal (800 MW) estabiliza la red de Caithness con control formador de red; Kergord (600 MW) da la frecuencia y la tensión AC al parque eólico de Shetland. Un controlador maestro de red DC<i> (DC grid master controller)</i> coordina las secuencias, y el diseño admite hasta cinco estaciones [3].</li>
+<li><b>Corredor A</b> (Alemania, en construcción): Ultranet y A-Nord forman un sistema bipolar de tres estaciones (Emden, Osterath, Philippsburg) con MMC de puente completo y tramos aéreos y en cable [7].</li>
+</ul>
+
+<h4>Derivaciones de una línea existente</h4>
+<p>Un caso intermedio entre el enlace punto a punto y la red DC es la <b>derivación</b> (<i>tap</i>): agregar una tercera estación de menor potencia sobre una línea HVDC existente, por ejemplo para alimentar una región por la que la línea pasa. Si la línea es LCC, la derivación puede hacerse con un convertidor LCC o con uno VSC, y la diferencia es grande [34]:</p>
+<ul>
+<li>Con una <b>derivación LCC</b>, una falla de conmutación en la estación derivada interrumpe momentáneamente la transferencia principal, la derivación consume reactiva y su potencia y ubicación quedan limitadas por la estabilidad de la red donde se conecta.</li>
+<li>Con una <b>derivación VSC</b>, no hay fallas de conmutación que afecten al enlace principal, no hay consumo de reactiva y la estación ayuda a sostener la tensión, de modo que hay menos limitaciones de potencia y ubicación. Si el enlace principal invierte la polaridad, la derivación VSC tiene que poder seguirla, y necesita una provisión especial para extinguir su aporte a las fallas DC.</li>
+</ul>
+
+<h4>Quién controla la tensión</h4>
+<p>En una red DC, como en cualquier sistema eléctrico, la potencia que entra tiene que ser igual a la que sale más las pérdidas, en todo instante. En una red AC el desequilibrio se nota en la frecuencia; en una red DC se nota en la <b>tensión</b>: si entra más de lo que sale, los condensadores se cargan y la tensión sube; si sale más, se descargan y la tensión baja. Y como los condensadores almacenan poca energía, esto ocurre en milisegundos. Alguien tiene que absorber el desequilibrio. Hay dos estrategias básicas:</p>
+<ul>
+<li><b>Estación maestra</b> (<i>master station</i>, <i>voltage margin</i> o maestro–esclavo): una sola estación regula la tensión DC a su valor nominal y las demás operan con potencia fija. La maestra absorbe todo el desequilibrio. Es simple y la tensión queda exacta, pero esa estación debe tener capacidad para cualquier desbalance, y si sale de servicio o llega a su límite, la red se queda sin control.</li>
+<li><b>Control droop</b> <i>(droop control)</i>: varias estaciones regulan "un poco" cada una, con una característica tensión–potencia inclinada, igual que el estatismo de los generadores en una red AC:</li>
+</ul>
+<div class="eq key"><span class="m">P<sub>i</sub> = P<sub>0,i</sub> + K<sub>i</sub> · (V<sub>0</sub> − V<sub>i</sub>)      K<sub>i</sub> = P<sub>n,i</sub> / (d · V<sub>0</sub>)</span><span class="k">(2.1)</span></div>
+<p>donde d es el droop en por unidad (por ejemplo 5 %): la estación cambia su potencia nominal completa si la tensión se aparta un 5 %. El desequilibrio se reparte en proporción a K<sub>i</sub>, es decir, a la potencia nominal de cada estación, y ninguna pérdida aislada deja a la red sin control. El precio es que la tensión ya no queda exacta: se aparta del nominal según el desbalance.</p>
+<figure>{{fig:f2_15}}<figcaption><b>Figura 2.15.</b> Característica de una estación maestra (tensión fija, cualquier potencia hasta su límite) y de dos estaciones en droop (pendientes distintas según su potencia nominal).</figcaption></figure>
+<p>Para que circule potencia en una red DC tiene que haber diferencias de tensión entre los nodos, y la relación es la misma ley de Ohm aplicada a cada nodo:</p>
+<div class="eq"><span class="m">P<sub>i</sub> = V<sub>i</sub> · Σ<sub>j</sub> G<sub>ij</sub> · (V<sub>i</sub> − V<sub>j</sub>)</span><span class="k">(2.2)</span></div>
+<p>donde G<sub>ij</sub> es la conductancia del cable entre los nodos i y j. A diferencia de la red AC, no hay ángulos ni reactancias: el flujo lo deciden solo las tensiones y las resistencias. Unos pocos kilovoltios de diferencia mueven cientos de megavatios.</p>
+<div class="box ej"><span class="t">Ejemplo con el simulador</span>
+<p>Red de cuatro estaciones a ±320 kV (640 kV entre polos): A, tierra norte, 1200 MW; B, tierra sur, 1000 MW; C y D, eólicas marinas de 800 y 600 MW que inyectan 700 y 500 MW.</p>
+<p><b>Con estación maestra</b> (<a href="https://ajrcjf-web.github.io/hvdc-de-hoy/multiterminal.html#maestra">#maestra</a>): B extrae 800 MW por consigna y A, la maestra, absorbe el resto: 393 MW (los 7 MW que faltan son pérdidas en los cables). Si cae la eólica C (<a href="https://ajrcjf-web.github.io/hvdc-de-hoy/multiterminal.html#pierde-eolica">#pierde-eolica</a>), A pasa de extraer 393 MW a inyectar 303 MW: absorbe sola un cambio de casi 700 MW.</p>
+<p><b>Con droop de 5 %</b> en A y B (<a href="https://ajrcjf-web.github.io/hvdc-de-hoy/multiterminal.html#droop">#droop</a>): K<sub>A</sub> = 1200 / (0,05 · 640) = 37,5 MW/kV y K<sub>B</sub> = 31,25 MW/kV. Los 1200 MW eólicos se reparten casi en proporción 1,2 : 1 (655 y 539 MW), y la tensión sube a unos 657–661 kV, un 3 % por encima del nominal.</p>
+</div>
+<figure>{{fig:f2_16}}<figcaption><b>Figura 2.16.</b> <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/multiterminal.html#droop">Escenario #droop</a>: A y B, con el anillo punteado, reparten el desequilibrio; la tensión se aparta de 640 kV.</figcaption></figure>
+<figure>{{fig:f2_17}}<figcaption><b>Figura 2.17.</b> <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/multiterminal.html#maestra-satura">Escenario #maestra-satura</a>: con mucho viento y la estación B sin extraer, la maestra A tendría que absorber unos 1400 MW, más que sus 1200 MW. Satura, nadie más regula la tensión y la red se bloquea. Con droop (<a href="https://ajrcjf-web.github.io/hvdc-de-hoy/multiterminal.html#droop-satura">#droop-satura</a>) las dos estaciones de tierra comparten el exceso y la red sigue operando.</figcaption></figure>
+<p>Las redes reales combinan ambas ideas con un control de nivel superior: un controlador maestro de red DC que, en segundos o minutos, reajusta las consignas para devolver la tensión a su valor y respetar los límites de cada estación. Es lo que muestra el ejemplo de Caithness–Moray–Shetland, con una estación dedicada a la tensión DC y un controlador maestro que coordina las demás [3].</p>
+
+<h4>El gran problema: las fallas</h4>
+<p>En un enlace punto a punto, una falla en el cable se despeja abriendo los interruptores AC de las dos estaciones: el enlace se pierde por unos instantes o hasta la reparación, pero no hay nada más que proteger. En una red DC, en cambio, abrir los interruptores AC de <i>todas</i> las estaciones para despejar una falla en un solo cable significa apagar la red completa: es como si en una red AC cada cortocircuito obligara a desconectar todos los generadores.</p>
+<p>La protección de una red DC debe ser <b>selectiva</b> <i>(selective fault clearing)</i>: abrir solo el cable fallado. Y debe hacerlo muy rápido, porque los condensadores de todos los convertidores descargan sobre la falla y la corriente crece varios kiloamperios por milisegundo, limitada solo por los reactores de los extremos de cada cable. En pocos milisegundos superaría lo que los IGBT toleran. Las opciones son:</p>
+<ul>
+<li><b>Interruptores DC</b> en cada extremo de cada cable. El diseño más usado es el <b>híbrido</b> <i>(hybrid DC circuit breaker)</i> (figura 2.18): una rama principal de bajas pérdidas para el servicio normal y una rama de cientos de IGBT en serie que corta la corriente en unos 3 ms, con descargadores que absorben la energía [21][22]. Son grandes y caros, pero ya funcionan en Zhoushan y Zhangbei [15].</li>
+<li><b>Convertidores de puente completo</b>, que pueden llevar su propia corriente a cero. Permiten despejar la falla sin interruptores DC, aunque toda la red deja de transmitir durante unos cientos de milisegundos mientras se aísla el cable fallado con seccionadores rápidos.</li>
+<li><b>Soluciones mixtas</b>: dividir la red en zonas con interruptores DC solo entre zonas, y despejar dentro de cada zona con los convertidores.</li>
+</ul>
+<figure>{{fig:f2_18}}<figcaption><b>Figura 2.18.</b> Principio del interruptor DC híbrido. LCS: interruptor auxiliar de conmutación de carga. Elaboración propia a partir de [22].</figcaption></figure>
+
+<h4>Interoperabilidad: el problema abierto <i>(multi-vendor interoperability)</i></h4>
+<p>Hasta ahora, cada red multiterminal VSC fue suministrada por un solo fabricante, o al menos con un único sistema de control. Una red mallada en el mar del Norte, construida a lo largo de décadas por distintos operadores, inevitablemente tendrá estaciones de fabricantes distintos. Para que funcionen juntas hace falta acordar mucho más que la tensión nominal: las estrategias de control de tensión, los tiempos y la coordinación de las protecciones, los protocolos de comunicación y los modelos para estudios. CIGRE, IEC y proyectos de investigación europeos trabajan en esas especificaciones comunes; mientras tanto, la "red DC de varios fabricantes" sigue siendo un objetivo, no una realidad [19].</p>
+<div class="box ej"><span class="t">Escenario ficticio · El hub del mar del Sur</span>
+<p>Dos países vecinos acuerdan construir una plataforma conversora en el mar que recoja 3 GW de dos parques eólicos y los reparta entre ambas costas. Con enlaces punto a punto harían falta cuatro estaciones por parque; con un hub multiterminal, cinco estaciones en total. Pero la plataforma necesita interruptores DC para que una falla en el cable hacia un país no deje sin conexión al otro, y los dos operadores deben acordar quién controla la tensión DC y cómo se reparte el desbalance si un parque se desconecta. La decisión técnica termina siendo también regulatoria.</p>
+</div>
+
+<h3>2.11 Resumen</h3>
+<ul>
+<li>Todos los fabricantes usan las mismas dos tecnologías: <b>LCC</b> (fuente de corriente, tiristores) y <b>VSC</b> (fuente de tensión, IGBT), y casi todos los VSC nuevos son <b>MMC</b>. HVDC Light, HVDC PLUS, MaxSine, HVDC-Diamond y "VSC flexible" son nombres comerciales de VSC multinivel.</li>
+<li>El LCC invierte la potencia cambiando la polaridad; el VSC, cambiando el sentido de la corriente. Por eso el VSC se lleva bien con los cables XLPE y con las redes de varias estaciones.</li>
+<li>El submódulo de <b>medio puente</b> tiene menos pérdidas; el de <b>puente completo</b> puede extinguir fallas DC, útil en líneas aéreas.</li>
+<li>Las diferencias reales entre fabricantes están en el submódulo, el semiconductor y su modo de falla, la construcción de la válvula y, sobre todo, el control y la protección.</li>
+<li>Las topologías se distinguen por cuántos conductores de alta tensión tienen, por dónde vuelve la corriente y qué pasa ante una falla. El monopolo simétrico domina en cable; el bipolo da redundancia; el retorno metálico evita la corriente por tierra. En UHVDC cada polo tiene dos grupos en serie, y si sale uno el polo sigue a media tensión.</li>
+<li>En una red multiterminal alguien debe controlar la tensión DC: una estación maestra o varias en droop, P = P<sub>0</sub> + K·(V<sub>0</sub> − V). La protección selectiva de fallas y la interoperabilidad entre fabricantes son los desafíos abiertos.</li>
+</ul>
+
+<h3>2.12 Preguntas</h3>
+<ol class="ex">
+<li>¿Por qué se dice que el LCC es una "fuente de corriente" y el VSC una "fuente de tensión"? ¿Qué elemento del lado DC lo determina?</li>
+<li>¿Por qué los cables XLPE se usan casi siempre con VSC?</li>
+<li>Un enlace con línea aérea sufre varias fallas por rayo al año. ¿Qué tipo de submódulo elegiría y por qué? ¿Qué alternativa existe si se usa medio puente?</li>
+<li>¿Qué significa que un press-pack "falle en cortocircuito" y por qué eso es bueno para la disponibilidad de la válvula?</li>
+<li>Para la misma potencia y la misma tensión U, ¿cuántas veces mayores son las pérdidas de línea de un monopolo asimétrico con retorno metálico que las de un monopolo simétrico?</li>
+<li>En un monopolo simétrico de ±320 kV, ¿qué tensión respecto de tierra ve el polo sano después de una falla del otro polo a tierra?</li>
+<li>Un bipolo de 2000 MW pierde un polo. Con una sobrecarga admisible de 120 %, ¿cuánta potencia sigue transmitiendo?</li>
+<li>¿Para qué sirve un MRTB y por qué no basta con un seccionador común?</li>
+<li>En el escenario #droop, si el droop de A pasa de 5 % a 2,5 %, ¿qué estación absorbe más del desequilibrio? ¿La tensión se aparta más o menos de 640 kV?</li>
+<li>¿Por qué en una red DC no alcanza con abrir los interruptores AC para despejar una falla en un cable, como en un enlace punto a punto?</li>
+<li>¿Qué tiene que acordarse entre fabricantes para que sus estaciones operen en la misma red DC?</li>
+<li>Un bipolo de ±800 kV con dos grupos en serie por polo pierde un grupo. ¿Qué potencia sigue transmitiendo, en porcentaje, y circula corriente por tierra?</li>
+<li>¿Por qué Garabi es una estación espalda con espalda y no un enlace con línea DC?</li>
+<li>¿Por qué la estación de una plataforma eólica marina tiene que ser VSC?</li>
+</ol>
+
+<h4>Respuestas breves</h4>
+<ol class="ex small">
+<li>Por el elemento que almacena energía del lado DC: el reactor de alisado del LCC impone una corriente casi constante y de un solo sentido; los condensadores del VSC imponen una tensión casi constante y de una sola polaridad.</li>
+<li>Porque con VSC la polaridad nunca se invierte, y el XLPE sufre con las inversiones de polaridad por acumulación de carga espacial.</li>
+<li>Puente completo: puede oponer tensión, extinguir la corriente de falla y volver a transmitir en fracciones de segundo. Con medio puente hay que abrir los interruptores AC o instalar interruptores DC.</li>
+<li>Que al fallar queda conduciendo de forma estable: la corriente de la rama sigue circulando y la válvula opera con un dispositivo menos, gracias a la redundancia, hasta el próximo mantenimiento.</li>
+<li>Cuatro veces: el asimétrico lleva el doble de corriente (I = P/U frente a P/2U) por dos conductores, y las pérdidas van con I².</li>
+<li>−640 kV, es decir, 2U: el sistema se "corre" porque el polo fallado queda a potencial de tierra.</li>
+<li>El polo sano puede llevar 1,2 · 1000 = 1200 MW, por encima de la mitad nominal; si la consigna era 2000 MW, sigue transmitiendo 1200 MW.</li>
+<li>Para transferir la corriente continua de la tierra al conductor de retorno sin interrumpirla. Un seccionador no puede abrir bajo carga, y la continua no tiene cruce por cero: el MRTB lo crea con un circuito resonante y absorbe la energía con un descargador.</li>
+<li>A absorbe más, porque su K se duplica. Con más "rigidez" total, la tensión se aparta menos de 640 kV.</li>
+<li>Porque eso apagaría toda la red, no solo el cable fallado. Hace falta protección selectiva, con interruptores DC o con convertidores que limiten la corriente, y debe actuar en pocos milisegundos porque todos los condensadores descargan sobre la falla.</li>
+<li>Estrategias de control de tensión DC, coordinación de protecciones y sus tiempos, protocolos de comunicación, comportamiento ante fallas y modelos para estudios de interacción.</li>
+<li>El 75 %: el polo afectado sigue a media tensión con la misma corriente. No circula corriente por tierra, porque las corrientes de los dos polos siguen siendo iguales.</li>
+<li>Porque su función no es recorrer una distancia sino unir dos redes de distinta frecuencia (50 y 60 Hz): las líneas a cada lado son de 500 kV AC y la conversión ocurre en un solo sitio.</li>
+<li>Porque en el parque no hay máquinas síncronas que fijen la tensión y la frecuencia: la estación marina debe formar la red, algo que un LCC, que necesita una red fuerte para conmutar, no puede hacer.</li>
+</ol>
+
+<h3>2.13 Fuentes</h3>
+<p class="small">Datos de fabricantes y proyectos tomados de publicaciones de los propios fabricantes, operadores, organismos públicos y artículos técnicos. Consultados en noviembre de 2026. Las figuras son de elaboración propia.</p>
+<ol class="ex small">
+<li>Hitachi Energy, "Hallsjon: The first HVDC Light® transmission", caso de cliente. hitachienergy.com/news-and-events/customer-stories/hallsjon-the-first-hvdc-light-transmission</li>
+<li>Hitachi Energy, "NordLink", caso de cliente. hitachienergy.com/news-and-events/customer-stories/nordlink</li>
+<li>Hitachi Energy, "Caithness Moray Shetland: the first multi-terminal HVDC VSC interconnection in Europe" y "Shetland", casos de cliente. hitachienergy.com/news-and-events/customer-stories/cms-hvdc-links-the-first-regional-dc-grid-in-europe</li>
+<li>Hitachi Energy, "Québec – New England: the first large-scale multi-terminal HVDC transmission in the world", caso de cliente. hitachienergy.com/news-and-events/customer-stories/quebec-new-england</li>
+<li>B. Jacobson, P. Karlsson, G. Asplund, L. Harnefors, T. Jonsson, "VSC-HVDC transmission with cascaded two-level converters", CIGRE Session 2010, B4-110.</li>
+<li>Siemens Energy, "HVDC PLUS", página de producto. siemens-energy.com/global/en/home/products-services/product/hvdc-plus.html</li>
+<li>Siemens, comunicado "Reliable power highway" (Ultranet, tecnología de puente completo), 8 de diciembre de 2015; Amprion, "Ultranet", amprion.net; Bundesnetzagentur, "Milestone: Ultranet power line fully approved", 31 de octubre de 2025.</li>
+<li>GE Vernova, "HVDC", páginas de Grid Solutions (MaxSine™ y eLumina™). gevernova.com/grid-solutions/hvdc</li>
+<li>GE Power, comunicado "GE Power launches new innovations at CIGRE 2018 including revolutionary HVDC control", 2018.</li>
+<li>Mitsubishi Electric, "HVDC-Diamond®", página de producto, y comunicado "Mitsubishi Electric to Begin Operating High-voltage Direct Current Verification Facility", 13 de noviembre de 2018.</li>
+<li>Mitsubishi Electric, artículo técnico sobre los ensayos en la instalación de verificación HVDC de Amagasaki, <i>Mitsubishi Electric ADVANCE</i>, n.º 183 (TR3), 2023.</li>
+<li>Gobierno municipal de Xuchang, "XJ Electric successfully developed world's first ultra-high-capacity UHVDC flexible (VSC-HVDC) converter valve", 29 de enero de 2026.</li>
+<li>Gobierno provincial de Henan, "World's first next-generation converter valve goes live in Henan", 29 de diciembre de 2025.</li>
+<li>G. Tang, G. Wang, Z. He, H. Pang, X. Zhou, Y. Shan, Q. Li, "Research on key technology and equipment for Zhangbei 500 kV DC grid", <i>High Voltage Engineering</i>, vol. 44, n.º 7, 2018.</li>
+<li>X. Zhao, J. Xu, G. Li et al., "Coordinated control of DC circuit breakers in multilink HVDC grids", <i>CSEE Journal of Power and Energy Systems</i>, vol. 9, n.º 6, 2023.</li>
+<li>M. Goertz, S. Wenig, D. Barth, S. Beckler, "Overvoltages experienced by metallic return cables in bipolar HVDC configuration", <i>CIGRE Science &amp; Engineering</i>, n.º 36.</li>
+<li>"Transmission system testing of a VSC based HVDC system" (NordLink), <i>CIGRE Science &amp; Engineering</i>, n.º 27.</li>
+<li>A. Lesnicar, R. Marquardt, "An innovative modular multilevel converter topology suitable for a wide power range",<i> IEEE PowerTech</i>, Bologna, 2003.</li>
+<li>CIGRE WG B4.52, <i>HVDC Grid Feasibility Study</i>, Technical Brochure 533, 2013.</li>
+<li>IEC 60633, <i>High-voltage direct current (HVDC) transmission – Vocabulary</i>; IEC 62747, <i>Terminology for voltage-sourced converters (VSC) for HVDC systems</i>.</li>
+<li>C. M. Franck, "HVDC circuit breakers: a review identifying future research needs", <i>IEEE Transactions on Power Delivery</i>, vol. 26, n.º 2, 2011.</li>
+<li>M. Callavik, A. Blomberg, J. Häfner, B. Jacobson, "The hybrid HVDC breaker: an innovation breakthrough enabling reliable HVDC grids", ABB Grid Systems, Technical Paper, 2012.</li>
+<li>ENTSO-E, "Hybrid AC/DC Overhead Lines (OHL)", Technopedia. entsoe.eu/technopedia/techsheets/hybrid-ac-dc-ohl</li>
+<li>Hitachi Energy, "Brazil-Argentina HVDC Interconnection" (Garabi), caso de cliente. hitachienergy.com/news-and-events/customer-stories/brazil-argentina-hvdc-interconnection</li>
+<li>Hitachi Energy, "Kriegers Flak Combined Grid Solutions (KF CGS) HVDC", caso de cliente; Energinet, "Connecting Europe: 50Hertz and Energinet inaugurate world's first hybrid interconnector", 19 de octubre de 2020.</li>
+<li>"Next generation offshore grid connection systems: TenneT's 2 GW standard", <i>CIGRE Electra</i>, n.º 321, abril de 2022.</li>
+<li>TenneT, "The 2GW Program", tennet.eu; TenneT, "Consultation 2GW HVDC offshore grid connection system –Documentation".</li>
+<li>Hitachi Energy, "Troll A", caso de cliente; <i>Offshore</i>, "DC link from Norwegian mainland powers Troll platforms", 1 de noviembre de 2005.</li>
+<li>"Xiangjiaba–Shanghai HVDC system", resumen técnico del proyecto (dos puentes de 12 pulsos en serie por polo); Siemens, folleto de referencias HVDC (polos de dos grupos de 400 kV).</li>
+<li>ABB, "1100 kV UHVDC" (Changji–Guquan: datos técnicos, dos convertidores en serie, 1050/775/510 kV), seminario técnico, noviembre de 2016.</li>
+<li><i>Modern Power Systems</i>, artículos sobre los transformadores de 1100 kV de Changji–Guquan (alimentación de líneas de 500 y 1000 kV), 2017–2018; Y. Wang et al., "A study on system connection schemes for ±1100 kV UHVDC sending and receiving ends", <i>Power System Technology</i>, 2016.</li>
+<li>G. Li et al., "Control strategies of full-voltage to half-voltage operation for LCC and hybrid LCC/MMC based UHVDC systems", <i>Energies</i>, vol. 12, n.º 4, 2019; revisión de topologías híbridas LCC-VSC (Skagerrak), OSTI, 2021.</li>
+<li>IEC TR 60919-1, <i>Performance of HVDC systems with line-commutated converters – Part 1: Steady-state conditions</i> (configuraciones con dos grupos de 12 pulsos por polo y operación con tensión reducida).</li>
+<li>M. P. Bahrman, "HVDC Transmission Overview", presentación, <i>IEEE PES Transmission and Distribution Conference and Exposition</i>, abril de 2008 (NorNed, Caprivi Link, Estlink, Valhall, Outaouais, compensación por pérdida de polo y derivaciones).</li>
+<li>IEC 60071-11:2022, <i>Insulation co-ordination – Part 11: Definitions, principles and rules for HVDC system</i>; IEC 60071-12:2022, <i>Part 12: Application guidelines for LCC HVDC converter stations</i>; IEC 60071-5:2014, <i>Part 5: Procedures for high-voltage direct current (HVDC) converter stations</i>. Resumen de cambios en webstore.iec.ch/publication/66648</li>
+<li>INMR, "Innovations &amp; Challenges in Insulator Design for UHV". inmr.com/innovations-challenges-insulator-design-uhv/</li>
+<li>INMR, "Composite Insulators for Application on UHV AC &amp; DC Transmission Lines" (fotos y datos de State Grid Corporation of China).</li>
+</ol>
+<p class="small">Simuladores: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/topologias.html">topologias</a> · <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/multiterminal.html">multiterminal</a> · <a href="https://ajrcjf-web.github.io/hvdc-lcc-vs-vsc-simulator/">hvdc-lcc-vs-vsc-simulator</a> · <a href="https://ajrcjf-web.github.io/hvdc-control-roles-simulator/">hvdc-control-roles-simulator</a> · <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/">hvdc-de-hoy</a>.</p>
+</section>

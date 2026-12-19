@@ -1,0 +1,90 @@
+<section class="cover">
+  <div class="top">
+    <div class="k">Capítulo 12 · Transmisión HVDC</div>
+    <h1>Operación de prueba y pruebas de aceptación</h1>
+    <div class="f">calentamiento → calidad → pérdidas → código de red → operación de prueba → entrega</div>
+    <p class="sub">Lo que queda después de las pruebas de sistema: demostrar que el enlace aguanta su potencia nominal sin calentarse de más, que no contamina la red ni el entorno, que sus pérdidas son las garantizadas y que cumple el código de red, y operarlo como en servicio comercial hasta entregarlo al dueño.</p>
+  </div>
+  <div class="au">ing. Angel Rojas<span>Diciembre de 2026</span></div>
+</section>
+
+<section class="chap" style="break-before:page">
+<h2 class="ct" style="font-size:16pt">Contenido</h2>
+<ul class="toc">
+<li class="s">12.1 Del commissioning a la operación comercial</li>
+<li class="s">12.2 Prueba de calentamiento y sobrecarga</li>
+<li class="s">12.3 Armónicos AC y DC</li>
+<li class="s">12.4 Ruido audible e interferencias</li>
+<li class="s">12.5 Pérdidas</li>
+<li class="s">12.6 Cómo se hacen las mediciones</li>
+<li class="s">12.7 Pruebas de aceptación y cumplimiento del código de red</li>
+<li class="s">12.8 Operación de prueba</li>
+<li class="s">12.9 Cierre y entrega</li>
+<li class="s">12.10 Resumen</li>
+<li class="s">12.11 Preguntas</li>
+<li class="s">12.12 Fuentes</li>
+</ul>
+<div class="box sim"><span class="t">Simulador de este capítulo</span>
+<p>Propio de este capítulo: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/aceptacion.html">Banco de aceptación</a>, con tres pestañas. En <b>Calentamiento</b> se mantiene la potencia y se miran las temperaturas del agua de las válvulas, del aceite del transformador y de los reactores hasta que se estabilizan, con la opción de una sobrecarga y de un ventilador fuera de servicio. En <b>Pérdidas</b> se compara el método directo, con medidores de distinta clase, contra el cálculo por componentes. En <b>Operación de prueba</b> se recorre un calendario de días con eventos y se decide cuáles cuentan como interrupción y cuándo se reinicia el período. Escenarios directos: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/aceptacion.html#base">todo en orden</a>, <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/aceptacion.html#corto">calentamiento demasiado corto</a>, <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/aceptacion.html#calor">ventilador fuera de servicio</a>, <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/aceptacion.html#perdidas">pérdidas por el método directo</a> y <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/aceptacion.html#operacion">operación de prueba con disparos</a>.</p>
+<p>Se citan como apoyo: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/planificador.html">planificador del commissioning</a> (capítulo 8) y <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/sitio.html">banco de pruebas en sitio</a> (capítulo 11).</p>
+</div>
+<div class="box key2"><span class="t">Hilo conductor</span>
+<p>El <b>bipolo de ±525 kV y 2000 MW con retorno metálico</b> ya pasó sus pruebas de terminal, de transmisión, de integración y de interacción con la red (capítulo 11). Los dos polos transmiten, y el enlace ya se usa en el mercado en las ventanas que el operador asigna a las pruebas. Faltan las demostraciones que necesitan horas o semanas de operación, y la entrega al dueño.</p>
+</div>
+<div class="box key2"><span class="t">Qué hay y qué no hay en este capítulo</span>
+<p>Hay pruebas que necesitan alta potencia sostenida (calentamiento, armónicos, ruido, interferencias) y cómo se miden, la forma de demostrar las pérdidas, el cumplimiento del código de red con el caso europeo como ejemplo, la operación de prueba y el cierre. La planificación, la energía de prueba y la documentación general del commissioning están en el capítulo 8; las pruebas de sistema, en el capítulo 11. El diseño de filtros y el cálculo de armónicos no se tratan.</p>
+</div>
+
+<h3>12.1 Del commissioning a la operación comercial</h3>
+<p>Cuando terminan las pruebas de sistema, el enlace ya demostró que sus funciones operan. Falta demostrar lo que solo se ve con tiempo: que puede transmitir su potencia nominal durante horas sin que ningún equipo pase su temperatura máxima, que lo hace sin contaminar la red ni molestar a los vecinos, que sus pérdidas son las que el proveedor garantizó, que cumple las exigencias del operador de la red, y que funciona sin disparos cuando lo opera el personal del dueño, como lo hará durante décadas (figura 12.1).</p>
+<figure>{{fig:camino}}<figcaption><b>Figura 12.1.</b> Lo que queda después de las pruebas de sistema. Calentamiento, armónicos, ruido e interferencias suelen hacerse juntos, aprovechando las horas de alta potencia; las pérdidas se demuestran sobre todo por cálculo; el cumplimiento del código de red corre en paralelo; la operación de prueba es el último paso antes de la entrega. Elaboración propia a partir de [1].</figcaption></figure>
+<p>Muchas de estas pruebas necesitan potencia alta y estable durante horas, y eso depende del mercado y de la red, no del equipo de commissioning (capítulo 8, sección 8.8). Por eso conviene agruparlas: el TB 697 señala que durante la prueba de calentamiento se pueden hacer al mismo tiempo las de armónicos, interferencias y ruido [1, sección 9.9.1].</p>
+
+<h3>12.2 Prueba de calentamiento y sobrecarga</h3>
+<p>La prueba de calentamiento <i>(heat run test)</i> mantiene el enlace a la mayor potencia posible durante un tiempo largo. Su propósito es demostrar que todos los componentes pueden operar en forma continua a los niveles garantizados en el contrato sin superar su temperatura máxima, que los sistemas de refrigeración funcionan con la mayor carga térmica, y que el control y las mediciones mantienen su exactitud a potencia y temperatura máximas [1, sección 9.9.1].</p>
+<h4>Por qué dura horas</h4>
+<p>Cada equipo se calienta con su propia constante de tiempo. El agua de las válvulas llega a su régimen en minutos; el aceite de un transformador grande, en horas. La duración de la prueba se fija <b>antes</b>, analizando las constantes térmicas de los equipos principales, y se acuerda entre el dueño y el proveedor [1, sección 9.9.2]. El TB 697 indica que suele superar las 6 a 8 horas, según los equipos [1, sección 9.9.1]. La figura 12.2 muestra la idea: la prueba termina cuando la temperatura del equipo más lento dejó de subir.</p>
+<figure>{{fig:calor}}<figcaption><b>Figura 12.2.</b> Temperaturas durante una prueba de calentamiento a potencia nominal, con una hora de sobrecarga al final. El agua de las válvulas se estabiliza en minutos; el aceite del transformador, después de varias horas. Las líneas punteadas son los límites de diseño. Constantes de tiempo y valores ilustrativos. Elaboración propia a partir de [1].</figcaption></figure>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>Si la temperatura del aceite del transformador sube hacia su valor final con una constante de tiempo de 3 h, después de t horas alcanzó una fracción 1 − e<sup>−t/3</sup> de su calentamiento final: 63 % a las 3 h, 86 % a las 6 h y 95 % a las 9 h. Una prueba de 4 horas deja el aceite al 74 % de su calentamiento: la temperatura todavía sube y no se puede decir si el valor final queda dentro del límite. Por eso se usa un criterio de estabilidad como el de las pruebas de calentamiento de transformadores en fábrica: IEEE C57.12.90 da por alcanzado el calentamiento final del aceite cuando el calentamiento del aceite superior no varía más de 2,5 % o 1 °C, lo que sea mayor, durante 3 horas consecutivas [10, sección 11.3.2]. Constante de tiempo ilustrativa.</p>
+</div>
+<h4>Qué se mide</h4>
+<p>Durante la prueba se registran, como mínimo: los parámetros del sistema de refrigeración de válvulas, incluidas las temperaturas del agua de entrada y salida; el punto más caliente de los transformadores de interfaz; las temperaturas de los reactores de rama y de los reactores DC; la temperatura de las salas de válvulas y de reactores; y la temperatura ambiente [1, sección 9.9.3]. También se miden las temperaturas superficiales de los equipos y de todas las conexiones primarias con una cámara termográfica o con cintas termosensibles. Las cintas irreversibles sirven en las zonas a las que no se puede entrar durante la operación, porque registran la temperatura máxima que alcanzaron [1, sección 9.9.3].</p>
+<h4>La temperatura ambiente</h4>
+<p>La potencia máxima normalmente se garantiza con la temperatura ambiente máxima del contrato, pero es imposible que ese día extremo coincida con la prueba y se mantenga durante horas. Por eso los resultados se analizan después y se comparan con los cálculos y los modelos térmicos hechos antes, para demostrar que los equipos pueden operar a la potencia máxima con la temperatura ambiente máxima [1, sección 9.9.1]. La prueba no demuestra el caso extremo: valida el modelo que lo demuestra.</p>
+<h4>Sobrecarga y criterios</h4>
+<p>Si el contrato incluye una capacidad de sobrecarga, se prueba al final, cuando los equipos ya están calientes, durante el tiempo especificado. Los criterios de aceptación incluyen [1, sección 9.9.4]: que no haya mediciones anormales ni operaciones inesperadas de protecciones; que la operación sea estable el tiempo requerido, también en los límites de la característica P–Q; que todos los equipos y conexiones queden dentro de sus temperaturas máximas; que la refrigeración mantenga las temperaturas de las válvulas dentro de lo especificado; que la inspección posterior no encuentre puntos calientes; y que los cálculos demuestren la operación con la temperatura ambiente máxima.</p>
+<h4>Qué pasa si se supera el límite</h4>
+<p>Cada límite de temperatura protege algo distinto, y lo que se pierde al superarlo también es distinto.</p>
+<ul>
+<li><b>Transformador de interfaz.</b> La aislación de papel envejece con la temperatura del punto más caliente del devanado. IEEE C57.91 toma 110 °C como referencia, que da la vida normal, y por encima de ese valor el envejecimiento se acelera exponencialmente [11, secciones 5.2 y 8.1]. Si la temperatura sube todavía más, la aislación y el aceite liberan gas, y las burbujas reducen la rigidez dieléctrica: el transformador puede fallar ante una sobretensión o incluso a la tensión nominal [11, secciones 4.1 y 9.2.3]. La alta temperatura también debilita mecánicamente la aislación justo cuando más se la exige: durante un cortocircuito externo [11, sección 4.1].</li>
+<li><b>Válvulas.</b> Los semiconductores y los condensadores de los submódulos tienen una temperatura máxima de diseño. La refrigeración por agua está dimensionada para mantenerlos por debajo con la potencia máxima y la temperatura ambiente máxima; si en la prueba el agua llega a su límite antes de tiempo, ese margen no existe. En la práctica, la protección de la refrigeración primero da alarma, después reduce la potencia y, si no alcanza, bloquea el convertidor.</li>
+<li><b>Conexiones.</b> Un punto caliente en una conexión primaria indica una resistencia de contacto alta. El calor oxida el contacto, la resistencia sube y el calentamiento crece: es un defecto que empeora solo hasta que la conexión falla.</li>
+</ul>
+<p>Para el proyecto, la consecuencia es directa: si un equipo no cumple, el enlace no puede transmitir la potencia garantizada. Hasta corregir la causa (una bomba, un intercambiador, una conexión), el dueño recibe un enlace limitado a menor potencia, con el costo de la energía que no se puede transmitir.</p>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>IEEE C57.91 tabula el factor de aceleración del envejecimiento en función de la temperatura del punto más caliente: vale 1 a 110 °C, 2,71 a 120 °C y 6,98 a 130 °C [11, tabla 1]. Si el punto más caliente del transformador de interfaz operara de forma continua 10 °C por encima de la referencia, la aislación envejecería casi tres veces más rápido: un transformador diseñado para durar décadas perdería en una de ellas la vida de casi tres. Es un cálculo ilustrativo; la vida real depende también de la humedad y del oxígeno en la aislación.</p>
+</div>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Una prueba de calentamiento interrumpida a las 5 horas por un disparo ajeno al enlace, o porque la red dejó de aceptar la potencia, se pierde casi entera: hay que volver a calentar desde el principio. Conviene acordar con el operador de la red una ventana con margen, tener al personal de termografía listo antes de empezar y preparar de antemano qué pruebas de calidad de energía se harán en paralelo.</p>
+</div>
+
+<h3>12.3 Armónicos AC y DC</h3>
+<p>Un VSC genera tensiones y corrientes armónicas, y el contrato fija niveles máximos que el enlace no puede superar. Esos límites los define el dueño, a partir de normas internacionales y locales, de los requisitos técnicos de conexión y de la regulación. El proveedor diseña el enlace para cumplirlos, con la topología del convertidor y, si hace falta, con filtros AC y DC [1, sección 11.1]. Un MMC con muchos niveles produce una tensión casi senoidal y a menudo no necesita filtros AC, pero eso no exime de demostrarlo.</p>
+<p>La prueba busca demostrar que los armónicos medidos en los terminales del convertidor no superan los niveles permitidos, que no interfieren con los sistemas eléctricos y de telecomunicaciones de terceros, en todas las configuraciones, modos y niveles de potencia especificados, y que el diseño de los filtros, si existen, era correcto [1, sección 11.1.1].</p>
+<h4>El fondo de la red</h4>
+<p>La red ya tiene armónicos antes de que llegue el enlace, producidos por otras cargas y otros equipos. Si los límites se refieren a la <b>contribución</b> del enlace, hay que medir antes el fondo: los armónicos de la red con el enlace, y sus filtros, apagado y desconectado. Esa medición se puede hacer mucho antes, durante la construcción, pero no antes de que se instale cualquier equipo nuevo que produzca armónicos en las instalaciones vecinas [1, sección 11.1.3]. La figura 12.3 muestra por qué: sin el fondo, no se sabe qué parte de lo que se mide es del enlace.</p>
+<figure>{{fig:armonicos}}<figcaption><b>Figura 12.3.</b> Tensión armónica medida en el punto de conexión, por orden armónico: el fondo de la red sin el enlace, la medición con el enlace en operación y el límite de contribución del contrato. En el orden 5 la medición total parece alta, pero casi todo es fondo. Valores ilustrativos. Elaboración propia a partir de [1].</figcaption></figure>
+<h4>Cómo se mide</h4>
+<p>Las mediciones se hacen con los niveles de potencia activa y reactiva, los modos y las configuraciones que especifica el dueño; si no especifica, en el caso nominal. Hay que fijar dónde se mide: del lado de red del transformador de interfaz o en el punto de conexión, y para el lado DC, en la conexión del cable [1, sección 11.1.3]. Un detalle importante es el instrumento: algunos transformadores de tensión, en particular los capacitivos, no tienen una respuesta lineal a las frecuencias armónicas, y medir con ellos puede dar valores falsos. Suelen hacer falta especialistas que sepan cuál es la forma más exacta de medir en ese sitio [1, sección 11.1.3]. También se registran las condiciones ambientales, porque algunos filtros son sensibles a ellas.</p>
+<p>El informe compara cada armónico y la distorsión total con el fondo, con los límites de contribución y con los estudios de diseño [1, sección 11.1.4].</p>
+<h4>Qué pasa si se supera el límite</h4>
+<p>Los límites de armónicos no protegen al enlace, sino a los demás. IEEE 519 resume los efectos de los armónicos en los equipos de la red [7, cláusula 6]:</p>
+<ul>
+<li><b>Calentamiento.</b> Las corrientes armónicas aumentan las pérdidas en el cobre y por flujo disperso de los transformadores, y las tensiones armónicas, las pérdidas en el hierro; los motores y los generadores también se calientan más [7, secciones 6.2 y 6.3].</li>
+<li><b>Condensadores y resonancias.</b> La reactancia de un banco de condensadores baja con la frecuencia, así que absorbe las corrientes armónicas: más calentamiento, más esfuerzo dieléctrico y una vida más corta. Si un armónico coincide con una resonancia de la red, las tensiones y corrientes crecen mucho más de lo esperado [7, secciones 6.4 y 6.5].</li>
+<li><b>Protecciones y electrónica.</b> Con distorsión, los relés pueden operar más lentos o con otros valores de arranque, y un diferencial puede quedar bloqueado; los equipos electrónicos que dependen de los cruces por cero pueden funcionar mal [7, secciones 6.6 y 6.8].</li>
+<li><b>Telecomunicaciones.</b> Los campos de las corrientes armónicas inducen ruido en los circuitos de comunicación cercanos [7, sección 6.9].</li>
+</ul>
+<p>Por eso el criterio de aceptación incluye que los armónicos no interfieran con los sistemas eléctricos y telefónicos de terceros [1, sección 11.1.4]. Si la medición supera el límite de contribución, el enlace no cumple su contrato ni, en general, el requisito de conexión, y hay que corregirlo: ajustar el control del convertidor o agregar o modificar filtros, y volver a medir. Como los filtros son equipos grandes que necesitan espacio en el patio, descubrir el problema en esta etapa es caro; por eso se estudia antes con modelos y se mide el fondo con tiempo.</p>
+

@@ -1,0 +1,222 @@
+
+<h3>5.1 Del despacho al IGBT</h3>
+<p>Imaginemos que el operador de red decide aumentar en 200 MW la potencia que el enlace lleva de A a B. La orden sale de un centro de despacho a cientos de kilómetros, llega a una estación, pasa a la otra por la red de telecomunicaciones, se convierte en una rampa de potencia, después en referencias de corriente para cada convertidor, después en un número de submódulos para insertar en cada rama y, al final, en pulsos de encendido para algunos miles de IGBT. Todo eso ocurre sin que nadie toque un solo equipo.</p>
+<p>La cadena tiene una particularidad: cada eslabón trabaja a una velocidad distinta. El despacho piensa en minutos; la rampa de potencia, en segundos; el control de corriente, en fracciones de milisegundo; el control de válvula, en microsegundos. Un único computador no podría hacer todo con esa diversidad de tiempos y, además, sería un punto único de falla. Por eso el sistema de control y protección <i>(control and protection, C&amp;P)</i> se organiza en <b>niveles jerárquicos</b>: cada nivel recibe órdenes del de arriba, decide lo suyo y da órdenes al de abajo, y cada uno trabaja a su propio ritmo [1, 2, 4].</p>
+<p>A esta organización vertical se suman tres ideas que recorren todo el capítulo: <b>redundancia</b>, porque una falla del control no debe sacar de servicio el enlace; <b>comunicaciones</b>, porque los niveles y las dos estaciones intercambian miles de señales; y <b>protección</b>, porque cuando algo sale mal el sistema debe actuar más rápido que cualquier operador.</p>
+
+<h3>5.2 Niveles jerárquicos</h3>
+<p>La figura 5.1 muestra los niveles de nuestro bipolo, de arriba hacia abajo. Los nombres cambian entre fabricantes, pero las funciones son las mismas en todos los proyectos [1, 2, 4].</p>
+<figure>{{fig:f5_1}}<figcaption><b>Figura 5.1.</b> Niveles jerárquicos del sistema de control de un enlace VSC bipolar, con su función principal y su tiempo de respuesta típico. Cada nivel recibe órdenes del de arriba y las traduce para el de abajo. Elaboración propia.</figcaption></figure>
+<ul>
+<li><b>Despacho y centro de control remoto</b> <i>(dispatch centre, remote control centre, RCC)</i>. El operador de red decide cuánta potencia debe llevar el enlace y en qué sentido, y a veces cuánta reactiva o qué tensión debe sostener cada estación. Puede enviar esas consignas directamente o a través de un centro de control remoto del dueño del enlace, desde el que se operan una o varias estaciones sin personal.</li>
+<li><b>Control de estación y de bipolo</b> <i>(station control, bipole control)</i>. Coordina todo lo que es común a la estación: reparte la potencia del bipolo entre los dos polos, decide qué hacer si un polo sale de servicio, maneja el patio AC, el bus de neutro, el retorno metálico y los servicios auxiliares, y conversa con la otra estación. En muchos diseños, control de estación y control de bipolo son un mismo equipo.</li>
+<li><b>Control de polo</b> <i>(pole control)</i>. Maneja un polo: sus secuencias de arranque y parada, su modo de operación, sus límites, la rampa de potencia y la coordinación con el polo de la otra estación (cuál controla la tensión DC y cuál la potencia).</li>
+<li><b>Control del convertidor</b> <i>(converter control)</i>. Son los lazos del capítulo 3: lazo externo de potencia o tensión, lazo interno de corriente, PLL, control de energía y de corriente circulante. Entrega a cada rama la tensión que debe sintetizar. Algunos fabricantes lo llaman CCS <i>(converter control system)</i>; el término no es estándar.</li>
+<li><b>Control de válvula</b> <i>(valve base electronics, VBE; valve control unit, VCU)</i>. Decide qué submódulos de cada rama insertar, ordena los condensadores (algoritmo de balance de la sección 3.7), envía los pulsos por fibra a cada submódulo y recibe su estado y la tensión de su condensador.</li>
+</ul>
+<p>Los tiempos de la figura 5.1 explican también dónde está físicamente cada nivel. Los niveles lentos pueden estar lejos y comunicarse por redes estándar; los rápidos necesitan estar juntos, en la sala de control de la estación, unidos por enlaces de fibra dedicados y deterministas. La tabla 5.1 resume esta relación.</p>
+<table style="font-size:9.6pt;line-height:1.3">
+<tr><th>Nivel</th><th>Decide</th><th>Tiempo típico</th><th>Dónde está</th><th>Cómo se comunica</th></tr>
+<tr><td>Despacho / RCC</td><td>consignas de P, Q, V</td><td>segundos a minutos</td><td>centro de control</td><td>telecontrol (IEC 60870-5-104, ICCP)</td></tr>
+<tr><td>Estación / bipolo</td><td>reparto entre polos, configuración, auxiliares</td><td>100 ms a segundos</td><td>sala de control</td><td>LAN de estación (IEC 61850)</td></tr>
+<tr><td>Polo</td><td>secuencias, modo, rampas, límites</td><td>10 a 100 ms</td><td>sala de control</td><td>LAN y enlaces rápidos</td></tr>
+<tr><td>Convertidor</td><td>tensión de cada rama</td><td>50 µs a 1 ms</td><td>sala de control</td><td>bus rápido del fabricante</td></tr>
+<tr><td>Válvula</td><td>qué submódulo insertar</td><td>microsegundos</td><td>junto a la sala de válvulas</td><td>fibra óptica a cada submódulo</td></tr>
+</table>
+<p class="small" style="margin-top:-4pt">Tabla 5.1. Niveles del control de un enlace VSC, con valores orientativos. Elaboración propia a partir de [1, 2, 4].</p>
+<p>Un detalle que conviene tener presente en el commissioning: cada nivel tiene sus propios <b>límites</b> y puede rechazar una orden del nivel superior. Si el despacho pide 1200 MW a un polo de 1000 MW, el control de polo limita la consigna y avisa; si la tensión de la red está fuera de rango, el control del convertidor limita la corriente. Entender en qué nivel se limitó una orden es la mitad del trabajo cuando una prueba no da el resultado esperado.</p>
+
+<h3>5.3 Los dispositivos del sistema de control y protección</h3>
+<p>Detrás de cada nivel hay equipos concretos. El capítulo 4 los presentó como gabinetes; ahora veamos qué hace cada uno y qué señales intercambia. Usamos los nombres más comunes, con la advertencia de que cada fabricante tiene los suyos.</p>
+
+<h4>Nivel de campo</h4>
+<ul>
+<li><b>Controladores de campo</b> <i>(bay control unit, BCU)</i>. Un patio de alta tensión se divide en <b>campos</b> <i>(bays)</i>: el campo de una línea, el de un transformador, el acoplamiento de barras. Cada campo tiene su BCU, que lee los estados de sus interruptores y seccionadores, ejecuta sus maniobras, mide tensiones y corrientes, calcula los enclavamientos del campo (sección 5.10) y tiene una pantalla local con el unifilar del campo para operar sin la HMI. Las BCU suelen estar en casetas de relés junto al patio, conectadas por fibra a la sala de control.</li>
+<li><b>Relés de protección del lado AC</b> y <b>relé de verificación de sincronismo</b>, que en la nomenclatura de IEEE C37.2 se identifica con el número 25 [13] (sección 5.11).</li>
+<li><b>Controladores de la refrigeración y de los servicios auxiliares</b>, normalmente autómatas programables (PLC) redundantes que manejan bombas, ventiladores, válvulas y la transferencia entre alimentaciones auxiliares, y reportan su estado al control de polo.</li>
+</ul>
+
+<h4>Nivel de control</h4>
+<ul>
+<li><b>Control de estación y de bipolo</b>: ejecuta las funciones de la sección 5.2. Recibe las consignas del despacho a través de la pasarela, las órdenes del operador desde la HMI y los estados de todas las BCU; envía órdenes a los controles de polo y a las BCU.</li>
+<li><b>Control de polo</b>: recibe del control de bipolo la potencia de su polo y del operador las órdenes de secuencia; envía al control del convertidor las referencias de P, Q o V<sub>DC</sub> y las órdenes de bloqueo y desbloqueo; intercambia con el polo de la otra estación, por telecomunicaciones, las señales de coordinación.</li>
+<li><b>Control del convertidor</b>: recibe las referencias del control de polo y las mediciones rápidas de tensión y corriente (AC y DC); entrega al control de válvula la tensión de referencia de cada rama, cada pocas decenas de microsegundos.</li>
+<li><b>Control de válvula</b>: recibe esas referencias y, por fibra, el estado de cada submódulo; entrega los pulsos de encendido y, hacia arriba, las alarmas de submódulos (por ejemplo, un submódulo puenteado por falla) y la cantidad de redundancia que queda.</li>
+</ul>
+
+<h4>Protecciones</h4>
+<ul>
+<li><b>Protecciones de polo y de convertidor</b>: diferenciales, sobrecorrientes de rama, sobretensiones DC, desbalances y demás funciones del capítulo 7. Reciben sus propias mediciones, independientes de las del control, y actúan bloqueando el convertidor y abriendo interruptores.</li>
+<li><b>Protecciones del transformador, de barras y de las líneas AC</b>, a menudo de otro fabricante, integradas en el sistema por la LAN de estación.</li>
+<li><b>Protección de la línea o del cable DC</b>, que puede usar información de las dos estaciones.</li>
+</ul>
+
+<h4>Medición</h4>
+<ul>
+<li><b>Sistemas de medición</b>: las unidades electrónicas de los TC de flujo cero y de los TC ópticos, los divisores de tensión DC y las interfaces de los TC y TT convencionales (sección 4.10). Entregan las mediciones rápidas, por fibra, al control y a las protecciones, cada sistema con su propio canal.</li>
+<li><b>Unidades de concentración</b> <i>(merging units, MU)</i>: en las subestaciones digitales, digitalizan junto al equipo primario las corrientes y tensiones y las publican como valores muestreados de IEC 61850-9-2 (sección 5.4). En HVDC aparecen sobre todo en el patio AC.</li>
+<li><b>Unidades de medición fasorial</b> <i>(phasor measurement unit, PMU)</i>, que miden fasores con estampa de tiempo según IEEE C37.118 y los envían al sistema de monitoreo de área amplia del operador de red [10].</li>
+</ul>
+
+<h4>Nivel de operación y servicios comunes</h4>
+<ul>
+<li><b>Servidores de la HMI</b>, redundantes, que mantienen la base de datos de la estación (estados, medidas, alarmas) y alimentan los puestos de operador.</li>
+<li><b>Servidor de históricos</b> <i>(historian)</i>, que guarda tendencias y eventos por meses o años.</li>
+<li><b>Estación de ingeniería</b>, con las herramientas de configuración, parametrización y diagnóstico de los controles y las protecciones.</li>
+<li><b>Pasarelas</b> <i>(gateways)</i> hacia el SCADA del operador de red y hacia el centro de control remoto, que traducen el modelo interno a los protocolos de telecontrol.</li>
+<li><b>Registradores de fallas</b> <i>(transient fault recorder, TFR)</i>, que guardan las formas de onda de cientos de canales antes, durante y después de cada perturbación, y <b>registradores secuenciales de eventos</b> <i>(sequence of events recorder, SER)</i>, que registran cada cambio de estado con resolución de un milisegundo. En los sistemas modernos, buena parte de esta función está dentro de los propios controles y protecciones, y un servidor recolecta los registros.</li>
+<li><b>Relojes maestros</b> con receptor GPS, que distribuyen la hora a todos los equipos (sección 5.9).</li>
+<li><b>Equipos de telecomunicaciones</b>: multiplexores que llevan, por la fibra hacia la otra estación, los canales de control, protección, telecontrol y voz.</li>
+</ul>
+<p>La figura 5.4, en la sección 5.5, muestra todos estos equipos de nuestro bipolo conectados entre sí. Antes de llegar a ella, necesitamos entender las redes que los unen.</p>
+
+<h3>5.4 Redes LAN e IEC 61850</h3>
+
+<h4>Qué es una LAN</h4>
+<p>Una <b>red de área local</b> <i>(local area network, LAN)</i> conecta equipos que están en un mismo sitio para que intercambien mensajes. En una estación HVDC se usa Ethernet, la misma tecnología de una oficina, pero con equipos preparados para un ambiente eléctrico hostil: <b>conmutadores</b> <i>(switches)</i> que soportan las interferencias y sobretensiones de una subestación sin perder mensajes. IEEE 1613 define esos requisitos y dos clases de desempeño: la clase 1 tolera errores o interrupciones durante los transitorios mientras se recupere sola; la clase 2 exige comunicación sin errores ni interrupciones [11]. Para las funciones de protección y control se pide la clase 2.</p>
+<p>Cada equipo se conecta a un conmutador, y los conmutadores se unen entre sí. En una sala de control se usa cable de cobre; para salir hacia las casetas del patio, fibra óptica, que no conduce corriente y por lo tanto no transmite sobretensiones ni crea lazos de tierra. Un mensaje puede ir de un equipo a otro (unidifusión) o a todos los que quieran escucharlo (multidifusión).</p>
+
+<h4>Por qué no alcanza con una red y por qué hace falta una norma</h4>
+<p>Antes de las redes, cada señal entre equipos era un par de cables: un contacto de un relé que cerraba un circuito en la entrada de otro. Una estación HVDC tenía decenas de miles de cables de control, cada uno con su plano, su bornera y su prueba de continuidad. Una red reemplaza ese cableado por mensajes, pero introduce un problema nuevo: los equipos de fabricantes distintos deben entender los mensajes de los otros. La norma <b>IEC 61850</b> resuelve ese problema para la automatización de subestaciones y, por extensión, de las estaciones HVDC [5, 6]. Tiene cuatro ideas centrales (figura 5.2):</p>
+<figure>{{fig:f5_2}}<figcaption><b>Figura 5.2.</b> Las piezas de IEC 61850: el modelo de datos (nodos lógicos con nombres normalizados), los servicios cliente-servidor MMS por el bus de estación, los mensajes GOOSE entre equipos y los valores muestreados del bus de proceso. Elaboración propia a partir de [5, 6].</figcaption></figure>
+<ul>
+<li><b>Un modelo de datos común.</b> Cada función se describe con <b>nodos lógicos</b> <i>(logical nodes)</i> de nombre normalizado: XCBR es un interruptor, XSWI un seccionador, MMXU una medición trifásica, PTOC una protección de sobrecorriente, CSWI el control de un aparato de maniobra. Un equipo de cualquier fabricante que tenga un XCBR expone el estado del interruptor con los mismos nombres. La configuración completa de la estación se describe en archivos de un lenguaje común, el SCL <i>(substation configuration language)</i>.</li>
+<li><b>Servicios cliente-servidor (MMS).</b> Los equipos de campo son servidores y la HMI, las pasarelas y el control de estación son clientes: leen datos, reciben reportes cuando algo cambia y envían órdenes, por ejemplo con la secuencia «seleccionar antes de operar» <i>(select before operate)</i>. Este tráfico usa el protocolo MMS <i>(manufacturing message specification)</i> sobre TCP/IP, definido en IEC 61850-8-1 [6].</li>
+<li><b>Mensajes GOOSE.</b> Para las señales rápidas entre equipos (un disparo, un bloqueo, una señal de enclavamiento) no hay tiempo para una conversación cliente-servidor. El equipo publica un mensaje GOOSE<i> (generic object oriented substation event)</i> por multidifusión, directamente sobre Ethernet, y los equipos suscritos lo reciben. El mensaje se repite cada pocos milisegundos después de un cambio y luego cada cierto tiempo, de modo que el receptor detecta si se perdió la comunicación. IEC 61850-5 pide que un disparo llegue de un equipo a otro en 3 ms en las subestaciones de transmisión (clases de desempeño P2 y P3), y que los demás mensajes rápidos lleguen en unos 20 ms [5].</li>
+<li><b>Valores muestreados.</b> Una unidad de concentración publica las corrientes y tensiones digitalizadas, miles de veces por segundo, para que las usen las protecciones y la medición. Es el <b>bus de proceso</b> <i>(process bus)</i>, definido en IEC 61850-9-2. El tráfico entre los equipos de la sala de control y la HMI forma el <b>bus de estación</b> <i>(station bus)</i> [6].</li>
+</ul>
+
+<h4>Los archivos SCL y el archivo SCD</h4>
+<p>La configuración de IEC 61850 no vive dentro de cada equipo sino en archivos SCL, un formato XML definido en IEC 61850-6 [24]. Todos tienen la misma estructura y se distinguen por su propósito:</p>
+<ul>
+<li><b>ICD</b> <i>(IED capability description)</i>: lo entrega el fabricante de cada equipo y describe todo lo que el equipo puede hacer: sus nodos lógicos, sus datos y sus servicios.</li>
+<li><b>SSD</b> <i>(system specification description)</i>: la especificación de la estación: el unifilar y las funciones (nodos lógicos) asociadas a cada aparato.</li>
+<li><b>SCD</b> <i>(substation configuration description)</i>: la descripción completa de la estación configurada: todos los equipos, sus direcciones, los conjuntos de datos, los reportes, los mensajes GOOSE y quién se suscribe a cada uno.</li>
+<li><b>CID</b> <i>(configured IED description)</i>: la parte del SCD que se carga en cada equipo.</li>
+<li>La edición 2 agregó el <b>IID</b> <i>(instantiated IED description)</i>, que devuelve la herramienta de un fabricante con la configuración de su equipo, y el <b>SED</b> <i>(system exchange description)</i>, para intercambiar datos entre proyectos, por ejemplo con la subestación del operador de red [24].</li>
+</ul>
+<p>El flujo de ingeniería es el de la figura 5.3. Un configurador del sistema, independiente del fabricante, combina los ICD de todos los equipos con la especificación, asigna las direcciones y define los conjuntos de datos, los reportes y los mensajes GOOSE. El resultado es el SCD, y las herramientas de cada fabricante lo importan para generar la configuración de sus equipos [24].</p>
+<figure>{{fig:f5_3}}<figcaption><b>Figura 5.3.</b> Flujo de ingeniería con los archivos SCL de IEC 61850-6: los ICD de cada fabricante y la especificación (SSD) se combinan en el SCD, del que salen la configuración de cada equipo (CID), el modelo de datos de la HMI y de las pasarelas, y la referencia de las herramientas de prueba. Elaboración propia a partir de [24].</figcaption></figure>
+<p>El SCD es la <b>única fuente de verdad</b> de la comunicación de la estación, y por eso importa tanto en el commissioning:</p>
+<ul>
+<li>Cada equipo debe tener cargado un CID que coincida con el SCD vigente. Los mensajes GOOSE llevan la revisión de la configuración de quien los publica, y un suscriptor con una configuración distinta los descarta: el enclavamiento o el disparo que dependía de ellos deja de funcionar.</li>
+<li>La HMI, las pasarelas de telecontrol y los registradores toman del SCD los nombres y direcciones de los datos; una señal que falta en el SCD no aparece en la pantalla ni llega al despacho.</li>
+<li>Los equipos de terceros, como las protecciones AC del operador de red, se integran intercambiando sus ICD o un SED, no con cables ni con planillas.</li>
+<li>Las herramientas de prueba cargan el SCD para vigilar el tráfico y para simular los mensajes GOOSE de un equipo que todavía no está instalado.</li>
+<li>Cada cambio genera una nueva versión del SCD, con su historial en el encabezado. Conviene tratarlo como el software: bajo control de versiones, con la versión instalada registrada y cada cambio aprobado y probado de nuevo.</li>
+</ul>
+
+<h4>Redundancia de la red</h4>
+<p>Si la red lleva disparos y enclavamientos, no puede fallar. La solución clásica, un anillo de conmutadores con un protocolo que reconfigura la red cuando se corta un tramo (RSTP), tarda del orden de cientos de milisegundos en recuperarse, demasiado para un mensaje de protección. Por eso se usan los protocolos de IEC 62439-3, que ante la falla de cualquier elemento de la red conmutan con tiempo de recuperación nulo: <b>PRP</b><i> (parallel redundancy protocol)</i> conecta cada equipo a dos redes separadas, A y B, y envía cada mensaje por las dos; <b>HSR</b> <i>(high-availability seamless redundancy)</i> encadena los equipos en un anillo y envía cada mensaje en los dos sentidos [8, 19]. El receptor se queda con la primera copia y descarta la segunda.</p>
+
+<h4>Por qué se usan en HVDC, y dónde no</h4>
+<p>En una estación HVDC, IEC 61850 aporta lo mismo que en una subestación: menos cableado, equipos de distintos fabricantes que se entienden (por ejemplo, las protecciones AC del operador de red con el control HVDC), mensajes rápidos para enclavamientos y disparos entre gabinetes, y un registro de eventos con estampa de tiempo común. Además, el informe técnico IEC TR 61850-90-14 extiende el modelo de datos a los sistemas HVDC y FACTS para la comunicación entre su control y los sistemas SCADA y HMI [7].</p>
+<p>Pero no todo viaja por IEC 61850. El mismo informe técnico deja fuera las protecciones, el bus de proceso y la comunicación con las válvulas [7]. Los lazos rápidos del convertidor, que intercambian mediciones y referencias cada pocas decenas de microsegundos, y las fibras entre el control de válvula y los submódulos, siguen usando enlaces propios del fabricante, punto a punto y deterministas. En la práctica, una estación HVDC tiene tres clases de comunicación: la LAN de estación con IEC 61850 para la operación y los enclavamientos, los enlaces rápidos del fabricante para el control y la protección del convertidor, y las fibras a las válvulas y a la medición.</p>
+
+<h3>5.5 La red de nuestro bipolo</h3>
+<p>La figura 5.4 reúne todo lo anterior en un esquema de la estación A de nuestro bipolo. Es un ejemplo y no el de un proyecto en particular: cada fabricante organiza su red a su manera, pero las piezas y las conexiones se parecen mucho.</p>
+<p>Conviene leer la figura por capas, de arriba hacia abajo:</p>
+<ul>
+<li><b>Operación.</b> Dos puestos de operador, la estación de ingeniería, los servidores de HMI A y B y el de históricos se conectan a la LAN de estación. Las pasarelas hacia el SCADA y el RCC no se conectan directamente: pasan por una <b>zona desmilitarizada</b> <i>(DMZ)</i> con cortafuegos, igual que el acceso remoto de mantenimiento (sección 5.8).</li>
+<li><b>LAN de estación.</b> Dos redes independientes, A y B, cada una con sus conmutadores, con PRP. Cada equipo importante tiene una conexión a cada red. Hacia las casetas del patio, las redes salen por fibra.</li>
+<li><b>Control y protección.</b> El control de bipolo, los controles de polo y los controles del convertidor existen por duplicado, sistemas 1 y 2. Entre ellos, los enlaces rápidos del fabricante, por fibra. Las protecciones de cada polo están en dos o tres sistemas independientes, con sus propias mediciones.</li>
+<li><b>Campo, medición y válvulas.</b> Las BCU de los campos AC y DC, en las casetas, se unen a la LAN por fibra. Las unidades de medición DC envían sus datos, también por fibra, a cada sistema de control y de protección. El control de válvula se comunica con cada submódulo por un par de fibras: en un polo de 1560 submódulos, son más de 3000 fibras que salen de la sala de control hacia la sala de válvulas.</li>
+<li><b>Tiempo y telecomunicaciones.</b> Dos relojes maestros GPS distribuyen la hora por la LAN (PTP) o por señales dedicadas. Los multiplexores de telecomunicaciones llevan hacia la estación B, por dos caminos de fibra distintos, los canales de coordinación entre controles de polo, los de protección, el telecontrol y la voz.</li>
+</ul>
+<figure>{{fig:f5_4}}<figcaption><b>Figura 5.4.</b> Red de control de la estación A del bipolo de ±525 kV. Arriba, la zona de operación y la DMZ hacia el SCADA del operador de red y el centro de control remoto; en el centro, la LAN de estación redundante (PRP, redes A y B); debajo, los controles y las protecciones de cada polo, duplicados, unidos por enlaces rápidos del fabricante; abajo, las BCU de los campos, la medición y el control de válvula con sus fibras a los submódulos. A la derecha, las telecomunicaciones hacia la estación B. Esquema simplificado. Elaboración propia.</figcaption></figure>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>La red es uno de los primeros sistemas que se prueban en sitio y una de las fuentes más comunes de problemas. Antes de energizar se verifica que cada equipo tenga su dirección y su configuración correctas, que los mensajes GOOSE lleguen a todos sus suscriptores en el tiempo pedido, que la pérdida de una red (A o B) no interrumpa nada, que la hora sea la misma en todos los equipos y que los registros de eventos tengan un orden coherente. IEC 61850-5 advierte que el tiempo de transferencia solo puede verificarse en las pruebas de aceptación en sitio, porque los equipos y la red suelen venir de fabricantes distintos [5].</p>
+</div>
+
+<h3>5.6 Estados de operación y secuencias</h3>
+<p>Entre «apagado» y «transmitiendo», un polo pasa por varios estados bien definidos. El CIGRE TB 697 los enumera así [1]:</p>
+<ul>
+<li><b>Puesto a tierra</b> <i>(earthed)</i>: el polo está aislado y puesto a tierra del lado AC y del lado DC. Es el estado para el mantenimiento seguro.</li>
+<li><b>Detenido o aislado</b> <i>(stopped/isolated)</i>: aislado de ambos lados, con las cuchillas de tierra abiertas.</li>
+<li><b>En espera</b> <i>(standby/de-energised)</i>: los circuitos auxiliares y los sistemas secundarios funcionan, pero no hay alta tensión ni del lado AC ni del DC.</li>
+<li><b>Bloqueado</b> <i>(blocked)</i>: el polo está energizado desde el lado AC o desde el DC, pero el convertidor no conmuta. En muchos diseños es solo un estado transitorio de la secuencia de energización.</li>
+<li><b>Desbloqueado</b> <i>(deblocked)</i>: el convertidor conmuta y controla sus tensiones AC y DC.</li>
+<li><b>Modo STATCOM</b>: desbloqueado y energizado desde el lado AC, sin transmitir potencia activa; controla la reactiva y la tensión DC.</li>
+<li><b>Isla</b> <i>(islanded)</i>: una estación alimenta una red AC aislada y controla su tensión y su frecuencia.</li>
+<li><b>Transmisión</b>: desbloqueado y conectado por el lado DC con la otra estación; controla la potencia activa y reactiva y las tensiones.</li>
+</ul>
+<figure>{{fig:f5_5}}<figcaption><b>Figura 5.5.</b> Estados de operación de un polo y transiciones entre ellos, con los permisivos principales de cada transición. Las flechas hacia abajo, en rojo, son las paradas: la protección puede llevar el polo directamente a «bloqueado» y abrir el interruptor AC desde cualquier estado energizado. Elaboración propia a partir de [1].</figcaption></figure>
+<p>El control de polo lleva el polo de un estado al siguiente con una <b>secuencia</b> <i>(sequence)</i>: una serie de maniobras y verificaciones en orden. El operador no ordena «abrir la tierra, cerrar el seccionador, cerrar el interruptor, esperar la precarga, cerrar el bypass de la resistencia, desbloquear»; ordena «pasar a bloqueado» o «desbloquear», y la secuencia hace el resto. Cada paso tiene sus <b>permisivos</b> (condiciones previas: refrigeración en marcha, servicios auxiliares normales, sin alarmas que impidan la maniobra, tensión de red dentro de rango) y su <b>supervisión</b> (si un interruptor no cierra en el tiempo esperado, la secuencia se detiene y avisa). La energización y la precarga, paso a paso, están en la sección 3.11 y en el capítulo 4.</p>
+<p>Las secuencias se combinan con las <b>preselecciones</b> del operador: qué estación controla la tensión DC y cuál la potencia, si el polo trabajará en STATCOM o en transmisión, con retorno metálico o con el otro polo. IEEE 1378 recomienda probar en el commissioning todas las secuencias con todas las preselecciones posibles [2]: es una de las pruebas más largas y una de las que más errores encuentra.</p>
+
+<h3>5.7 Lugares de mando, HMI y SCADA</h3>
+
+<h4>Quién manda</h4>
+<p>Una estación puede operarse desde varios lugares: desde el gabinete o la BCU de un campo (<b>mando local</b>), desde los puestos de operador de la sala de control (<b>mando de estación</b>), desde el centro de control remoto (<b>mando remoto</b>) o, para las consignas de potencia, directamente desde el <b>despacho</b> del operador de red. En cada momento, para cada función, <b>un solo lugar tiene el mando</b>; los demás solo miran. Si dos lugares pudieran dar órdenes a la vez, nadie sabría cuál vale [1].</p>
+<figure>{{fig:f5_6}}<figcaption><b>Figura 5.6.</b> Lugares de mando de un enlace con dos estaciones y un centro de control remoto. El mando pasa de un lugar a otro con un procedimiento de solicitud y cesión. La estación que tiene el mando de las consignas del enlace las envía a la otra por telecomunicaciones. Elaboración propia a partir de [1].</figcaption></figure>
+<p>El mando se transfiere con un procedimiento de <b>solicitud y cesión</b> <i>(request/release)</i>: el operador del lugar que quiere el mando lo solicita; el del lugar que lo tiene lo cede (o el sistema lo cede automáticamente según reglas acordadas). El CIGRE TB 697 propone una tabla con todas las combinaciones de cambio de lugar de mando para dos estaciones y dos lugares remotos, y pide verificar cada una en el commissioning [1]. Hay además una jerarquía de seguridad: el mando local en un campo siempre tiene prioridad, porque quien está frente al equipo debe poder impedir que alguien lo opere desde lejos.</p>
+
+<h4>La HMI</h4>
+<p>La <b>interfaz de operador</b> <i>(human-machine interface, HMI)</i> es lo que el operador ve: pantallas con el unifilar de cada estación, el estado de cada aparato, las medidas principales, los estados de operación de cada polo, las consignas y sus rampas, la lista de alarmas y la de eventos, y tendencias. Algunos criterios habituales de diseño, que el simulador de este capítulo imita:</p>
+<ul>
+<li>Los colores indican estado: conductores energizados en el color de su nivel de tensión, desenergizados en gris, puestos a tierra en verde; aparatos llenos si están cerrados y vacíos si están abiertos.</li>
+<li>Las órdenes se dan en dos pasos (seleccionar y ejecutar), para evitar maniobras accidentales.</li>
+<li>Las alarmas tienen prioridades y deben reconocerse; los eventos quedan registrados con su estampa de tiempo.</li>
+<li>Los permisivos que faltan se muestran junto a la orden bloqueada, para que el operador sepa qué falta sin buscarlo.</li>
+</ul>
+<p>Además de las alarmas, la HMI guarda el <b>registro secuencial de eventos</b> <i>(sequence of events recorder, SER)</i>: cada cambio de estado de un aparato, cada arranque y disparo de una protección y cada orden y respuesta del control, con una estampa de tiempo de resolución de un milisegundo tomada en el equipo que detectó el cambio. Como todos los equipos comparten la hora sincronizada por GPS y PTP (sección 5.9), los eventos de las dos estaciones se pueden ordenar en una sola lista (figura 5.7). La lista de alarmas muestra lo que el operador debe atender ahora; la de eventos muestra todo lo que pasó y en qué orden.</p>
+<figure>{{fig:f5_7}}<figcaption><b>Figura 5.7.</b> Pantalla de eventos (SER) de una HMI tras un disparo del polo 1, en un ejemplo ficticio. En 35 ms se ven el arranque de dos protecciones, el disparo por votación 2 de 3, el bloqueo del convertidor, el bloqueo del extremo remoto, la apertura del interruptor AC y la compensación de potencia del polo 2. Elaboración propia.</figcaption></figure>
+<p>En el commissioning, la lista SER es la herramienta para verificar que una secuencia ocurrió en el orden y con los tiempos esperados, y para reconstruir lo que pasó después de un disparo, junto con los oscilogramas de los registradores de fallas.</p>
+
+<h4>Estaciones de ingeniería</h4>
+<p>Junto a los puestos de operador está la <b>estación de ingeniería</b>, el puesto desde el que se configura y se mantiene el sistema de control y protección. Concentra las herramientas que la HMI no tiene:</p>
+<ul>
+<li>Configuración y parametrización de los controles y las protecciones, y la herramienta de configuración de IEC 61850 con el SCD.</li>
+<li>Carga del software y de los parámetros en cada equipo, y control de las versiones instaladas.</li>
+<li>Diagnóstico: estado de cada tarjeta, de cada enlace de comunicación y de cada sistema redundante.</li>
+<li>Visualización en línea de señales internas del control, con registros y tendencias rápidas, mucho más detallados que los de la HMI.</li>
+<li>Descarga de los registros de fallas y de eventos de los equipos.</li>
+</ul>
+<p>Puede cambiar el comportamiento del enlace, así que su acceso se limita por roles: un operador no tiene cuenta en la estación de ingeniería, y cada cambio queda registrado con usuario y hora. El acceso remoto de los especialistas del fabricante llega a ella a través del servidor de salto de la DMZ (sección 5.8). En el commissioning es el puesto más usado. Desde allí se cargan las versiones de software, se ajustan los parámetros y se fuerzan señales para probar una función. Cada forzado debe quedar anotado y retirado antes de seguir, porque una señal forzada que se olvida es una función que no actúa.</p>
+
+<h4>SCADA y telecontrol</h4>
+<p>El operador de red ve el enlace en su propio sistema <b>SCADA</b> <i>(supervisory control and data acquisition)</i>, que supervisa toda la red. IEEE C37.1 define las funciones y la arquitectura de estos sistemas en el ámbito eléctrico [12]. La pasarela de cada estación traduce el modelo interno a un protocolo de telecontrol: en Europa y gran parte del mundo, IEC 60870-5-104 sobre TCP/IP [14]; en América del Norte, a menudo DNP3; entre centros de control, ICCP (IEC 60870-6). Por ese camino suben estados, medidas y alarmas, y bajan las consignas de potencia y las órdenes permitidas al despacho.</p>
+
+<h3>5.8 Seguridad informática</h3>
+<p>Un enlace HVDC es infraestructura crítica: si alguien toma el control de su sistema de control, puede sacar de servicio miles de megavatios o, peor, provocar una perturbación en dos redes a la vez. Al mismo tiempo, el sistema necesita conexiones hacia afuera: al SCADA del operador de red, al centro de control remoto y, para el mantenimiento, al fabricante. La <b>seguridad informática</b> <i>(IT security, cybersecurity)</i> de una estación HVDC busca permitir esas conexiones sin abrir la puerta a un ataque.</p>
+<p>La referencia principal es la familia <b>IEC 62443</b>, de seguridad de sistemas de automatización y control industrial. Su idea central es dividir el sistema en <b>zonas</b>, grupos de equipos con requisitos de seguridad parecidos, que solo se comunican por <b>conductos</b> controlados [15]. A cada zona se le asigna un nivel de seguridad, de SL 1 (protección contra violaciones casuales) a SL 4 (protección contra atacantes con muchos recursos y muy motivados) [15]. IEC 62443-3-3 organiza los requisitos técnicos en siete grupos: identificación y autenticación, control de uso, integridad del sistema, confidencialidad de los datos, flujo restringido de datos, respuesta oportuna a los eventos y disponibilidad de los recursos [15]. Para los protocolos del sector eléctrico, como IEC 61850 e IEC 60870-5-104, la familia <b>IEC 62351</b> agrega mecanismos de autenticación y cifrado [16]. En América del Norte rigen además las normas NERC CIP.</p>
+<figure>{{fig:f5_8}}<figcaption><b>Figura 5.8.</b> Zonas y conductos de seguridad de una estación HVDC. Cada conducto atraviesa un cortafuegos con reglas explícitas; el acceso remoto entra por un servidor de salto en la DMZ, nunca directamente a la red de control. Elaboración propia a partir de [15, 17].</figcaption></figure>
+<p>La figura 5.8 muestra cómo se aplica en nuestra estación. Es una <b>defensa en profundidad</b>: varias barreras sucesivas, de modo que superar una no alcance [17].</p>
+<ul>
+<li><b>Zonas.</b> La red de control y protección es la zona más protegida; la de operación (HMI, servidores) la rodea; la DMZ, entre la red de la estación y el exterior, aloja las pasarelas, el servidor de salto para el acceso remoto y los servidores de actualizaciones y antivirus. Hacia afuera quedan el SCADA del operador de red, el RCC y la red corporativa.</li>
+<li><b>Conductos.</b> Entre zonas, cortafuegos que solo dejan pasar los protocolos y direcciones necesarios; para los datos que solo deben salir (por ejemplo, históricos hacia la red corporativa), a veces un <b>diodo de datos</b> que físicamente no permite tráfico de entrada.</li>
+<li><b>Cuentas y roles.</b> Cada persona con su usuario, con permisos según su rol (operador, ingeniero, administrador), contraseñas robustas y registro de quién hizo qué. Nada de usuarios genéricos compartidos.</li>
+<li><b>Endurecimiento</b> <i>(hardening)</i> de cada equipo: solo los servicios y puertos necesarios, puertos USB deshabilitados, listas de aplicaciones permitidas.</li>
+<li><b>Parches y antivirus</b> en un sistema que no puede reiniciarse cuando uno quiere: se prueban primero en un sistema de referencia y se instalan en paradas planificadas.</li>
+<li><b>Acceso remoto controlado</b>: solo a través del servidor de salto, con autenticación de dos factores, habilitado por el dueño para cada intervención y registrado.</li>
+<li><b>Monitoreo</b>: los registros de seguridad de todos los equipos se centralizan y se revisan; una detección de intrusiones vigila el tráfico de la red de control.</li>
+</ul>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>La seguridad informática se prueba como cualquier otro sistema: se verifica que las reglas de cada cortafuegos sean las del diseño, que los puertos y servicios innecesarios estén cerrados, que cada usuario tenga solo sus permisos, que el acceso remoto funcione únicamente por el camino previsto y que los eventos de seguridad lleguen al monitoreo. Y hay un punto delicado propio del commissioning: durante meses, decenas de ingenieros conectan sus computadoras a la red de control. Las reglas para esas conexiones (computadoras dedicadas, revisadas, sin acceso a internet) deben estar acordadas desde el primer día, y todas las cuentas temporales de las pruebas deben eliminarse antes de la entrega.</p>
+</div>
+
+<h3>5.9 Comunicaciones entre estaciones y sincronización horaria</h3>
+
+<h4>Qué viaja entre las dos estaciones</h4>
+<p>Las dos estaciones de un enlace están a cientos de kilómetros, pero deben actuar como un solo sistema. Por la <b>telecomunicación entre estaciones</b> <i>(station-to-station communication)</i> viajan, entre otras cosas, las consignas de potencia desde la estación que tiene el mando, las señales de coordinación entre los controles de polo (quién controla la tensión DC, estados y órdenes de secuencia), las condiciones de los enclavamientos remotos (sección 5.10), las señales de las protecciones que usan información de los dos extremos y el telecontrol y la voz. En un enlace con cable submarino o subterráneo, la fibra suele ir dentro del propio cable de potencia o tendida junto a él; en una línea aérea, en el cable de guarda con fibra óptica (OPGW). Lo habitual es tener dos caminos independientes.</p>
+
+<h4>Sin telecomunicaciones</h4>
+<p>¿Qué pasa si se cortan los dos caminos? La regla del CIGRE TB 697 es clara: la pérdida de la telecomunicación no debe provocar un cambio involuntario en la potencia transmitida, en el modo de control ni en la configuración [1]. Cada estación sigue sola con su última consigna: la que controla la tensión DC la mantiene y la que controla la potencia sigue entregando lo mismo. Lo que se pierde son las funciones que necesitan a la otra estación: el operador ya no puede cambiar la potencia desde un solo lugar, no se puede hacer una secuencia que involucre a los dos extremos y las funciones que dependen de la comunicación, como el control de frecuencia o el amortiguamiento de oscilaciones, normalmente se desactivan [1]. Por diseño, la estación que controla la tensión DC también sabe actuar si la potencia cambia sin aviso: la tensión DC se lo dice.</p>
+
+<h4>La misma hora para todos</h4>
+<p>Cuando se analiza una falla, hay que poner en orden los eventos de decenas de equipos de dos estaciones: qué protección actuó primero, cuándo abrió cada interruptor, qué vio el control. Eso solo es posible si todos los equipos tienen <b>la misma hora</b>, con una exactitud mucho mejor que la duración de los eventos. Los registradores de eventos necesitan del orden de un milisegundo; los registradores de fallas, las PMU y las protecciones que comparan señales de los dos extremos, del orden de un microsegundo.</p>
+<p>La hora viene de <b>relojes maestros</b> con receptor GPS (o de otro sistema de navegación por satélite), normalmente dos por estación. Se distribuye por la LAN con el protocolo de tiempo de precisión <b>PTP</b> (IEEE 1588), en el perfil para el sector eléctrico de IEEE C37.238, cuyo objetivo es entregar la hora a los equipos con una exactitud de un microsegundo [9]; o por señales dedicadas (IRIG-B, un pulso por segundo); o, para los equipos que necesitan menos exactitud, por NTP. La pérdida de la señal GPS no debe detener nada: los relojes siguen con su oscilador interno y avisan, y la hora se degrada lentamente.</p>
+<p>Las <b>PMU</b> de la estación usan esa hora para medir fasores sincronizados según IEEE C37.118 [10]. El operador de red los compara con los de otras subestaciones para seguir la dinámica de la red, y para el commissioning son una herramienta excelente: permiten ver, con la misma referencia de tiempo, lo que pasa en las dos estaciones durante una prueba.</p>
+
+<h3>5.10 Enclavamientos</h3>
+<p>Un <b>enclavamiento</b> <i>(interlocking)</i> es una condición que impide una maniobra peligrosa. El caso más conocido: un seccionador no está hecho para cortar corriente, así que no debe abrirse si su interruptor está cerrado; y una cuchilla de puesta a tierra no debe cerrarse sobre un conductor con tensión. Un enclavamiento no es una sugerencia para el operador: el sistema directamente no ejecuta la orden, y en la HMI aparece la condición que falta [1, 2].</p>
+<p>En una estación HVDC hay enclavamientos en varios niveles:</p>
+<ul>
+<li><b>De campo</b>, calculados en la BCU con los estados de los aparatos del propio campo. Por ejemplo, el seccionador de barra de un campo solo se mueve con el interruptor del campo abierto.</li>
+<li><b>De estación</b>, que necesitan información de varios campos. Por ejemplo, la cuchilla de tierra del lado AC del convertidor solo se cierra si están abiertos el interruptor AC, el seccionador del polo DC y se verificó la ausencia de tensión. La información de los otros campos llega por mensajes GOOSE o, en diseños más antiguos, por cableado.</li>
+<li><b>De proceso</b>, dentro del control de polo, que impiden maniobras incompatibles con el estado del convertidor: no se abre el seccionador DC con corriente en el polo, no se desbloquea con una tierra cerrada.</li>
+<li><b>Mecánicos y de llaves</b>, que impiden entrar a la sala de válvulas o a las zonas cercadas si el equipo no está aislado y puesto a tierra (sección 4.13).</li>
+</ul>
+<figure>{{fig:f5_9}}<figcaption><b>Figura 5.9.</b> Lógica de enclavamiento de la cuchilla de puesta a tierra del polo DC de la estación A. Todas las condiciones deben cumplirse para liberar el cierre. La condición sobre la estación B llega por telecomunicaciones: si se pierde el canal, la cuchilla queda bloqueada. Elaboración propia.</figcaption></figure>
+<p>La figura 5.9 muestra un ejemplo típico de HVDC que no existe en una subestación AC: la puesta a tierra del polo DC. Además de las condiciones locales, hay una condición <b>remota</b>: el polo de la otra estación debe estar desconectado del cable, porque el cable une las dos estaciones. Esa información viaja por telecomunicaciones y, como toda señal de un enclavamiento, se trata con criterio seguro: si el canal falla, la condición se considera no cumplida y la maniobra queda bloqueada.</p>
+<p>Los enclavamientos se pueden <b>puentear</b> <i>(bypass)</i> con una llave o una contraseña especial, porque durante el commissioning y el mantenimiento a veces es necesario (IEEE 1378 lo menciona, por ejemplo, para las pruebas en configuración back-to-back [2]). Todo puente debe quedar registrado y retirarse antes de la operación normal; un enclavamiento puenteado y olvidado es una de las causas clásicas de accidentes.</p>

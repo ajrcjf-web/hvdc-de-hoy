@@ -1,0 +1,41 @@
+<section class="cover">
+  <div class="top">
+    <div class="k">Capítulo 3 · Transmisión HVDC</div>
+    <h1>El VSC por dentro</h1>
+    <div class="f" style="font-size:26.0pt">i<sub>u,l</sub> = I<sub>DC</sub>/3 ± i<sub>AC</sub>/2</div>
+    <p class="sub">Submódulo por submódulo y lazo por lazo: cómo un convertidor modular multinivel arma una senoide con cientos de condensadores, cómo reparte las corrientes, por qué necesita balancear y suprimir corrientes que nadie ve, cómo se controla, cómo se pone en marcha y qué hace ante una falla. Con un simulador que muestra cada submódulo.</p>
+  </div>
+  <div class="au">ing. Angel Rojas<span>Noviembre de 2026</span></div>
+</section>
+
+<section class="chap" style="break-before:page">
+<h2 class="ct" style="font-size:16pt">Contenido</h2>
+<ul class="toc">
+<li class="s">3.1 &nbsp;&nbsp;El convertidor como fuente de tensión controlable</li>
+<li class="s">3.2 &nbsp;&nbsp;Del IGBT a la estación bipolar: cómo se arma un MMC</li>
+<li class="s">3.3 &nbsp;&nbsp;El submódulo</li>
+<li class="s">3.4 &nbsp;&nbsp;La rama y la fase</li>
+<li class="s">3.5 &nbsp;&nbsp;Corrientes de rama y corriente circulante</li>
+<li class="s">3.6 &nbsp;&nbsp;Modulación: cuántos submódulos insertar</li>
+<li class="s">3.7 &nbsp;&nbsp;Balance: cuáles submódulos insertar</li>
+<li class="s">3.8 &nbsp;&nbsp;Cuánta energía guardar en los condensadores</li>
+<li class="s">3.9 &nbsp;&nbsp;El control en cascada</li>
+<li class="s">3.10 Seguir a la red o formarla</li>
+<li class="s">3.11 Arranque: precarga y desbloqueo</li>
+<li class="s">3.12 Fallas</li>
+<li class="s">3.13 Pérdidas y redundancia</li>
+<li class="s">3.14 Resumen</li>
+<li class="s">3.15 Preguntas</li>
+<li class="s">3.16 Fuentes</li>
+</ul>
+<div class="box sim"><span class="t">Simulador de este capítulo</span>
+<p>Propio de este capítulo: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/mmc.html">Dentro de un MMC: submódulos, corrientes y balance</a>. Cada escenario se abre con un enlace directo, por ejemplo <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/mmc.html#sin-supresion">#sin-supresion</a>.</p>
+<p>Otros simuladores que se citan como apoyo: <a href="https://ajrcjf-web.github.io/hvdc-lcc-vs-vsc-simulator/">LCC frente a VSC</a>, <a href="https://ajrcjf-web.github.io/hvdc-control-roles-simulator/">roles de control HVDC</a>, <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/topologias.html">topologías</a> y<a href="https://ajrcjf-web.github.io/hvdc-de-hoy/multiterminal.html"> redes multiterminal</a> (capítulo 2).</p>
+</div>
+<div class="box key2"><span class="t">Hilo conductor</span>
+<p>El capítulo usa una misma estación de ejemplo: un MMC de medio puente de ±320 kV (640 kV entre polos) y 1000 MVA, en monopolo simétrico. Es el mismo caso del simulador, así que cada número del texto puede verse moviendo un control. La única excepción es la sección 3.2, que para contar cómo se construye una estación usa el bipolo de ±525 kV y 2000 MW del capítulo 4.</p>
+</div>
+<div class="n">Capítulo 3</div>
+<h2 class="ct">El VSC por dentro</h2>
+<p>En los dos capítulos anteriores tratamos al VSC como una caja negra: una fuente de tensión controlable que elige su amplitud y su ángulo y, con eso, su potencia activa y reactiva. Para la red eso es exactamente lo que es. Pero quien diseña, prueba o pone en marcha una estación necesita abrir la caja. Adentro hay unos dos mil condensadores que se cargan y descargan cien veces por segundo, seis ramas por las que circulan corrientes que no se ven desde afuera, y una jerarquía de controles que trabajan desde los segundos hasta las decenas de microsegundos.</p>
+<p>Recorreremos el MMC de abajo hacia arriba: primero cómo se construye una estación real con miles de ladrillos, después el ladrillo (el submódulo) y la pared (la rama y la fase), después las reglas para usar los ladrillos (modulación y balance) y finalmente el arquitecto (el control). Cerramos con lo que pasa al encender la estación y cuando algo sale mal.</p>

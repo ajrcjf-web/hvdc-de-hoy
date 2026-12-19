@@ -1,0 +1,4 @@
+9.7|derivación del pasamuros|derivación del pasatapas
+9.7|pasamuros|pasatapas
+9.4|≈ 488 kV|≈ 485 kV
+9.4|≈ 37 kV|≈ 40 kV

@@ -1,0 +1,166 @@
+
+<h3>3.1 El convertidor como fuente de tensión controlable</h3>
+<p>Empecemos por lo que el convertidor tiene que lograr. Del lado DC tiene una tensión fija, V<sub>DC</sub> = 640 kV. Del lado AC tiene que producir, en cada fase, una tensión senoidal e(t) cuya amplitud y ángulo decide el control:</p>
+<div class="eq"><span class="m">e(t) = Ê · sen(ωt + δ)      con   Ê = m · V<sub>DC</sub> / 2</span><span class="k">(3.1)</span></div>
+<p>donde m es el <b>índice de modulación</b> <i>(modulation index)</i>. En un MMC de medio puente, la tensión de fase no puede superar la mitad de la tensión DC, así que m ≤ 1; se opera típicamente con m entre 0,8 y 0,95 para dejar margen de regulación. Con m = 0,85, la tensión interna de fase tiene un pico de 272 kV, que corresponde a unos 333 kV eficaces entre fases del lado de válvulas del transformador.</p>
+<p>La idea del MMC para producir e(t) es la de una escalera: subir o bajar la tensión de a un escalón pequeño. Cada escalón es un <b>submódulo</b>. Antes de ver cómo funciona (sección 3.3), veamos qué hay físicamente dentro de una estación MMC.</p>
+
+<h3>3.2 Del IGBT a la estación bipolar: cómo se arma un MMC</h3>
+<p>Quien entra a una sala de válvulas no ve un circuito: ve torres de varios metros de altura, filas de bastidores con mangueras de agua y fibras ópticas, aisladores, blindajes brillantes y, afuera, reactores y transformadores. Esa estación se arma como un rompecabezas en el que cada pieza agrupa varias piezas del nivel anterior (figura 3.1).</p>
+<p>Para que los números tengan sentido usaremos como ejemplo una estación de las que hoy se construyen para eólica marina y grandes interconectores: un <b>bipolo de ±525 kV y 2000 MW con retorno metálico</b>, del tipo del estándar de 2 GW visto en el capítulo 2. Cada polo es un convertidor MMC de 1000 MW que trabaja con 525 kV entre su polo y el neutro. Los valores que siguen son órdenes de magnitud razonables para ilustrar, no datos de un proyecto concreto: los fabricantes no publican sus diseños completos.</p>
+<figure>{{fig:f3_1}}<figcaption><b>Figura 3.1.</b> El rompecabezas de un MMC, del chip a la estación bipolar. El número verde indica cuántas piezas de ese nivel entran en una del nivel siguiente. Valores ilustrativos para un bipolo de ±525 kV y 2000 MW.</figcaption></figure>
+
+<h4>Pieza 1: el chip</h4>
+<p>Todo empieza en una oblea de silicio. Cada chip IGBT es una pastilla de alrededor de un centímetro cuadrado que bloquea su tensión nominal (3,3, 4,5 o 6,5 kV en las clases usadas en HVDC) y conduce algunas decenas de amperios. A su lado va un chip de diodo de rueda libre <i>(freewheeling diode)</i>, que conduce en sentido inverso. Un solo chip está muy lejos de los miles de amperios que necesita una rama: hay que ponerlos en paralelo.</p>
+
+<h4>Pieza 2: el módulo IGBT</h4>
+<p>El módulo IGBT agrupa decenas de chips en paralelo dentro de un encapsulado, hasta llegar a corrientes de 1,5 a 5 kA. Hay dos familias, que vimos en el capítulo 2; para el MMC importa sobre todo qué pasa cuando fallan:</p>
+<ul>
+<li><b>Módulos industriales</b>, con los chips soldados y conectados con hilos, como en tracción [15]. Si fallan, pueden quedar abiertos, y el submódulo necesita un bypass que lo cortocircuite.</li>
+<li><b>Press-pack</b>, con los chips apretados entre dos placas de contacto. Al fallar quedan en cortocircuito estable, y se pueden conectar en serie con facilidad. En el StakPak de Hitachi Energy, el press-pack se arma con varios <i>submódulos</i> de chips dentro de un marco de fibra de vidrio, cada chip con su resorte [14]; en 2024 se presentaron versiones de 4,5 kV y 5 kA para sistemas MMC de 8 GW [16].</li>
+</ul>
+<div class="box key2"><span class="t">CUIDADO CON LA PALABRA "submódulo"</span>
+<p>En la literatura de semiconductores, "submódulo" es un grupo de chips dentro de un press-pack. En la literatura de convertidores, "submódulo" es la celda del MMC con su condensador. Son cosas muy distintas, y en las láminas antiguas de HVDC Light aparecen las dos. En este libro, "submódulo" siempre significa la celda del MMC.</p>
+</div>
+<figure>{{fig:f3_2}}<figcaption><b>Figura 3.2.</b> Las dos primeras piezas: el chip IGBT, un módulo industrial abierto y un press-pack en corte. Los números se explican debajo de cada dibujo.</figcaption></figure>
+
+<h4>Pieza 3: el submódulo del MMC</h4>
+<p>El submódulo de medio puente es la celda básica del MMC; cómo funciona como circuito lo veremos en la sección 3.3. Tiene dos <b>posiciones</b> de interruptor <i>(switch positions)</i>, y cada una lleva uno o más módulos IGBT con sus diodos. Su tamaño lo fija la corriente de la rama, que se calcula como en la sección 3.5: en este bipolo llega a unos 2,3 kA de pico y 1,3 kA eficaces. Alcanza con un módulo de 4,5 kV y 2,5 a 3 kA por posición, o con dos de 1,5 kA en paralelo.</p>
+<p>Alrededor de los semiconductores, el submódulo reúne:</p>
+<ul>
+<li><b>El condensador</b>, normalmente de film seco y del orden de 10 mF; cómo se elige su tamaño se ve en la sección 3.8.</li>
+<li><b>El bypass</b> <i>(bypass switch)</i>: un interruptor rápido (mecánico o de tipo pirotécnico) que cortocircuita el submódulo de forma permanente si falla.</li>
+<li><b>El tiristor de protección</b>, en paralelo con el diodo inferior, que comparte la corriente de falla DC (sección 3.12).</li>
+<li><b>La placa de control</b> <i>(submodule controller)</i>, con su fuente alimentada por el propio condensador, la medición de tensión y la comunicación por fibra óptica.</li>
+<li><b>La resistencia de descarga</b> <i>(discharge resistor)</i> y los <b>disipadores</b> <i>(cold plates)</i>, refrigerados por agua desionizada.</li>
+</ul>
+<figure>{{fig:f3_3}}<figcaption><b>Figura 3.3.</b> El submódulo de medio puente y sus partes principales. El condensador es la pieza más voluminosa.</figcaption></figure>
+<p>¿Cuántos submódulos hace falta por rama? Con IGBT de 4,5 kV, la tensión de trabajo del submódulo se elige alrededor de 2,2 kV, para dejar margen al rizado y a los transitorios. Entonces:</p>
+<div class="eq"><span class="m">N ≈ 525 / 2,2 ≈ 240  →  ≈ 260 con 8 % de redundancia</span><span class="k">(3.2)</span></div>
+<p>En la variante CTL (capítulo 2), cada posición tiene varios press-pack en serie, de modo que cada celda maneja más tensión y hay menos celdas por rama; el número total de IGBT es parecido.</p>
+
+<h4>Pieza 4: el módulo de válvula</h4>
+<p>Manipular 260 submódulos sueltos por rama sería poco práctico. Por eso se agrupan en <b>módulos de válvula</b> (también llamados secciones o unidades; en inglés, <i>valve modules</i> o <i>valve sections</i>): un bastidor común con típicamente 6 a 12 submódulos, sus conexiones de potencia, los colectores de refrigeración, los repartidores de fibra óptica y los blindajes. Es la unidad que se fabrica, se prueba en fábrica, se transporta y se monta. Con 8 submódulos por módulo, cada rama tiene unos 33 módulos.</p>
+<figure>{{fig:f3_4}}<figcaption><b>Figura 3.4.</b> Módulo de válvula con 8 submódulos y torre de cuatro niveles con cuatro módulos por nivel.</figcaption></figure>
+
+<h4>Pieza 5: la torre</h4>
+<p>Los módulos se apilan en <b>torres</b> (<i>valve towers</i> o <i>stacks</i>) de varios niveles. Como la tensión respecto de tierra crece a medida que se sube por la rama, entre niveles hay aisladores y alrededor de cada nivel hay anillos o pantallas de blindaje <i>(corona shields)</i> que suavizan el campo eléctrico y evitan el efecto corona. En nuestro ejemplo, una torre de 4 niveles con 4 módulos por nivel tiene 16 módulos, 128 submódulos: cada rama ocupa dos torres. Las torres pueden ir de dos maneras (figura 3.5):</p>
+<figure>{{fig:f3_5}}<figcaption><b>Figura 3.5.</b> Torre de válvula apoyada en el piso y suspendida del techo. Elaboración propia.</figcaption></figure>
+<ul>
+<li><b>Apoyadas en el piso</b> <i>(floor-mounted)</i>, sobre aisladores de soporte <i>(post insulators)</i>. La estructura del edificio es más simple y el acceso para mantenimiento, desde el suelo o con plataformas elevadoras, es directo.</li>
+<li><b>Suspendidas del techo</b> <i>(suspended)</i>, colgadas de cadenas de aisladores. Exigen un techo más resistente, pero la torre se comporta como un péndulo ante un sismo, y por eso se prefieren en zonas sísmicas. En las válvulas LCC, la mayoría de los diseños son suspendidos, aunque también existen apoyados [17]; en los MMC se encuentran ambas soluciones según el fabricante y el sitio.</li>
+</ul>
+
+<h4>Pieza 6: la rama</h4>
+<p>Cada rama es una cadena de submódulos en serie (lo veremos en la figura 3.9), repartida en una o varias torres; su <b>reactor de rama</b> va aparte. Los reactores son de núcleo de aire, voluminosos y con campo magnético intenso: suelen ubicarse en una sala separada junto a la sala de válvulas o en el patio DC, no entre las torres [18].</p>
+
+<h4>Pieza 7: el convertidor de un polo</h4>
+<p>Seis ramas, dos por fase (una hacia cada polo), forman el convertidor de un polo y ocupan una <b>sala de válvulas</b> <i>(valve hall)</i>, con las tres fases una al lado de la otra. En nuestra estación, cada sala tiene unas 12 torres y unos 1560 submódulos. La sala como edificio, con sus pasamuros, su ambiente controlado y su seguridad, se describe en el capítulo 4.</p>
+<figure>{{fig:f3_6}}<figcaption><b>Figura 3.6.</b> Sala de válvulas de un polo: tres fases, cada una con su rama superior e inferior de dos torres.</figcaption></figure>
+
+<h4>Pieza 8: la estación bipolar</h4>
+<p>Una estación bipolar repite todo lo anterior dos veces, una por polo, y agrega lo que los une: transformadores, patio DC, bus de neutro con el interruptor de transferencia de retorno metálico, patio AC, refrigeración y control y protección, separados por polo para que una falla en uno no saque al otro (figura 3.7). Cada uno de esos equipos se estudia en el capítulo 4. Lo propio de este capítulo es contar cuántas piezas hay en total (tabla 3.1).</p>
+<figure>{{fig:f3_7}}<figcaption><b>Figura 3.7.</b> Estación MMC bipolar en perspectiva. Cada polo tiene sus transformadores, su sala de válvulas, sus reactores, su patio DC, su refrigeración y su control, para que uno pueda seguir operando mientras el otro está fuera de servicio.</figcaption></figure>
+<table style="font-size:9.6pt;line-height:1.3">
+<tr><th>Nivel</th><th>Cantidad por polo</th><th>Cantidad por estación</th><th>Cantidad por enlace (dos estaciones)</th></tr>
+<tr><td>Ramas</td><td>6</td><td>12</td><td>24</td></tr>
+<tr><td>Torres (2 por rama)</td><td>12</td><td>24</td><td>48</td></tr>
+<tr><td>Módulos de válvula (≈ 33 por rama)</td><td>≈ 200</td><td>≈ 400</td><td>≈ 800</td></tr>
+<tr><td>Submódulos (≈ 260 por rama)</td><td>≈ 1560</td><td>≈ 3100</td><td>≈ 6200</td></tr>
+<tr><td>Módulos IGBT (2 por submódulo)</td><td>≈ 3100</td><td>≈ 6200</td><td>≈ 12 500</td></tr>
+<tr><td>Chips IGBT (decenas por módulo)</td><td>≈ 10<sup>5</sup></td><td>≈ 2–3·10<sup>5</sup></td><td>≈ 5·10<sup>5</sup></td></tr>
+</table>
+<p class="small" style="margin-top:-4pt">Tabla 3.1. Cantidades aproximadas para un bipolo MMC de ±525 kV y 2000 MW con submódulos de 2,2 kV, 8 % de redundancia, 8 submódulos por módulo y 16 módulos por torre. Con dos módulos IGBT en paralelo por posición, las dos últimas filas se duplican.</p>
+<div class="box ej"><span class="t">Comparación CON LA estación DEL RESTO DEL capítulo</span>
+<p>La estación de ±320 kV y 1000 MVA que usamos en las demás secciones, en monopolo simétrico, tiene 640 kV entre polos y un solo convertidor: unos 320 submódulos por rama (más redundancia), unos 2000 en total, en una sola sala. El bipolo de 2 GW tiene más del doble de potencia con unos 3100 submódulos repartidos en dos salas independientes: paga más equipos a cambio de poder perder un polo sin perder toda la estación.</p>
+</div>
+
+<h4>En el mar</h4>
+<p>En una plataforma marina, la misma estación se organiza en vertical: varios pisos con las salas de válvulas, los transformadores, los reactores y los equipos auxiliares, todo optimizado para reducir peso y volumen, porque cada tonelada de la estructura cuesta mucho más que en tierra. Los submódulos y módulos deben poder cambiarse con las grúas y espacios de la plataforma, y la refrigeración usa intercambiadores con agua de mar.</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>La jerarquía física define también el orden de las pruebas. Los submódulos y módulos de válvula se ensayan en fábrica (ensayos de rutina y de tipo según IEC 62501 [9]); en el sitio se verifican el montaje de las torres, las distancias, la refrigeración (caudales, conductividad del agua, estanqueidad), la comunicación de cada submódulo con el control de válvulas y la identificación de cada posición. Recién después llegan la precarga y el desbloqueo de la sección 3.11. Cuando un submódulo falla en operación, la misma jerarquía dice dónde está: rama, torre, nivel, módulo y posición.</p>
+</div>
+
+<h3>3.3 El submódulo</h3>
+<p>Veamos ahora como circuito el submódulo de medio puente de la sección 3.2: dos IGBT, cada uno con su diodo en antiparalelo, y un condensador (figura 3.8). Según qué IGBT esté encendido, el submódulo puede estar en uno de tres estados:</p>
+<figure>{{fig:f3_8}}<figcaption><b>Figura 3.8.</b> Estados del submódulo de medio puente: camino de la corriente por los IGBT y sus diodos en antiparalelo (naranja para i &gt; 0, gris para i &lt; 0) y tensión del submódulo en cada estado. Lo que hace el condensador depende del estado y del sentido de la corriente de la rama. Elaboración propia a partir de [1] y [3].</figcaption></figure>
+<ul>
+<li><b>Insertado</b> <i>(inserted)</i>: T1 encendido y T2 apagado. El condensador queda en serie con la rama y el submódulo aporta la tensión de su condensador: v<sub>SM</sub> = v<sub>C</sub>. Si la corriente de la rama es positiva, entra por el diodo D1 y <i>carga</i> el condensador; si es negativa, sale por T1 y lo <i>descarga</i>.</li>
+<li><b>Puenteado</b> <i>(bypassed)</i>: T2 encendido y T1 apagado. La corriente pasa por T2 si es positiva y por D2 si es negativa; el condensador queda aislado y el submódulo aporta 0 V.</li>
+<li><b>Bloqueado</b> <i>(blocked)</i>: los dos IGBT apagados. Solo pueden conducir los diodos: con corriente positiva pasa por D1 y carga el condensador (el submódulo aporta v<sub>C</sub>); con corriente negativa pasa por D2 y el submódulo aporta 0 V. Se usa durante la precarga y como estado seguro ante una falla.</li>
+</ul>
+<p>Los gráficos de la figura 3.8 muestran la tensión de cada estado. Insertado, el submódulo aporta la tensión de su condensador, que sube o baja lentamente según el sentido de la corriente; puenteado, aporta cero y su condensador queda quieto; bloqueado, aporta v<sub>C</sub> o cero según el sentido de la corriente, sin que el control pueda elegir.</p>
+<p>Estos tres estados contienen la clave de todo lo que sigue: <b>un condensador insertado se carga o se descarga según el sentido de la corriente de su rama</b>, y el control solo decide si está insertado o no. No puede elegir si se carga; puede elegir <i>cuándo</i> participar.</p>
+
+<h4>De submódulos a rama</h4>
+<p>Los condensadores trabajan cerca de una tensión nominal V<sub>SM</sub> de unos pocos kilovoltios, alrededor de la cual oscila su tensión instantánea v<sub>C</sub>. Para sostener cientos de kilovoltios se conectan N submódulos en serie, el borne B de cada uno con el borne A del siguiente (figura 3.9). Esa cadena, con un reactor en serie, es una <b>rama</b> <i>(arm)</i>. Su tensión es la suma de las tensiones de los submódulos insertados: con n insertados, la rama aporta n·V<sub>SM</sub>. Cada fase del convertidor tiene dos ramas, una hacia cada polo, y el convertidor trifásico tiene seis.</p>
+<figure>{{fig:f3_9}}<figcaption><b>Figura 3.9.</b> Submódulos en serie formando una rama. Cada submódulo insertado suma V<sub>SM</sub> y cada puenteado suma cero; insertando o puenteando de a uno, la tensión de la rama sigue en escalones una referencia senoidal. Gráfico con N = 8 para que se vean los escalones. Elaboración propia.</figcaption></figure>
+<p>Insertando o puenteando submódulos de a uno, el control mueve la tensión de la rama en escalones de V<sub>SM</sub> y puede seguir una referencia senoidal. Con ocho submódulos los escalones se ven; con cientos, como en una estación real, la forma de onda es casi una senoide perfecta. Esa cadena es la que, en la estación real de la sección 3.2, se reparte en módulos de válvula y torres. Cómo se reparte la tensión entre las dos ramas de una fase lo veremos en la sección 3.4.</p>
+
+<h3>3.4 La rama y la fase</h3>
+<p>De las dos ramas de cada fase <i>(phase leg)</i>, la <b>superior</b> va entre el polo positivo y el nodo AC, y la <b>inferior</b>, entre el nodo AC y el polo negativo. Cada una es la cadena de submódulos con su reactor de la figura 3.9.</p>
+<p>Para entender cómo funciona, conviene reemplazar cada cadena de submódulos por una fuente de tensión controlable: la rama superior produce v<sub>u</sub> (la suma de los condensadores insertados) y la inferior v<sub>l</sub> (figura 3.10).</p>
+<figure>{{fig:f3_10}}<figcaption><b>Figura 3.10.</b> Circuito equivalente de una fase del MMC. Cada rama es una fuente de tensión controlable (la suma de sus submódulos insertados) en serie con su reactor. Elaboración propia a partir de [2] y [3].</figcaption></figure>
+<p>Recorriendo el circuito aparecen dos relaciones. Por el lazo que va de polo a polo a través de las dos ramas:</p>
+<div class="eq key"><span class="m">v<sub>u</sub> + v<sub>l</sub> + 2L · di<sub>c</sub>/dt = V<sub>DC</sub></span><span class="k">(3.3)</span></div>
+<p>donde i<sub>c</sub> es la parte de la corriente que circula por las dos ramas en el mismo sentido (la veremos enseguida). Y la tensión que aparece en el nodo AC, vista desde la red, es la semidiferencia de las dos ramas:</p>
+<div class="eq key"><span class="m">e = (v<sub>l</sub> − v<sub>u</sub>) / 2</span><span class="k">(3.4)</span></div>
+<p>Juntas dicen algo elegante: para producir e(t), la rama superior debe aportar V<sub>DC</sub>/2 − e y la inferior V<sub>DC</sub>/2 + e. Cuando la fase está cerca de su pico positivo, casi toda la tensión DC la sostiene la rama <i>inferior</i>, y la superior queda casi puenteada; en el pico negativo ocurre lo contrario. Así, <b>la suma de los submódulos insertados en las dos ramas es siempre N</b> (más o menos uno), y lo que cambia a lo largo del ciclo es cómo se reparten.</p>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>Con N = 320 y V<sub>SM</sub> = 2 kV, en el instante en que e = +200 kV la rama superior debe aportar 320 − 200 = 120 kV (60 submódulos insertados) y la inferior 320 + 200 = 520 kV (260 insertados). Medio ciclo después, con e = −200 kV, los números se invierten. En el cruce por cero, cada rama tiene 160 insertados.</p>
+</div>
+<figure>{{fig:f3_11}}<figcaption><b>Figura 3.11.</b> Simulador <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/mmc.html#base">Dentro de un MMC, escenario #base</a>, con 12 submódulos equivalentes por rama. A la izquierda, los submódulos insertados (rellenos) y puenteados en el instante elegido; a la derecha, la tensión de fase en escalones y las corrientes de las dos ramas.</figcaption></figure>
+<div class="box sim"><span class="t">Con el simulador</span>
+<p>Pulse "Animar" y siga los submódulos de las dos ramas. Verifique que, en todo instante, los insertados arriba más los insertados abajo suman N. Luego compare los escenarios <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/mmc.html#pocos-niveles">#pocos-niveles</a> (5 niveles) y<a href="https://ajrcjf-web.github.io/hvdc-de-hoy/mmc.html#muchos-niveles"> #muchos-niveles</a> (41 niveles): ¿cómo cambia la forma de la tensión de fase?</p>
+</div>
+
+<h3>3.5 Corrientes de rama y corriente circulante</h3>
+<p>¿Qué corriente circula por cada rama? Pensemos en las dos salidas del convertidor. Del lado DC sale I<sub>DC</sub>, y como las tres fases son iguales, cada fase aporta un tercio. Del lado AC sale i<sub>AC</sub> por el nodo central, y como la fase es simétrica, la mitad viene de cada rama. Sumando:</p>
+<div class="eq key"><span class="m">i<sub>u</sub> = I<sub>DC</sub>/3 + i<sub>AC</sub>/2 + i<sub>circ</sub>      i<sub>l</sub> = I<sub>DC</sub>/3 − i<sub>AC</sub>/2 + i<sub>circ</sub></span><span class="k">(3.5)</span></div>
+<p>Los dos primeros términos tienen sentido inmediato. El tercero, i<sub>circ</sub>, es una corriente que recorre las dos ramas en el mismo sentido y se cierra a través de las otras fases, sin salir ni al lado AC ni al lado DC: por eso se llama <b>corriente circulante</b> <i>(circulating current)</i>. La suma I<sub>DC</sub>/3 + i<sub>circ</sub> es la i<sub>c</sub> de la ecuación (3.3).</p>
+
+<h4>¿De dónde sale la corriente circulante?</h4>
+<p>Si el convertidor fuera ideal, i<sub>circ</sub> sería cero. Pero los condensadores no son baterías: su tensión sube y baja con la corriente que los atraviesa (sección 3.8). Si el control calcula cuántos submódulos insertar suponiendo que todos tienen exactamente V<sub>SM</sub>, la suma real v<sub>u</sub> + v<sub>l</sub> se aparta de V<sub>DC</sub> con el rizado de los condensadores. Esa diferencia, según la ecuación (3.3), cae sobre los reactores de rama y empuja una corriente. Como el rizado de las dos ramas suma una componente de 100 Hz, la corriente circulante es sobre todo de<b> segundo armónico</b>, y en un sistema trifásico su secuencia es negativa: circula entre las fases.</p>
+<p>No hace daño a la red, porque no sale del convertidor, pero tiene tres efectos malos: aumenta el valor eficaz de la corriente de rama y, con ello, las pérdidas; aumenta el rizado de los condensadores; y exige semiconductores y reactores de mayor corriente.</p>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>A 1000 MW, I<sub>DC</sub> = 1000 / 640 = 1,56 kA, y cada fase lleva 0,52 kA. La corriente AC tiene un pico de 2·S/(3·Ê) = 2·1000/(3·272) = 2,45 kA, así que cada rama lleva ±1,23 kA de componente alterna. La corriente de rama oscila, entonces, entre unos −0,7 y +1,75 kA: cambia de sentido dos veces por ciclo, y con ella cambia si los condensadores insertados se cargan o se descargan.</p>
+</div>
+
+<h4>La supresión <i>(circulating current suppression control, CCSC)</i></h4>
+<p>La solución es controlarla. Como la ecuación (3.3) muestra que i<sub>c</sub> responde a la tensión común de las dos ramas, el control agrega a las dos referencias una pequeña tensión común v<sub>c</sub> (la misma en ambas, ver figura 3.10) que fuerza i<sub>c</sub> a seguir su referencia: I<sub>DC</sub>/3, más las pequeñas componentes que haga falta para balancear la energía (sección 3.9). Además, calcula el número de submódulos a insertar con la tensión <i>medida</i> de los condensadores, no con la nominal [5].</p>
+<figure>{{fig:f3_12}}<figcaption><b>Figura 3.12.</b> <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/mmc.html#sin-supresion">Escenario #sin-supresion</a>: la componente común de las corrientes de rama (verde) oscila a 100 Hz con 1,56 kA de pico, más que la propia I<sub>DC</sub>/3. Con el control activo (escenario #base) queda en unos 0,05 kA.</figcaption></figure>
+<p>El tamaño de la corriente circulante sin control depende mucho del reactor de rama y de la capacidad de los submódulos, porque juntos forman un circuito resonante. Una parte del diseño consiste en elegirlos de modo que esa resonancia quede lejos de 100 Hz.</p>
+
+<h3>3.6 Modulación: cuántos submódulos insertar</h3>
+<p>La <b>modulación</b> traduce la referencia de tensión de cada rama en un número entero de submódulos insertados. Hay dos métodos principales (figura 3.13).</p>
+<figure>{{fig:f3_13}}<figcaption><b>Figura 3.13.</b> Modulación por nivel más cercano y PWM con portadoras desfasadas, con cuatro submódulos por rama para que se vea la diferencia. Elaboración propia a partir de [2] y [5].</figcaption></figure>
+<ul>
+<li><b>Nivel más cercano</b> (NLC, <i>Nearest Level Control</i>): cada pocos microsegundos se divide la referencia por la tensión de un submódulo y se redondea al entero más cercano: n = redondeo(v*/V<sub>SM</sub>). Es simple y cada submódulo conmuta pocas veces por ciclo. Con cientos de submódulos, el error de redondeo es de medio escalón, alrededor de 1 kV sobre cientos de kilovoltios: la forma de onda es prácticamente perfecta. Es el método habitual en HVDC.</li>
+<li><b>PWM con portadoras desfasadas</b> (PS-PWM, <i>phase-shifted carrier PWM</i>): cada submódulo tiene su propia portadora triangular, desfasada respecto de las demás, y conmuta comparándola con la referencia. Da un espectro muy limpio con pocos submódulos, pero cada uno conmuta más veces y hay más pérdidas. Se usa en convertidores de media tensión con pocos niveles.</li>
+</ul>
+<p>Con N submódulos por rama, la tensión de fase tiene N + 1 niveles. Con 320 submódulos, 321 niveles: los armónicos quedan tan bajos que en la mayoría de los proyectos MMC no hacen falta filtros, una diferencia enorme con el VSC de dos niveles del capítulo 2.</p>
+<figure>{{fig:f3_14}}<figcaption><b>Figura 3.14.</b> <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/mmc.html#pocos-niveles">Escenario #pocos-niveles</a>: con 4 submódulos por rama la tensión de fase tiene apenas 5 niveles. Con 12 se reconoce la senoide; con cientos, el escalón ya no se ve.</figcaption></figure>
+<div class="box key2"><span class="t">Más allá de m = 1</span>
+<p>Se puede subir un 15 % la tensión AC disponible sin cambiar la tensión DC sumando a la referencia de las tres fases un tercer armónico <i>(third harmonic injection)</i>: como es igual en las tres, se cancela en las tensiones entre fases y la red no lo ve, pero recorta los picos de cada fase. Muchos MMC lo usan para trabajar con m efectivo de hasta 1,15.</p>
+</div>
+
+<h3>3.7 Balance: cuáles submódulos insertar</h3>
+<p>La modulación dice <i>cuántos</i> submódulos insertar en cada rama. Pero no dice <i>cuáles</i>, y esa decisión importa muchísimo. Si se insertaran siempre los mismos, esos se cargarían o descargarían sin parar mientras los demás quedarían quietos. Por eso cada rama tiene un <b>algoritmo de balance</b> <i>(capacitor voltage balancing)</i> que, cada pocas decenas de microsegundos, decide quiénes entran (figura 3.15).</p>
+<figure>{{fig:f3_15}}<figcaption><b>Figura 3.15.</b> Algoritmo de balance por ordenamiento de tensiones <i>(sorting algorithm)</i>. Elaboración propia a partir de [2] y [6].</figcaption></figure>
+<p>La lógica es la de la sección 3.3. Si la corriente de la rama es positiva, los insertados se van a cargar: conviene insertar los <b>más descargados</b>. Si es negativa, se van a descargar: conviene insertar los <b>más cargados</b>. Así, cada condensador participa cuando más lo necesita y todos oscilan juntos alrededor del valor nominal.</p>
+<p>Ordenar cientos de tensiones cada 50–100 µs, en seis ramas, es un trabajo computacional considerable. Los fabricantes usan variantes que reducen las conmutaciones innecesarias: por ejemplo, solo reordenar si alguna tensión se aparta más que cierta banda, o cambiar solo los submódulos que entran y salen en ese paso. Esto reduce las pérdidas por conmutación a costa de un rizado algo mayor.</p>
+<figure>{{fig:f3_16}}<figcaption><b>Figura 3.16.</b> <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/mmc.html#sin-balance">Escenario #sin-balance</a>: el balance se apaga al comienzo de la ventana. En dos ciclos, algunos condensadores duplican su tensión mientras otros quedan casi descargados. En una estación real, la protección de sobretensión de cada submódulo actuaría mucho antes.</figcaption></figure>
+<figure>{{fig:f3_17}}<figcaption><b>Figura 3.17.</b> El mismo gráfico con balance (escenario #base): las tensiones de los 12 condensadores quedan prácticamente superpuestas y oscilan juntas alrededor de 53,3 kV.</figcaption></figure>
+
+<h3>3.8 Cuánta energía guardar en los condensadores</h3>
+<p>¿Por qué oscilan los condensadores? Porque la potencia que entra a una rama no es constante. La rama superior recibe en cada instante p<sub>u</sub> = v<sub>u</sub>·i<sub>u</sub>, el producto de dos magnitudes que varían con el ciclo (ecuaciones 3.3 y 3.4). En promedio esa potencia es cero, porque la rama no consume energía; pero instante a instante no lo es, y la diferencia se guarda en los condensadores o se toma de ellos (figura 3.18).</p>
+<figure>{{fig:f3_18}}<figcaption><b>Figura 3.18.</b> Potencia instantánea de la rama superior y energía almacenada a lo largo de un ciclo, para la estación de ejemplo a 1000 MW. La energía oscila sobre todo a 50 Hz.</figcaption></figure>
+<p>La energía guardada en un condensador es ½·C·V². Si toda la estación guarda W kilojoules <i>(stored energy)</i> por cada MVA de potencia nominal, y esa energía se reparte entre 6N submódulos:</p>
+<div class="eq key"><span class="m">6 · N · ½ · C · V<sub>SM</sub>² = W · S      ΔV / V ≈ ½ · ΔW / W<sub>rama</sub></span><span class="k">(3.6)</span></div>
+<p>La segunda relación sale de derivar ½·C·V²: una variación relativa de energía produce la mitad de variación relativa de tensión.</p>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>Con W = 35 kJ/MVA y S = 1000 MVA, la estación guarda 35 MJ: 5,83 MJ por rama. Con 320 submódulos de 2 kV por rama, cada uno guarda 18,2 kJ, lo que da C = 2·18 200 / 2000² ≈ 9 mF por submódulo.</p>
+<p>Según la figura 3.18, a 1000 MW la energía de una rama oscila unos ±0,93 MJ, el ±16 % de 5,83 MJ. La tensión de los condensadores oscila, entonces, la mitad: alrededor de ±8 %. Es lo que muestra el simulador en el escenario #base (±8,3 %).</p>
+</div>
+<p>El diseño es un compromiso. Más energía almacenada significa menos rizado, pero condensadores más grandes, caros y pesados, y en un MMC los condensadores ocupan buena parte del volumen de la válvula. Menos energía significa más rizado: los submódulos deben soportar tensiones pico mayores, lo que obliga a más submódulos o semiconductores de más tensión. Los valores típicos en HVDC están entre 30 y 40 kJ/MVA [3].</p>
+<figure>{{fig:f3_19}}<figcaption><b>Figura 3.19.</b> <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/mmc.html#poca-energia">Escenario #poca-energia</a>, con 15 kJ/MVA: el rizado pasa a cerca de ±21 %.</figcaption></figure>

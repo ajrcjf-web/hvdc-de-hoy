@@ -1,0 +1,141 @@
+
+<h3>3.9 El control en cascada</h3>
+<p>Hasta aquí vimos los niveles de abajo: cuántos submódulos insertar y cuáles. ¿Quién decide la tensión de referencia de cada rama? Una jerarquía de controles anidados, cada uno más rápido que el de arriba (figura 3.20).</p>
+<figure>{{fig:f3_20}}<figcaption><b>Figura 3.20.</b> Estructura típica del control de un MMC, con los tiempos característicos de cada nivel. Elaboración propia a partir de [2], [3] y [4].</figcaption></figure>
+
+<h4>Ejes que giran con la red</h4>
+<p>Controlar directamente tres corrientes senoidales es incómodo: los reguladores PI clásicos no siguen bien una referencia que oscila a 50 Hz. El truco, heredado del control de máquinas eléctricas, es mirar las corrientes desde unos ejes que giran sincronizados con la tensión de la red. En esos ejes, llamados <b>d</b> (directo) y <b>q</b> (en cuadratura), las tres senoides de régimen se convierten en dos valores constantes (figura 3.21). La transformación se llama de Park y necesita conocer el ángulo de la red en cada instante.</p>
+<figure>{{fig:f3_21}}<figcaption><b>Figura 3.21.</b> De tres senoides a dos constantes. Si el eje d se alinea con la tensión de la red, i<sub>d</sub> transporta la potencia activa e i<sub>q</sub> la reactiva.</figcaption></figure>
+<p>Si se alinea el eje d con la tensión de la red (de modo que v<sub>q</sub> = 0), las potencias quedan separadas de forma muy simple:</p>
+<div class="eq key"><span class="m">P = (3/2) · v<sub>d</sub> · i<sub>d</sub>      Q = −(3/2) · v<sub>d</sub> · i<sub>q</sub></span><span class="k">(3.7)</span></div>
+<p>con v<sub>d</sub> igual al pico de la tensión de fase. Controlar P es controlar i<sub>d</sub>; controlar Q es controlar i<sub>q</sub>. (El signo de Q depende de la convención; aquí, i<sub>q</sub> negativa entrega reactiva a la red.)</p>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>Si del lado de red del transformador hay 400 kV entre fases, el pico de la tensión de fase es v<sub>d</sub> = 400·√2/√3 = 326,6 kV. Para entregar 1000 MW con Q = 0 hace falta i<sub>d</sub> = 2·1000 / (3·326,6) = 2,04 kA e i<sub>q</sub> = 0. Para entregar además 300 Mvar, i<sub>q</sub> = −2·300 / (3·326,6) = −0,61 kA.</p>
+</div>
+
+<h4>El PLL</h4>
+<p>El ángulo de la red lo estima un <b>lazo de enganche de fase</b> (PLL, <i>Phase-Locked Loop</i>): un pequeño regulador que ajusta su ángulo hasta que la componente v<sub>q</sub> de la tensión medida se anula. Es la referencia de tiempo de todo el control. En redes fuertes funciona sin problemas; en redes débiles, donde la propia corriente del convertidor deforma la tensión que el PLL intenta seguir, puede volverse inestable. Esta es una de las razones del interés por el control formador de red (sección 3.10).</p>
+
+<h4>El lazo interno de corriente <i>(inner current control loop)</i></h4>
+<p>Entre la tensión que fabrica el convertidor (e<sub>d</sub>, e<sub>q</sub>) y la de la red (v<sub>d</sub>, v<sub>q</sub>) está la inductancia L del transformador y de media rama. En ejes dq, su ecuación tiene un término cruzado ωL que acopla los dos ejes:</p>
+<div class="eq"><span class="m">e<sub>d</sub> = v<sub>d</sub> + R·i<sub>d</sub> + L·di<sub>d</sub>/dt − ωL·i<sub>q</sub>      e<sub>q</sub> = v<sub>q</sub> + R·i<sub>q</sub> + L·di<sub>q</sub>/dt + ωL·i<sub>d</sub></span><span class="k">(3.8)</span></div>
+<p>El control interno mide i<sub>d</sub> e i<sub>q</sub>, los compara con sus referencias y calcula e<sub>d</sub>* y e<sub>q</sub>* con dos reguladores PI, sumando la tensión de red medida y restando los términos cruzados (desacoplamiento, <i>decoupling</i>). Responde en alrededor de un milisegundo. Al limitar sus referencias, limita la corriente del convertidor: es lo que protege a los IGBT durante una falla en la red AC.</p>
+
+<h4>Los lazos externos <i>(outer control loops)</i></h4>
+<p>Los lazos externos generan las referencias de corriente. Por el eje d se controla <b>la potencia activa o la tensión DC</b>: en un enlace punto a punto, una estación regula la tensión DC y la otra la potencia, igual que el reparto de roles del LCC que muestra el <a href="https://ajrcjf-web.github.io/hvdc-control-roles-simulator/">simulador de roles de control</a>; en una red multiterminal, se usa estación maestra o droop (capítulo 2). Por el eje q se controla <b>la potencia reactiva o la tensión AC</b> del punto de conexión.</p>
+
+<h4>El control de energía y de corriente circulante <i>(energy balancing control)</i></h4>
+<p>En paralelo a todo esto, un control propio del MMC vigila la energía guardada en las ramas. Tiene dos tareas: mantener la energía total en su valor nominal, ajustando la componente continua de i<sub>c</sub>, y repartirla por igual entre la rama superior y la inferior, agregando a i<sub>c</sub> una pequeña componente de 50 Hz que traslada energía de una a otra. Todo lo demás de i<sub>c</sub>, sobre todo el segundo armónico, se suprime (sección 3.5). El resultado de este control es la tensión común v<sub>c</sub> de las ecuaciones de la figura 3.10.</p>
+
+<h3>3.10 Seguir a la red o formarla</h3>
+<p>El control que acabamos de describir, con PLL y lazo de corriente, se llama <b>grid-following</b> (seguidor de red): el convertidor mide la red, se sincroniza con ella y le inyecta las corrientes que se le piden. Es, en esencia, una fuente de corriente. Funciona muy bien mientras haya una red fuerte que fije la tensión y la frecuencia.</p>
+<figure>{{fig:f3_22}}<figcaption><b>Figura 3.22.</b> Las dos filosofías de control. El seguidor de red necesita una red que ya exista; el formador de red puede crearla. Elaboración propia a partir de [11].</figcaption></figure>
+<p>A medida que los generadores síncronos se retiran y la red queda dominada por convertidores, aparecen sus límites: con redes débiles el PLL se vuelve inestable, y un convertidor seguidor no aporta por sí mismo inercia ni sostiene la tensión en los primeros milisegundos de una falla. El control <b>grid-forming</b> (formador de red) da vuelta el enfoque: el convertidor se comporta como una fuente de tensión detrás de una impedancia, con su propio ángulo y su propia frecuencia, que ajusta según la potencia que entrega, de manera parecida al estatismo de una máquina síncrona. Ante un cambio en la red responde de inmediato, sin esperar a medirlo, y puede formar una isla.</p>
+<p>Los VSC para HVDC hacen esto desde el principio cuando alimentan una red pasiva: en un parque eólico marino, la estación de la plataforma fija la tensión y la frecuencia que siguen los aerogeneradores. Lo nuevo es pedir ese comportamiento también cuando el convertidor está conectado a una red grande. En la red de Caithness–Moray–Shetland, por ejemplo, la estación de Spittal opera con control formador de red para estabilizar la red de Caithness, mientras Kergord fija la frecuencia y la tensión del parque de Shetland [12]. La capacidad de arranque en negro, como la del Trans Bay Cable para San Francisco, es otra aplicación de la misma idea [13].</p>
+
+<h3>3.11 Arranque: precarga y desbloqueo</h3>
+<p>Un MMC recién construido tiene sus condensadores descargados. Para que los IGBT puedan conmutar, sus placas de control necesitan energía, y la toman del propio condensador del submódulo. ¿Cómo se carga entonces un convertidor que necesita estar cargado para funcionar? En etapas:</p>
+<ul>
+<li><b>Energización con resistencias de precarga</b> <i>(pre-insertion resistors)</i><b>.</b> Se cierra el interruptor AC con resistencias en serie que limitan la corriente de conexión. Con todos los IGBT bloqueados, los diodos de los submódulos forman un rectificador y los condensadores se cargan de forma no controlada.</li>
+<li><b>Carga no controlada</b> <i>(uncontrolled charging)</i><b>.</b> La carga llega hasta que la suma de tensiones de una rama iguala el pico de la tensión entre fases del lado de válvulas: √2·V<sub>LL</sub>. En la estación de ejemplo, √2·333 ≈ 471 kV, frente a los 640 kV nominales: los condensadores quedan alrededor del 74 % de su tensión.</li>
+<li><b>Puenteo de las resistencias.</b> Cuando la corriente de carga cae, un interruptor o seccionador puentea las resistencias.</li>
+<li><b>Desbloqueo</b> <i>(deblocking)</i> <b>y carga activa</b> <i>(active charging)</i><b>.</b> Las placas de control ya tienen energía. Se desbloquean los IGBT y el control lleva los condensadores hasta su tensión nominal, puenteando por turnos parte de los submódulos para que los demás se sigan cargando.</li>
+<li><b>Operación.</b> Con la tensión DC nominal, la estación puede operar como STATCOM (solo reactiva), energizar la línea DC y, cuando la otra estación también está lista, transferir potencia con una rampa.</li>
+</ul>
+<p>Si la tensión DC la impone otra estación ya en servicio, la precarga también puede hacerse desde el lado DC. Y en un parque eólico marino, la plataforma se energiza desde tierra a través del cable DC, porque del lado del mar no hay ninguna fuente.</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Cada etapa de la secuencia anterior es también una etapa de pruebas. Una secuencia típica incluye: pruebas de baja tensión de los submódulos y de la comunicación con el control de válvulas; energización del transformador y precarga del convertidor con la línea DC abierta; desbloqueo en modo STATCOM y ensayos de control de reactiva y de tensión AC; prueba de línea abierta <i>(open line test, OLT)</i> (energizar la línea DC sin transferir potencia); primera transferencia de potencia a bajo nivel; escalones y rampas de potencia y de tensión; ensayos de disparo y de cambio de modo; y, finalmente, ensayos de sistema con la red. Muchos de esos ensayos se ensayan antes en el laboratorio con el control real conectado a un simulador en tiempo real.</p>
+</div>
+
+<h3>3.12 Fallas</h3>
+
+<h4>Fallas en la red AC</h4>
+<p>Ante un hueco de tensión <i>(voltage dip)</i> en la red AC, el VSC no tiene el problema de la falla de conmutación del LCC. El lazo interno limita la corriente, y el control prioriza la corriente reactiva para sostener la tensión, como piden los códigos de red <i>(grid codes, fault ride-through)</i>. La potencia activa que no puede entregarse durante el hueco tiene que ir a algún lado: la estación del otro extremo la reduce, y lo que no alcanza a reducirse a tiempo sube la tensión DC. Por eso los enlaces de eólica marina suelen tener un <b>chopper</b> DC, una resistencia controlada por IGBT que disipa el exceso durante la falla.</p>
+
+<h4>Fallas en el lado DC</h4>
+<p>Un cortocircuito entre polos o de polo a tierra es el caso difícil. Los condensadores de todas las ramas descargan sobre la falla a través de los reactores de rama, y la corriente sube varios kiloamperios por milisegundo. El control detecta la sobrecorriente y bloquea los IGBT en fracciones de milisegundo. Lo que pasa después depende del submódulo (figura 3.23).</p>
+<ul>
+<li><b>Medio puente</b>: al bloquear, los condensadores dejan de descargarse, pero los diodos de las ramas forman un rectificador trifásico no controlado y la red AC sigue alimentando la falla. La corriente solo se interrumpe al abrir el interruptor AC, que tarda varios ciclos, o con interruptores DC. Los diodos deben soportar esa corriente: muchos submódulos de medio puente incluyen un tiristor de protección <i>(protective thyristor)</i> en paralelo con el diodo inferior que se dispara durante la falla.</li>
+<li><b>Puente completo</b>: al bloquear, cada submódulo opone la tensión de su condensador en ambos sentidos. La suma de tensiones de las ramas supera la tensión AC y la corriente se extingue en pocos milisegundos, sin abrir nada. El convertidor puede incluso operar con tensión DC reducida o negativa para desionizar el arco y volver a transmitir [13].</li>
+</ul>
+<figure>{{fig:f3_23}}<figcaption><b>Figura 3.23.</b> Circuito de un MMC con los IGBT bloqueados durante una falla DC entre polos, con submódulos de medio puente y de puente completo. Elaboración propia a partir de [3] y [13].</figcaption></figure>
+<figure>{{fig:f3_24}}<figcaption><b>Figura 3.24.</b> Panel inferior del simulador: diagrama P–Q de la estación y corriente DC ilustrativa tras un cortocircuito entre polos con submódulos de medio puente y de puente completo.</figcaption></figure>
+
+<h3>3.13 Pérdidas y redundancia</h3>
+<p>Las pérdidas de un MMC de medio puente rondan el 1 % de la potencia por estación, con valores publicados entre 0,8 y 1,1 % según el diseño. La mayor parte son pérdidas de <b>conducción</b> en los IGBT y diodos, porque la corriente de rama siempre atraviesa un semiconductor por submódulo, insertado o puenteado. Las pérdidas de <b>conmutación</b> son pequeñas gracias a la modulación por nivel más cercano: cada submódulo conmuta pocas veces por ciclo. Se suman las pérdidas del transformador, los reactores, el sistema de refrigeración y los servicios auxiliares. La norma IEC 62751 define cómo calcularlas y verificarlas [9]. Un MMC de puente completo, con dos semiconductores en el camino de la corriente, tiene pérdidas de conducción cercanas al doble.</p>
+<p>Con cientos de submódulos por rama, alguno va a fallar durante la vida de la estación. El MMC lo admite por diseño: cada rama tiene entre un 5 y un 10 % de <b>submódulos redundantes</b> <i>(redundant submodules)</i>. Si un submódulo falla, su elemento de bypass lo cortocircuita de forma permanente y los demás se reparten su tensión: cada uno opera un poco más arriba, pero la estación sigue en servicio hasta la próxima parada programada, cuando se reemplazan los fallados. La disponibilidad de una estación MMC depende en buena medida de esa redundancia y de la fiabilidad del bypass.</p>
+
+<h3>3.14 Resumen</h3>
+<ul>
+<li>Un MMC se construye por niveles: chips IGBT en módulos, módulos en submódulos, submódulos en módulos de válvula, módulos en torres y torres en una sala por polo. Un bipolo de ±525 kV y 2000 MW tiene unos 3100 submódulos por estación.</li>
+<li>El submódulo de medio puente puede estar insertado (aporta v<sub>C</sub>), puenteado (0) o bloqueado. Un condensador insertado se carga o se descarga según el sentido de la corriente de su rama.</li>
+<li>N submódulos en serie con un reactor forman una rama, cuya tensión sube y baja en escalones de V<sub>SM</sub>.</li>
+<li>Cada fase tiene dos ramas. Se cumplen v<sub>u</sub> + v<sub>l</sub> ≈ V<sub>DC</sub> y e = (v<sub>l</sub> − v<sub>u</sub>)/2: la suma de submódulos insertados es casi constante y lo que cambia es el reparto.</li>
+<li>Las corrientes de rama son i = I<sub>DC</sub>/3 ± i<sub>AC</sub>/2 + i<sub>circ</sub>. La corriente circulante, sobre todo de 100 Hz, no sale del convertidor pero aumenta las pérdidas: el control la suprime.</li>
+<li>La modulación decide cuántos submódulos insertar (nivel más cercano, N + 1 niveles); el balance decide cuáles, según sus tensiones y el sentido de la corriente.</li>
+<li>Los condensadores guardan típicamente 30–40 kJ/MVA; su tensión oscila típicamente menos de ±10 % (±8 % en el ejemplo). ΔV/V ≈ ½·ΔW/W.</li>
+<li>El control es una cascada: lazos externos (P, V<sub>DC</sub>, Q, V<sub>AC</sub>), lazo interno de corriente en ejes dq con PLL, control de energía y corriente circulante, modulación y balance. El control formador de red reemplaza el PLL por una fuente de tensión con ángulo propio.</li>
+<li>Las pérdidas de un MMC de medio puente rondan el 1 % por estación, sobre todo de conducción. Entre 5 y 10 % de submódulos redundantes por rama permiten seguir operando cuando alguno falla.</li>
+<li>El arranque pasa por precarga con resistencias, carga no controlada hasta √2·V<sub>LL</sub> y carga activa. Ante una falla DC, el medio puente necesita un interruptor; el puente completo la extingue solo.</li>
+</ul>
+
+<h3>3.15 Preguntas</h3>
+<ol class="ex">
+<li>Un submódulo está insertado y la corriente de su rama es negativa. ¿Su condensador se carga o se descarga? ¿Y si estuviera puenteado?</li>
+<li>En la estación de ejemplo con N = 320, ¿cuántos submódulos están insertados en cada rama cuando e = −100 kV?</li>
+<li>A 600 MW, ¿cuánto vale la componente continua de la corriente de cada rama?</li>
+<li>¿Por qué la corriente circulante no se ve ni desde la red AC ni desde la línea DC? ¿Por qué igual conviene suprimirla?</li>
+<li>¿Qué diferencia hay entre lo que decide la modulación y lo que decide el balance?</li>
+<li>Si la corriente de una rama es positiva, ¿qué submódulos conviene insertar y por qué?</li>
+<li>Una estación de 1200 MVA se diseña con 40 kJ/MVA. ¿Cuánta energía guarda cada rama? Si la energía de una rama oscila ±1 MJ, ¿cuál es el rizado aproximado de tensión?</li>
+<li>Con v<sub>d</sub> = 326,6 kV, ¿qué i<sub>d</sub> hace falta para transmitir 500 MW?</li>
+<li>¿Por qué un convertidor grid-following puede tener problemas en una red débil?</li>
+<li>¿Por qué la carga no controlada de la precarga no alcanza la tensión DC nominal?</li>
+<li>¿Qué hace un MMC de medio puente después de bloquear sus IGBT ante una falla DC, y por qué la corriente no se extingue?</li>
+<li>En un bipolo de ±400 kV con submódulos de 2 kV y 10 % de redundancia, ¿cuántos submódulos tiene cada rama y cuántos la estación?</li>
+<li>¿Por qué se prefieren las válvulas suspendidas en zonas sísmicas?</li>
+<li>¿Qué diferencia hay entre un "submódulo" de un press-pack y un submódulo del MMC?</li>
+</ol>
+
+<h4>Respuestas breves</h4>
+<ol class="ex small">
+<li>Se descarga: la corriente sale por el IGBT superior tomando carga del condensador. Puenteado, el condensador no cambia.</li>
+<li>Rama superior: 320 + 100 = 420 kV, unos 210 submódulos. Rama inferior: 320 − 100 = 220 kV, unos 110. Suman 320.</li>
+<li>I<sub>DC</sub> = 600/640 = 0,94 kA; cada rama lleva 0,31 kA de componente continua.</li>
+<li>Porque recorre las dos ramas de una fase en el mismo sentido y se cierra por las otras fases: no pasa por el nodo AC ni sale al lado DC. Conviene suprimirla porque aumenta la corriente eficaz de las ramas, las pérdidas y el rizado de los condensadores.</li>
+<li>La modulación decide cuántos submódulos insertar en cada rama para obtener la tensión de referencia; el balance decide cuáles, para que todos los condensadores mantengan la misma tensión.</li>
+<li>Los más descargados: con corriente positiva, los insertados se cargan, así que se aprovecha para cargar a los que más lo necesitan.</li>
+<li>1200 · 40 = 48 MJ en total, 8 MJ por rama. ±1 MJ es ±12,5 % de energía: unos ±6 % de tensión.</li>
+<li>i<sub>d</sub> = 2·500 / (3·326,6) = 1,02 kA.</li>
+<li>Porque su PLL y su lazo de corriente suponen una tensión de red firme; en una red débil, la propia corriente del convertidor modifica esa tensión y los lazos pueden interactuar e inestabilizarse.</li>
+<li>Porque los diodos solo cargan los condensadores hasta el pico de la tensión AC entre fases, √2·V<sub>LL</sub>, que con m &lt; 1 es menor que V<sub>DC</sub>. El resto lo hace la carga activa, ya con los IGBT desbloqueados.</li>
+<li>Los diodos de las ramas siguen conduciendo y forman un rectificador trifásico: la red AC alimenta la falla. Hay que abrir el interruptor AC o usar interruptores DC.</li>
+<li>400/2 = 200 submódulos, más 10 %: 220 por rama. Seis ramas por polo y dos polos: 12 · 220 = 2640 submódulos por estación.</li>
+<li>Porque la torre colgada se comporta como un péndulo: se mueve con el sismo sin someter los aisladores a los esfuerzos de flexión que sufriría una torre apoyada.</li>
+<li>El primero es un grupo de chips IGBT dentro de un encapsulado press-pack; el segundo es la celda del MMC, con dos posiciones de IGBT, un condensador, un bypass y su control.</li>
+</ol>
+
+<h3>3.16 Fuentes</h3>
+<p class="small">Las figuras son de elaboración propia. Los valores de la estación de ejemplo son típicos e ilustrativos, no de un proyecto concreto.</p>
+<ol class="ex small">
+<li>A. Lesnicar, R. Marquardt, "An innovative modular multilevel converter topology suitable for a wide power range",<i> IEEE PowerTech</i>, Bologna, 2003.</li>
+<li>S. Debnath, J. Qin, B. Bahrani, M. Saeedifard, P. Barbosa, "Operation, control, and applications of the modular multilevel converter: a review", <i>IEEE Transactions on Power Electronics</i>, vol. 30, n.º 1, 2015.</li>
+<li>K. Sharifabadi, L. Harnefors, H.-P. Nee, S. Norrga, R. Teodorescu, <i>Design, Control and Application of Modular Multilevel Converters for HVDC Transmission Systems</i>, Wiley-IEEE Press, 2016.</li>
+<li>A. Yazdani, R. Iravani, <i>Voltage-Sourced Converters in Power Systems: Modeling, Control, and Applications</i>, Wiley-IEEE Press, 2010.</li>
+<li>Q. Tu, Z. Xu, L. Xu, "Reduced switching-frequency modulation and circulating current suppression for modular multilevel converters", <i>IEEE Transactions on Power Delivery</i>, vol. 26, n.º 3, 2011.</li>
+<li>A. Antonopoulos, L. Ängquist, H.-P. Nee, "On dynamics and voltage control of the modular multilevel converter", <i>European Conference on Power Electronics and Applications (EPE)</i>, 2009.</li>
+<li>CIGRE WG B4.57, <i>Guide for the Development of Models for HVDC Converters in a HVDC Grid</i>, Technical Brochure 604, 2014.</li>
+<li>CIGRE WG B4.48, <i>Components Testing of VSC System for HVDC Applications</i>, Technical Brochure 447, 2011.</li>
+<li>IEC 62751-1 y 62751-2, <i>Power losses in voltage sourced converter (VSC) valves for HVDC systems</i>; IEC 62501, <i>VSC valves for HVDC power transmission – Electrical testing</i>.</li>
+<li>B. Jacobson, P. Karlsson, G. Asplund, L. Harnefors, T. Jonsson, "VSC-HVDC transmission with cascaded two-level converters", CIGRE Session 2010, B4-110.</li>
+<li>ENTSO-E, <i>High Penetration of Power Electronic Interfaced Power Sources (HPoPEIPS)</i>, documento guía para la implementación de los códigos de red de conexión, 2017.</li>
+<li>Hitachi Energy, "Caithness Moray Shetland: the first multi-terminal HVDC VSC interconnection in Europe", caso de cliente.</li>
+<li>Siemens Energy, "HVDC PLUS", página de producto: Trans Bay Cable y arranque en negro; topologías de medio puente y de puente completo y despeje de fallas DC en líneas aéreas.</li>
+<li>ABB, "Power device trend for VSC-HVDC application" (StakPak: diseño modular, submódulos estándar y contacto por resorte por chip), seminario técnico, noviembre de 2016.</li>
+<li>"Press pack IGBT for HVDC" (módulos de 3,3 kV / 1,5 kA y press-pack de 4,5 kV / 1,5 kA en VSC chinos), capítulo de libro, IntechOpen, 2018.</li>
+<li>Hitachi Energy, "Next generation 4.5 kV IGBT StakPak module and FRD for 8 GW HVDC application", <i>PCIM Asia</i>, 2024.</li>
+<li>A. Mehraban et al., evaluación de conversión de estaciones LCC (disposición suspendida o apoyada de válvulas, válvulas dobles y cuádruples), CIGRE US National Committee, Grid of the Future, 2017.</li>
+<li>E. Kontos, "Multilevel Modular Converters (MMC)", presentación, TU Delft (reactores de rama de núcleo de aire en sala separada).</li>
+</ol>
+<p class="small">Simuladores: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/mmc.html">mmc</a> · <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/topologias.html">topologias</a> · <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/multiterminal.html">multiterminal</a> · <a href="https://ajrcjf-web.github.io/hvdc-lcc-vs-vsc-simulator/">hvdc-lcc-vs-vsc-simulator</a> · <a href="https://ajrcjf-web.github.io/hvdc-control-roles-simulator/">hvdc-control-roles-simulator</a>.</p>
+</section>

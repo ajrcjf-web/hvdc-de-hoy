@@ -1,0 +1,41 @@
+<section class="cover">
+  <div class="top">
+    <div class="k">Capítulo 7 · Transmisión HVDC</div>
+    <h1>Fallas y protecciones en HVDC</h1>
+    <div class="f" style="font-size:15.0pt">falla → medición → función → acción</div>
+    <p class="sub">Qué pasa en una estación VSC cuando algo falla en la red AC, en el cable o dentro del convertidor; qué protecciones lo detectan, en cuánto tiempo y qué ordenan; cómo se coordinan con la red y entre sí; cómo se analiza un disparo y cómo se prueban las protecciones en el commissioning.</p>
+  </div>
+  <div class="au">ing. Angel Rojas<span>Diciembre de 2026</span></div>
+</section>
+
+<section class="chap" style="break-before:page">
+<h2 class="ct" style="font-size:16pt">Contenido</h2>
+<ul class="toc">
+<li class="s">7.1 &nbsp;&nbsp;Por qué la protección HVDC es distinta</li>
+<li class="s">7.2 &nbsp;&nbsp;Zonas de protección del bipolo</li>
+<li class="s">7.3 &nbsp;&nbsp;Fallas en la red AC</li>
+<li class="s">7.4 &nbsp;&nbsp;Fallas en el lado DC</li>
+<li class="s">7.5 &nbsp;&nbsp;Fallas internas</li>
+<li class="s">7.6 &nbsp;&nbsp;Funciones de protección por zona</li>
+<li class="s">7.7 &nbsp;&nbsp;La escalera de acciones</li>
+<li class="s">7.8 &nbsp;&nbsp;Confiabilidad y seguridad</li>
+<li class="s">7.9 &nbsp;&nbsp;Coordinación de tiempos con la red AC</li>
+<li class="s">7.10 Sobretensiones vistas desde la protección</li>
+<li class="s">7.11 Eólica marina: el chopper en las fallas</li>
+<li class="s">7.12 Redes multiterminal</li>
+<li class="s">7.13 Análisis de un disparo</li>
+<li class="s">7.14 Qué se prueba de todo esto</li>
+<li class="s">7.15 Resumen</li>
+<li class="s">7.16 Preguntas</li>
+<li class="s">7.17 Fuentes</li>
+</ul>
+<div class="box sim"><span class="t">Simulador de este capítulo</span>
+<p>Propio de este capítulo: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/fallas.html">Fallas y protecciones</a>. Permite elegir dónde y qué falla, ver las formas de onda, qué protecciones arrancan y disparan, la secuencia de acciones y la lista de eventos; comparar el submódulo de medio puente con el de puente completo, variar el reactor de rama y el retardo de detección, y simular la falla de una medición con votación 2 de 3. Escenarios directos: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/fallas.html#cable">falla en el cable</a>,<a href="https://ajrcjf-web.github.io/hvdc-de-hoy/fallas.html#puente-completo"> puente completo</a>, <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/fallas.html#red-ac">falla en la red AC</a>, <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/fallas.html#votacion">votación con una medición fallada</a>.</p>
+<p>Se citan como apoyo: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/mmc.html">el MMC por dentro</a> (capítulo 3), <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/hmi.html">HMI de un enlace bipolar</a> (capítulo 5) y<a href="https://ajrcjf-web.github.io/hvdc-de-hoy/pq.html"> modos y límites P–Q</a> (capítulo 6).</p>
+</div>
+<div class="box key2"><span class="t">Hilo conductor</span>
+<p>Seguimos con el <b>bipolo de ±525 kV y 2000 MW con retorno metálico</b>: dos estaciones, A y B, unidas por un cable, conectadas a redes de 400 kV, con un MMC de medio puente de 1000 MW por polo. La corriente nominal de cada polo es 1000 MW / 525 kV ≈ 1,9 kA. En el capítulo 5 vimos la lista de eventos de un disparo del polo 1; aquí vemos qué protecciones produjeron esa lista y por qué.</p>
+</div>
+<div class="box key2"><span class="t">Qué hay y qué no hay en este capítulo</span>
+<p>El comportamiento del MMC ante fallas, y la diferencia entre medio puente y puente completo, están en el capítulo 3 (sección 3.12). El chopper DC, los interruptores DC, el cable con su localizador de fallas y los TC de protección, en el capítulo 4. La arquitectura de la protección (zonas, sistemas en paralelo y caminos de disparo) y la redundancia, en el capítulo 5 (secciones 5.12 y 5.15), y el control durante fallas asimétricas, en el capítulo 6 (sección 6.8). Aquí miramos las fallas desde la protección: qué mide, qué decide y qué ordena. El procedimiento de las fallas provocadas en sitio queda para el capítulo 11.</p>
+</div>

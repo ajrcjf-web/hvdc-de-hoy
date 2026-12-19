@@ -1,0 +1,11 @@
+f10_1 figuras/fig10/10.1.svg.gz 97.3%
+f10_2 figuras/fig10/10.2.svg.gz 95.3%
+f10_3 figuras/fig10/10.3.svg.gz 80.0%
+f10_4 figuras/fig10/10.4.svg.gz 93.3%
+f10_5 figuras/fig10/10.5.svg.gz 98.6%
+f10_6 figuras/fig10/10.6.svg.gz 93.9%
+f10_7 figuras/fig10/10.7.svg.gz 93.9%
+f10_8 figuras/fig10/10.8.svg.gz 93.9%
+f10_9 figuras/fig10/10.9.svg.gz 94.0%
+f10_10 figuras/fig10/10.10.svg.gz 93.9%
+f10_11 figuras/fig10/10.11.svg.gz 83.0%

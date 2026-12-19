@@ -1,0 +1,195 @@
+
+<h3>8.1 Qué es el commissioning y quién participa</h3>
+<p>Un enlace HVDC recién montado es un conjunto de miles de equipos que nunca funcionaron juntos. Cada transformador pasó sus pruebas en fábrica; cada gabinete de control, las suyas; el cable fue ensayado tramo por tramo. Pero nadie vio todavía al convertidor de la estación A entregar 1000 MW a la red de B. El <b>commissioning</b> (puesta en servicio) es el proceso que cierra esa brecha: verificar, en un orden que controla el riesgo, que cada parte está bien instalada, que las partes funcionan juntas y que el sistema completo cumple la especificación conectado a la red real.</p>
+<p>El commissioning tiene tres objetivos, y conviene tenerlos separados porque a veces chocan:</p>
+<ul>
+<li><b>Demostrar.</b> Probar al dueño, con mediciones y registros, que el sistema cumple los requisitos técnicos del contrato y del código de red. Es la parte contractual: sin ella no hay aceptación.</li>
+<li><b>Encontrar y corregir.</b> Descubrir errores de cableado, de ajustes, de señales y de software antes de que los descubra la operación comercial. Es la parte técnica, y la que más tiempo consume.</li>
+<li><b>No dañar.</b> Hacer todo lo anterior sin poner en riesgo a las personas, a los equipos ni a la red a la que el enlace se conecta. Cada prueba se diseña para que, si sale mal, el daño sea acotado.</li>
+</ul>
+<p>Una forma útil de verlo: el commissioning convierte la incertidumbre en evidencia. Al empezar no se sabe si el enlace funciona; al terminar hay un expediente que muestra qué se probó, cómo, con qué resultado y quién lo firmó.</p>
+
+<h4>Quién participa</h4>
+<p>En un proyecto llave en mano típico, el <b>proveedor del sistema HVDC</b> ejecuta las pruebas y el <b>dueño</b> (o su ingeniero) las revisa, las presencia y las acepta. Alrededor de ellos aparecen muchos otros: el proveedor del cable, los operadores de las redes AC de cada lado, a veces un operador de mercado, el desarrollador de un parque eólico, certificadores y autoridades. El TB 697 enumera, entre los que tienen que planificar y cooperar, al personal de proyecto, de sitio y técnico de ambas partes, al contratista del cable o la línea, consultores, dueños y operadores de la red AC, planificación de la operación, centros de control, energía y comercialización [1, cap. 14]. En la sección 8.6 vemos qué hace cada uno.</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>La palabra <i>commissioning</i> se usa con dos alcances. En sentido amplio abarca todas las pruebas, desde la fábrica hasta la operación de prueba. En el TB 697, en cambio, el commissioning empieza con las<i> subsystem tests</i>: las pruebas de equipos en sitio (precommissioning) quedan fuera de su alcance [1, sección 3.3]. Al leer un contrato o un cronograma, conviene preguntar primero cuál de los dos alcances usa.</p>
+</div>
+
+<h3>8.2 El proceso en cuatro partes</h3>
+<p>El TB 697 divide las pruebas de un enlace VSC en cuatro grandes partes [1, sección 3.1]: <b>pruebas de fábrica</b>, <b>precommissioning</b>, <b>subsystem tests</b> (pruebas de subsistemas) y <b>system tests</b> (pruebas de sistema). Conviene conocer las referencias. Las dos clásicas no cubren el VSC: la guía IEEE 1378, actualizada en 2022, se aplica a enlaces LCC [2], e IEC 61975, la norma de pruebas de sistema, excluye los convertidores VSC y los sistemas multiterminal [3]. Para VSC están el TB 697 [1] y la especificación técnica IEC TS 63336, publicada en 2024, que cubre las subsystem tests y las system tests en sitio de un enlace de dos estaciones, con su alcance, procedimientos y criterios de aceptación, y deja fuera las pruebas de fábrica, las pruebas de equipos en sitio, las del electrodo y la operación de prueba [5]. Las normas LCC siguen siendo útiles por analogía, porque la lógica del proceso es la misma. La figura 8.1 muestra las cuatro partes con lo que viene después: las pruebas de aceptación del cliente y de cumplimiento del código de red, y la <i>trial operation</i> (operación de prueba), que termina en la entrega.</p>
+<figure>{{fig:f8_1}}<figcaption><b>Figura 8.1.</b> Las partes del proceso de pruebas de un enlace VSC. Cada parte prueba un nivel más grande del sistema y empieza cuando la anterior terminó para el grupo de equipos que necesita. Las pruebas de aceptación y de código de red se reparten a lo largo del proceso y se completan al final. Elaboración propia a partir de [1].</figcaption></figure>
+
+<h4>Pruebas de fábrica</h4>
+<p>Se hacen antes de enviar los equipos al sitio. Incluyen las pruebas de los equipos de potencia (capítulo 9) y, sobre todo, la prueba del sistema de control y protección completo conectado a un simulador en tiempo real: la FST, FPT o DPT, según el proveedor (capítulo 10). El TB 697 subraya que los errores de hardware y software son más fáciles de encontrar y corregir en fábrica que en sitio, y que corregirlos allí reduce la probabilidad de perturbar la red durante las pruebas de sistema [1, sección 3.2].</p>
+
+<h4>Precommissioning</h4>
+<p>Empieza en el sitio y cubre las <b>pruebas de equipos</b>: pruebas eléctricas, mecánicas y funcionales simples de cada equipo instalado, uno por uno. Lo que se prueba depende del tipo de equipo, no de la aplicación: un interruptor se prueba igual en una estación HVDC que en una subestación AC, y las pruebas las fijan las recomendaciones del fabricante y las normas de cada tipo de equipo [1, sección 3.3]. La tabla 8.1 muestra una lista típica de equipos de una estación VSC con sus pruebas más comunes. Cada proveedor tiene la suya, más larga y con sus propios formularios.</p>
+<table style="font-size:9.0pt;line-height:1.3">
+<tr><th>Equipo</th><th>Pruebas típicas de precommissioning</th></tr>
+<tr><td>Transformador de interfaz</td><td>relación y grupo de conexión, resistencia de devanados, aislación y factor de disipación, corriente de excitación, análisis del aceite, cambiador de tomas, protecciones propias (Buchholz, temperatura, presión)</td></tr>
+<tr><td>Interruptores AC</td><td>tiempos de cierre y apertura y simultaneidad de polos, resistencia de contactos, densidad del SF<sub>6</sub>, mecanismo, bobinas y bloqueos</td></tr>
+<tr><td>Seccionadores y cuchillas de tierra</td><td>operación local, resistencia de contactos, enclavamientos mecánicos, contactos auxiliares</td></tr>
+<tr><td>Transformadores de medida AC (TC y TT)</td><td>relación, polaridad, curva de excitación, aislación, resistencia de los circuitos secundarios</td></tr>
+<tr><td>Mediciones DC (divisores de tensión, transductores de corriente ópticos o electrónicos)</td><td>aislación, presión de gas si corresponde, fibras ópticas, verificación de la cadena de medición</td></tr>
+<tr><td>Pararrayos</td><td>aislación o corriente de fuga, contadores de descargas</td></tr>
+<tr><td>Reactores de rama y reactores DC</td><td>resistencia, inductancia, aislación, conexiones</td></tr>
+<tr><td>Válvulas y submódulos</td><td>inspección mecánica y torque de conexiones, atenuación de las fibras ópticas, prueba de los submódulos con baja tensión, estanqueidad de la refrigeración en las torres</td></tr>
+<tr><td>Refrigeración de válvulas</td><td>prueba de presión, lavado del circuito, conductividad del agua, bombas, intercambiadores y ventiladores, instrumentos</td></tr>
+<tr><td>Equipos DC de maniobra (seccionadores, interruptores, chopper si existe)</td><td>operación, tiempos, resistencia de contactos, aislación</td></tr>
+<tr><td>Cables de potencia, control y fibra óptica de la estación</td><td>aislación, continuidad, atenuación de las fibras</td></tr>
+<tr><td>Servicios auxiliares</td><td>transformadores auxiliares, tableros de media y baja tensión, baterías y cargadores, UPS, grupo electrógeno</td></tr>
+<tr><td>Gabinetes de control y protección</td><td>alimentación, hardware, red de comunicación, versión de software instalada</td></tr>
+<tr><td>Malla de tierra, incendio y climatización</td><td>resistencia y continuidad de la puesta a tierra, detectores y extinción, ventiladores y equipos de aire</td></tr>
+</table>
+<p class="small" style="margin-top:-4pt">Tabla 8.1. Lista típica de equipos de una estación VSC y sus pruebas de precommissioning más comunes. Es orientativa: el alcance real lo fijan el proveedor y las normas de cada equipo. Elaboración propia a partir de [1].</p>
+
+<h4>Subsystem tests</h4>
+<p>Prueban que los equipos de un <b>grupo funcional</b> están bien interconectados y funcionan juntos [1, sección 3.4]. Se verifican señales, valores y lecturas hasta la HMI, se ensayan las secuencias automáticas en seco (sin tensión) y se cargan los ajustes de las protecciones. Una subsystem test solo puede empezar cuando el montaje y las pruebas de equipos de su grupo están completos, el control y la protección del área están instalados como para hacer inyecciones y verificar señales, y los instrumentos de prueba están calibrados [1, cap. 5]. En sitio, los subsistemas se organizan y se prueban <b>por áreas</b> de la estación, cada una con sus responsables, sus planos y su orden en el programa. La tabla 8.2 muestra una agrupación típica, con las pruebas de subsistema de cada área [1, cap. 5; 5, cláusula 5]. A esas áreas se suman dos verificaciones transversales: el cableado de potencia, control y comunicaciones, que se verifica punto a punto contra los planos o la planilla de cables, y las <b>pruebas finales de disparo</b>, que recorren cada camino de disparo antes de la energización.</p>
+<table style="font-size:8.6pt;line-height:1.3">
+<tr><th>Área</th><th>Subsistemas</th><th>Pruebas típicas de subsistema</th></tr>
+<tr><td>Patio AC</td><td>interruptores, seccionadores y cuchillas de tierra, TC y TT, pararrayos, filtros si existen, protecciones AC del punto de conexión</td><td>mando local y remoto, circuitos de disparo, enclavamientos (los de la conexión, acordados con el dueño de la subestación vecina), inyecciones primarias y secundarias, señales hasta la HMI, sintonía de filtros</td></tr>
+<tr><td>Transformador de interfaz</td><td>transformador, cambiador de tomas, refrigeración, protecciones propias y del transformador</td><td>alarmas y disparos de sus protecciones, polaridad y resistencia de lazo de los TC, inyección secundaria, control del cambiador de tomas y de la refrigeración, señales hasta la HMI</td></tr>
+<tr><td>Válvulas</td><td>torres de válvulas, submódulos, control de válvula, reactores de rama</td><td>sistema de fibras ópticas, comunicación entre el control de válvula y los submódulos, pruebas propias del proveedor</td></tr>
+<tr><td>Refrigeración de válvulas (CWC,<i> converter water cooling</i>)</td><td>bombas, intercambiadores o torres de enfriamiento, tratamiento del agua, instrumentos, control de la refrigeración</td><td>arranque y conmutación de bombas, alarmas y disparos de caudal, temperatura, presión y conductividad, control de temperatura, interfaz con el control del convertidor</td></tr>
+<tr><td>Patio DC</td><td>reactor DC, seccionadores y equipos DC de maniobra, divisores de tensión y transductores de corriente DC, pasamuros, chopper si existe</td><td>mando y enclavamientos, inyecciones en las mediciones DC, presión de gas en pasamuros y divisores, señales hasta la HMI</td></tr>
+<tr><td>Servicios auxiliares</td><td>alimentaciones de media y baja tensión, transformadores auxiliares, tableros, baterías y cargadores, UPS, grupo electrógeno</td><td>transferencias automáticas entre alimentaciones, arranque del grupo, autonomía de baterías, alarmas</td></tr>
+<tr><td>Servicios del edificio</td><td>climatización y manejo de aire de la sala de válvulas y de las salas de control, deshumidificación, detección y extinción de incendios, alumbrado, control de accesos</td><td>secuencias de arranque, alarmas, disparos por incendio hacia el control y la protección, interfaz con la HMI</td></tr>
+<tr><td>Control y protección</td><td>controles de estación y de polo, protecciones del convertidor y de polo, red de control, SCADA, telecomunicaciones</td><td>supervisión del sistema, conmutación entre sistemas redundantes, secuencias de arranque y parada en seco, SCADA y mando remoto</td></tr>
+<tr><td>Cable o línea DC</td><td>monitoreo del cable o de la línea, y del electrodo si existe</td><td>señales, alarmas e interfaz con el control</td></tr>
+</table>
+<p class="small" style="margin-top:-4pt">Tabla 8.2. Subsistemas típicos de una estación VSC agrupados por área, con sus pruebas de subsistema. Los nombres de las áreas y su agrupación varían entre proveedores. Elaboración propia a partir de [1, cap. 5; 5].</p>
+
+<h4>System tests</h4>
+<p>Arrancan el enlace y lo prueban en operación, conectado a la red. Siguen la estructura del sistema: empiezan por la unidad más pequeña y menos compleja que puede operar y terminan con el sistema completo [1, sección 3.5]. Es la parte más visible, la de mayor riesgo para la red y la que más coordinación externa exige. La sección 8.4 describe su estructura.</p>
+
+<h4>Aceptación, código de red y operación de prueba</h4>
+<p>Las pruebas de aceptación del cliente son una recopilación de pruebas que demuestran requisitos de la especificación o de la jurisdicción, y se hacen en distintas etapas. Las que no se cubrieron antes se hacen al final de las pruebas de sistema, antes o durante la operación de prueba, según el contrato [1, sección 3.6]. En la operación de prueba el enlace ya lo opera el personal del dueño, como lo usará en servicio comercial. La aceptación suele concluir al terminar ese período. El detalle está en el capítulo 12.</p>
+
+<h3>8.3 Tipos de pruebas y dónde se hace cada una</h3>
+<p>Los nombres de las pruebas confunden porque mezclan tres criterios: <b>qué se prueba</b> (un diseño, un equipo, un grupo, el sistema), <b>dónde</b> (fábrica, laboratorio, sitio) y <b>para qué</b> (calificar un diseño, controlar la fabricación, demostrar la integración). La tabla 8.3 los ordena.</p>
+<table style="font-size:9.0pt;line-height:1.3">
+<tr><th>Prueba</th><th>Qué prueba</th><th>Dónde</th><th>Qué demuestra</th><th>Capítulo</th></tr>
+<tr><td>De tipo <i>(type test)</i></td><td>un ejemplar de un diseño</td><td>fábrica o laboratorio</td><td>que el diseño cumple la norma; no se repite en cada unidad</td><td>9</td></tr>
+<tr><td>De rutina <i>(routine test)</i></td><td>cada unidad fabricada</td><td>fábrica</td><td>que esa unidad se fabricó bien</td><td>9</td></tr>
+<tr><td>De muestra <i>(sample test)</i></td><td>algunas unidades de un lote</td><td>fábrica</td><td>que el lote es homogéneo</td><td>9</td></tr>
+<tr><td>FAT <i>(factory acceptance test)</i></td><td>un equipo o gabinete terminado</td><td>fábrica, con el cliente</td><td>que el equipo cumple su especificación antes del envío</td><td>9</td></tr>
+<tr><td>FST, FPT, DPT</td><td>el control y la protección completos con un simulador en tiempo real</td><td>fábrica del proveedor</td><td>funciones, ajustes y respuesta dinámica antes de conectar a la red real</td><td>10</td></tr>
+<tr><td>Pruebas de equipos (precommissioning)</td><td>cada equipo instalado</td><td>sitio</td><td>que el equipo llegó y se montó bien</td><td>11</td></tr>
+<tr><td>Subsystem tests</td><td>un grupo funcional</td><td>sitio</td><td>interconexión, señales, secuencias y ajustes del grupo</td><td>11</td></tr>
+<tr><td>System tests</td><td>la estación y el enlace en operación</td><td>sitio, con la red</td><td>desempeño del sistema conectado a la red real</td><td>11</td></tr>
+<tr><td>Aceptación y código de red</td><td>requisitos del contrato y de la jurisdicción</td><td>varias etapas</td><td>cumplimiento contractual y regulatorio</td><td>12</td></tr>
+<tr><td>Operación de prueba</td><td>el enlace en uso real</td><td>sitio, operado por el dueño</td><td>que el enlace sirve como se espera durante un período</td><td>12</td></tr>
+</table>
+<p class="small" style="margin-top:-4pt">Tabla 8.3. Tipos de pruebas de un enlace HVDC. Elaboración propia a partir de [1, 2, 3, 5].</p>
+<p>Detrás de la tabla hay una idea simple: cada nivel de prueba confía en el anterior. La subsystem test de una válvula no vuelve a medir la aislación de cada cable de fibra; da por buena la prueba de equipos que ya lo hizo. La figura 8.2 lo muestra como una escalera: cada escalón prueba un conjunto más grande, y no tiene sentido subir uno si el de abajo no está firme.</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Un error típico de planificación es querer adelantar una prueba de sistema porque "el equipo ya está". Si el precommissioning de un grupo no terminó, la prueba de subsistema no tiene base, y la de sistema menos. Lo que se gana en el cronograma se pierde después, cuando una falla de cableado aparece en medio de una prueba con la red. La escalera también funciona al revés: cuando una prueba de sistema falla, la búsqueda baja escalón por escalón hasta encontrar dónde se rompió.</p>
+</div>
+<figure>{{fig:f8_2}}<figcaption><b>Figura 8.2.</b> La escalera de las pruebas: del componente a la red. Cada escalón prueba un conjunto más grande y supone aprobados los escalones de abajo. Las preguntas de la derecha resumen qué demuestra cada uno. Elaboración propia a partir de [1].</figcaption></figure>
+
+<h3>8.4 La estructura de las pruebas de sistema</h3>
+<p>Las pruebas de sistema se agrupan en bloques que se hacen, en general, en un orden fijo. El TB 697 propone la estructura típica de la figura 8.3 [1, tabla 3-1]. El orden sigue un principio: empezar en lo local y terminar en lo global. Primero cada estación por separado, después las dos juntas con el cable, después el enlace completo con sus interfaces externas.</p>
+<figure>{{fig:f8_3}}<figcaption><b>Figura 8.3.</b> Estructura típica de las pruebas de sistema de un enlace VSC, con las pruebas principales de cada bloque. Las de energización y de terminal se hacen en cada estación; las de transmisión, con las dos estaciones y el cable. Elaboración propia a partir de [1, tabla 3-1].</figcaption></figure>
+<ul>
+<li><b>Energización de alta tensión.</b> Pruebas preparatorias propias del proveedor, pruebas finales de disparo (cada camino de disparo, con todo sin tensión), energización del patio AC, del transformador de interfaz y del convertidor bloqueado [1, cap. 7]. Es el momento en que la estación pasa de ser una obra a ser una instalación con tensión (sección 8.9).</li>
+<li><b>Pruebas de terminal.</b> Cada estación conectada a su red AC pero desconectada del cable. Primer desbloqueo, acciones de protección, cambios de modo de control, control de reactiva y de tensión AC: la estación funciona como un STATCOM [1, cap. 8]. Aquí se verifica la mayor parte de los modos y funciones del control.</li>
+<li><b>Pruebas de transmisión</b> (o de extremo a extremo). Empiezan cuando las dos estaciones terminaron sus pruebas de terminal: energización del cable, primera transmisión de potencia, control de potencia activa, reactiva a baja potencia, alta potencia, respuestas al escalón, mando remoto y prueba de calentamiento (<i>heat run</i>) [1, cap. 9]. En un bipolo se hacen primero en monopolar y después en bipolar.</li>
+<li><b>Operación e integración.</b> Cambio del sistema activo al de reserva, cambio de lugar de mando, pérdida de telecomunicación, pérdida de servicios auxiliares, pérdida de equipos redundantes y arranque en negro si corresponde [1, cap. 10].</li>
+<li><b>Calidad de energía e interferencia.</b> Armónicos AC y DC, ruido audible e interferencia [1, cap. 11].</li>
+<li><b>Operación de prueba.</b> Cierra el proceso (capítulo 12).</li>
+</ul>
+<p>¿Por qué ese orden? Porque cada bloque reduce la incertidumbre que necesita el siguiente. El primer desbloqueo se hace sin cable para que, si algo sale mal, solo se vea afectada una estación y su red. La primera transmisión se hace a baja potencia para que un disparo no le quite a la red una cantidad de potencia que no pueda absorber. La prueba de calentamiento va al final porque exige horas a potencia nominal, y eso solo tiene sentido cuando todo lo demás ya funciona.</p>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>En el bipolo de ejemplo, la primera transmisión se hace en un polo, a una potencia baja, por ejemplo 100 MW. Si el polo dispara, la red B pierde 100 MW de golpe: el 5 % de la potencia nominal del enlace. Si la misma prueba se hiciera directamente a 1000 MW, la pérdida sería diez veces mayor y podría exigir una reserva rodante que el operador de red no tiene disponible ese día. Subir la potencia por escalones (100, 250, 500, 750, 1000 MW por polo, valores ilustrativos) permite verificar el control y las protecciones en cada nivel con un riesgo acotado.</p>
+</div>
+
+<h3>8.5 El commissioning dentro del ciclo del proyecto</h3>
+<p>El commissioning ocupa los últimos meses del proyecto, pero se decide mucho antes. La figura 8.4 muestra una línea de tiempo típica. Tres momentos tempranos pesan más que cualquier día de prueba en sitio.</p>
+<figure>{{fig:f8_4}}<figcaption><b>Figura 8.4.</b> El commissioning en la línea de tiempo de un proyecto HVDC. Las duraciones son ilustrativas. La barra de FPT/DPT muestra solo las pruebas formales; el trabajo off-site completo, desde que el software se instala en el hardware, dura de uno a tres años (capítulo 10). La planificación del commissioning empieza al menos un año antes de las pruebas en sitio, y la documentación se pide con hasta doce meses de anticipación. Elaboración propia a partir de [1].</figcaption></figure>
+
+<h4>La especificación</h4>
+<p>Lo que no está en la especificación no se puede exigir en una prueba. Si la especificación pide demostrar el diagrama P–Q completo, alguien tiene que haber previsto cómo se conseguirá la potencia para hacerlo (sección 8.8). Si pide una prueba de falla provocada, alguien tiene que haber previsto la aprobación del operador de red. Las pruebas que el dueño quiere ver tienen que estar escritas, con su criterio de aceptación, antes de la adjudicación.</p>
+
+<h4>La revisión de diseño</h4>
+<p>Durante la ingeniería, el dueño revisa los documentos del proveedor: los estudios, los esquemas unifilares, la arquitectura del control, las listas de señales. Para el commissioning, la revisión de diseño <i>(design review)</i> es la oportunidad de verificar que cada requisito de la especificación tiene una prueba que lo demuestra y una etapa en la que se hará. Es más barato descubrir en un escritorio que un requisito no tiene prueba que descubrirlo en sitio.</p>
+
+<h4>La división entre fábrica y sitio</h4>
+<p>El control y la protección pueden probarse casi por completo en fábrica, con el simulador; en sitio solo se puede hacer un subconjunto, porque no es práctico provocar en una red en servicio toda la gama de condiciones y fallas [1, sección 16.1]. Al revés, hay pruebas que solo pueden hacerse en sitio. El TB 697 enumera qué conviene llevar al sitio [1, sección 16.1]:</p>
+<ul>
+<li>las interfaces del control con sistemas que no estuvieron en la prueba de fábrica: refrigeración de válvulas, comunicaciones remotas, servicios auxiliares, protección contra incendios, climatización;</li>
+<li>la capacidad térmica de los equipos de alta tensión y de la refrigeración;</li>
+<li>el efecto del enlace sobre la red y su entorno: calidad de energía, interferencia, ruido audible;</li>
+<li>las pruebas que pidió el dueño o terceros, incluidas las que deben presenciarse en sitio, como las fallas provocadas;</li>
+<li>la capacidad en régimen permanente: diagrama P–Q, modos de control, potencia activa y reactiva, considerando la energía disponible;</li>
+<li>la validación de los modelos de los estudios: respuestas al escalón, controladores de amortiguamiento;</li>
+<li>los modos especiales: arranque en negro, operación en isla, esquemas de reducción de potencia <i>(run-back)</i> y esquemas especiales de protección.</li>
+</ul>
+<p>El resultado de esa selección es la <b>matriz de pruebas</b> (sección 8.12): la lista de todas las pruebas de sistema que se harán en sitio, que incluye las que no pudieron hacerse en fábrica más un subconjunto de las de fábrica que se repiten conectadas a la red real. La prepara el proveedor junto con el dueño, dentro de la planificación [1, sección 16.1].</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Los resultados de la prueba de fábrica cambian el programa de sitio. Una prueba que en fábrica mostró un comportamiento dudoso pasa a tener atención especial en sitio; una función que se demostró a fondo en el simulador puede no repetirse [1, sección 3.2]. Por eso el responsable del commissioning en sitio debería participar, o al menos leer los informes, de la prueba de fábrica: es donde aprende cómo se comporta el control antes de tenerlo frente a la red real.</p>
+</div>
+
+<h3>8.6 Partes interesadas e interfaces</h3>
+<p>Un enlace HVDC conecta redes, a veces de distintos países o mercados. Cada lado tiene sus reglas, sus operadores y sus prioridades. La figura 8.5 muestra las partes que suelen intervenir en el commissioning y las relaciones principales entre ellas.</p>
+<figure>{{fig:f8_5}}<figcaption><b>Figura 8.5.</b> Partes interesadas en el commissioning de un enlace HVDC. En el centro, el dueño y el proveedor, unidos por el contrato; alrededor, los que ponen condiciones, aportan energía, presencian pruebas o aprueban resultados. Elaboración propia a partir de [1].</figcaption></figure>
+<ul>
+<li><b>El dueño o desarrollador</b> y su <b>ingeniero del dueño</b> (una consultora que lo representa técnicamente): revisan, presencian y aceptan.</li>
+<li><b>El proveedor del sistema HVDC</b>: diseña, prueba, corrige y documenta.</li>
+<li><b>El proveedor del cable o de la línea</b>: entrega el cable probado y participa en su energización y en las pruebas que lo involucran.</li>
+<li><b>Los operadores de las redes AC</b>: fijan las condiciones de conexión, las configuraciones de red para cada prueba y las ventanas en las que se pueden hacer.</li>
+<li><b>El operador de mercado</b>, si el enlace opera dentro de un mercado: programa la energía de prueba.</li>
+<li><b>El desarrollador del parque eólico</b>, si el enlace lo conecta: su commissioning y el del enlace dependen uno del otro.</li>
+<li><b>Certificadores y autoridades</b>: verifican el cumplimiento del código de red y de las normas de seguridad.</li>
+</ul>
+<p>El TB 697 recomienda identificar temprano a las partes externas afectadas y, en algunas jurisdicciones, formar un <b>comité</b>, grupo de trabajo o panel de commissioning con el proveedor, el dueño, el desarrollador y los operadores de red [1, sección 3.7.1]. Entre lo que se intercambia para llegar a acuerdos figuran los datos técnicos del enlace, las maniobras de alta tensión y sus horarios, el diagrama P–Q, el método de prueba, los perfiles de potencia activa y reactiva y los criterios de aceptación.</p>
+
+<h4>Quién hace qué</h4>
+<p>Muchas discusiones en sitio nacen de una responsabilidad que nadie escribió. Una <b>matriz RACI</b> asigna, para cada actividad, quién la ejecuta (<i>Responsible</i>), quién responde por ella y la aprueba (<i>Accountable</i>), a quién se consulta (<i>Consulted</i>) y a quién se informa (<i>Informed</i>). La figura 8.6 muestra un ejemplo para algunas actividades del commissioning. No es una regla: cada contrato la define a su manera. Lo importante es que exista y que todos la conozcan antes de la primera energización.</p>
+<figure>{{fig:f8_6}}<figcaption><b>Figura 8.6.</b> Ejemplo ilustrativo de matriz RACI para actividades del commissioning. R: ejecuta; A: responde y aprueba; C: se consulta; I: se informa. La asignación real depende del contrato y de la jurisdicción. Elaboración propia.</figcaption></figure>
+
+<h3>8.7 Planificación</h3>
+<p>El TB 697 fija los objetivos de la planificación del commissioning [1, sección 14.1.1]: que todas las partes entiendan igual qué pruebas se harán; identificar las restricciones (pruebas que solo se permiten de noche o en ciertos horarios por el riesgo para la red, límites de la red, disponibilidad y costo de la energía); establecer roles y responsabilidades; establecer los canales de comunicación entre centros de control y estaciones; determinar qué estudios hacen falta para conocer el efecto de las pruebas en las redes y las transferencias máximas; producir la documentación y los cronogramas; y acordar cómo se comunicarán día a día el avance y los cambios.</p>
+
+<h4>Cuándo empezar</h4>
+<p>La planificación debería empezar <b>al menos un año antes</b> del commissioning en sitio [1, sección 14.1.2]. Arranca con el programa preliminar del proveedor, que el dueño revisa contra la especificación, y se amplía con los requisitos del proyecto y de los terceros. El comité de commissioning se reúne, según el TB 697, cada dos o tres meses al principio y una vez por mes o más en la etapa final. En la comunicación son muy útiles los diagramas de red que muestran la configuración AC y los flujos esperados antes, durante y después de cada prueba.</p>
+
+<h4>Las dependencias</h4>
+<p>Un programa de commissioning es una red de dependencias. La primera transmisión necesita las pruebas de terminal de las dos estaciones y el cable energizado; la energización del cable necesita que el proveedor del cable haya terminado sus pruebas; la prueba de calentamiento necesita una ventana larga de energía. Las pruebas que, encadenadas, determinan la fecha final forman la <b>ruta crítica</b>: un día de retraso en cualquiera de ellas es un día de retraso en la entrega. Las demás tienen <b>holgura</b>: pueden moverse sin cambiar el final. Saber cuáles son unas y otras es la base para decidir qué hacer cuando algo se atrasa (sección 8.14).</p>
+
+<h4>La flexibilidad</h4>
+<p>Los retrasos durante el commissioning son esperables: configurar la red lleva tiempo, y una prueba que falla hay que analizarla, corregirla y repetirla [1, sección 14.1.3]. El plan tiene que dejar tiempo para cambiar la configuración de la red, reprogramar la energía, avisar a los afectados y obtener las aprobaciones cuando una prueba se mueve. Y tiene que haber un protocolo acordado: quién aprueba un cambio de procedimiento, cómo se difunde un cambio de programa, en cuánto tiempo.</p>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>Supongamos que la primera transmisión del bipolo necesita tres prerrequisitos: las pruebas de terminal de A (terminan el día 20), las de B (día 24) y la energización del cable (día 22). La primera transmisión empieza el día 24: B está en la ruta crítica. El cable tiene dos días de holgura y A, cuatro. Si el proveedor del cable se atrasa tres días, el cable termina el día 25 y pasa a ser el crítico: la primera transmisión se corre al día 25. Un atraso de tres días produce un día de atraso en el final. Si el cable se atrasa un día, el final no cambia. (Fechas ilustrativas.)</p>
+</div>
+
+<h3>8.8 La energía de prueba y la potencia reactiva</h3>
+<p>Para probar un enlace de 2000 MW hay que transmitir 2000 MW. Parece obvio, pero es uno de los problemas más serios del commissioning moderno. La red de un lado tiene que poder entregar esa potencia y la del otro tiene que poder recibirla, a la hora prevista, con la rampa prevista y durante el tiempo que dure la prueba.</p>
+
+<h4>Por qué es difícil</h4>
+<p>El TB 697 dedica a esto una sección entera [1, secciones 3.7.2, 3.7.3 y 16.2.1]. Las causas más comunes:</p>
+<ul>
+<li><b>El mercado.</b> Si el enlace se despacha en un mercado eléctrico, el resultado del despacho del día puede pedir otra potencia u otro sentido que la prueba. Puede no conseguirse energía suficiente durante el tiempo necesario, aunque la red pueda técnicamente transportarla; y una prueba que no alcanza el nivel o que dispara puede tener penalidades.</li>
+<li><b>Las restricciones de red.</b> Límites térmicos de líneas, estabilidad, tensiones altas o bajas si se trata de reactiva, y salidas de servicio programadas o forzadas cerca del enlace.</li>
+<li><b>Esquemas que todavía no están.</b> Si los esquemas especiales de protección o de reducción de potencia no están instalados o probados, la red puede no permitir los flujos necesarios.</li>
+<li><b>Refuerzos atrasados.</b> Obras en la red AC necesarias para el flujo pleno que no terminaron a tiempo.</li>
+<li><b>Seguridad del sistema.</b> Un disparo del enlace durante la prueba puede considerarse un riesgo inaceptable para la red con ciertos flujos previos.</li>
+<li><b>Generación que no está.</b> Si el enlace conecta un parque eólico nuevo, los aerogeneradores se ponen en servicio de forma progresiva, y el viento no se programa.</li>
+</ul>
+<p>Con la reactiva pasa algo parecido. Demostrar los extremos del diagrama P–Q exige que el enlace genere o absorba mucha reactiva; si dispara en ese momento, la red pierde de golpe ese aporte y puede tener problemas de tensión [1, sección 14.4.2]. Lo más difícil es demostrar al mismo tiempo potencia activa alta y reactiva alta: es la combinación con peor consecuencia si hay un disparo.</p>
+
+<h4>Qué se puede hacer</h4>
+<p>El TB 697 propone varias estrategias [1, secciones 14.4.1 y 16.2.1]:</p>
+<ul>
+<li><b>Involucrar temprano</b> a los operadores de red y de mercado para elegir épocas del año y horas del día favorables, y configuraciones de red que reduzcan las limitaciones.</li>
+<li><b>Estudios de planificación de la operación</b>, para saber qué cambios de red hacen falta antes de cada prueba y descubrir los problemas de seguridad con tiempo.</li>
+<li><b>Reprogramar mantenimientos</b> de la red cerca del enlace durante las pruebas de sistema.</li>
+<li><b>Round power</b> (potencia circulante): en un bipolo, cada polo transmite en sentido contrario. Todos los equipos de cada polo trabajan a potencia nominal, pero la red de cada lado solo intercambia la diferencia: las pérdidas. Debe preverse un disparo del otro polo si uno dispara, para no sobrecargar la red, y ese esquema se prueba antes.</li>
+<li><b>Modo STATCOM</b> o reactiva en lugar de activa, para aumentar la corriente en pruebas de alta potencia sin transmitir activa.</li>
+<li><b>Cálculo desde mediciones a menor potencia</b>, que demuestra buena parte de las funciones, aunque no da certeza contra problemas que solo aparecen a potencia alta.</li>
+<li><b>Demostración durante la operación de prueba</b>, aprovechando períodos en que la red permita los flujos, con procedimientos y criterios acordados de antemano.</li>
+<li><b>Ampliar las pruebas de fábrica</b> para cubrir lo que no podrá hacerse en sitio.</li>
+</ul>
+<figure>{{fig:f8_7}}<figcaption><b>Figura 8.7.</b> Izquierda: perfil de potencia de una prueba de calentamiento dentro de una ventana acordada con el operador de red (valores ilustrativos). Derecha: round power en el bipolo; cada polo transmite 1000 MW en sentido contrario y cada red solo intercambia las pérdidas. Elaboración propia a partir de [1].</figcaption></figure>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>En round power, el polo 1 lleva 1000 MW de A a B y el polo 2 lleva 1000 MW de B a A. Si cada estación pierde alrededor del 1 % en conversión y el cable un 1 % (valores ilustrativos), cada polo pierde unos 30 MW entre la entrada y la salida. La red A entrega 1000 MW al polo 1 y recibe 970 MW del polo 2: su intercambio neto es de unos 30 MW. La red B, igual. Con un intercambio de 30 MW por lado se prueban los dos polos a corriente nominal: 1000 MW / 525 kV ≈ 1,9 kA por polo. Lo que no se prueba es el bipolo transmitiendo 2000 MW en un sentido, ni el efecto de ese flujo en las redes.</p>
+</div>

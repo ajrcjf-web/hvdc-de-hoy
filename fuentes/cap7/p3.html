@@ -1,0 +1,134 @@
+
+<h3>7.9 Coordinación de tiempos con la red AC</h3>
+<p>Las protecciones de la estación y las de la red trabajan en escalas de tiempo muy distintas, y tienen que coordinarse para que cada falla la despeje quien corresponde (figura 7.7):</p>
+<ul>
+<li>En <b>microsegundos</b>, el control de válvula protege los IGBT y los submódulos.</li>
+<li>En <b>menos de un milisegundo</b>, la sobrecorriente de rama bloquea el convertidor ante una falla DC.</li>
+<li>En <b>milisegundos</b>, los diferenciales y las protecciones DC deciden si la falla es propia y ordenan el disparo.</li>
+<li>En <b>decenas de milisegundos</b>, los interruptores AC de la estación y las protecciones de la red despejan las fallas AC; el código de red fija un tiempo de despeje de 0,14 a 0,25 s en el perfil de paso a través de fallas [6].</li>
+<li>En <b>segundos</b>, la recuperación de la potencia después de la falla y las protecciones térmicas.</li>
+</ul>
+<figure>{{fig:f7_7}}<figcaption><b>Figura 7.7.</b> Escalas de tiempo de las protecciones de una estación VSC y de la red AC, en escala logarítmica. La protección del convertidor tiene que actuar mucho antes que las de la red ante una falla propia, y no actuar ante una falla de la red que se despeja en el tiempo del perfil de paso a través de fallas. Elaboración propia a partir de [2, 6].</figcaption></figure>
+<p>La coordinación más delicada es la del paso a través de fallas: ante una falla AC cercana, la tensión cae, la corriente de rama puede subir y la tensión DC puede moverse; las protecciones del convertidor tienen que tolerarlo durante todo el tiempo que la red tarda en despejar la falla, porque el código pide seguir conectado [6]. Un ajuste demasiado sensible convierte cada falla de la red en un disparo del enlace, justo cuando la red más lo necesita. Por eso los ajustes de las protecciones del convertidor se verifican en el DPS y en las pruebas off-site con todo el abanico de fallas de la red (capítulo 5, sección 5.16).</p>
+
+<h3>7.10 Sobretensiones vistas desde la protección</h3>
+<p>La coordinación de aislamiento del capítulo 4 elige los pararrayos y las distancias para que ninguna sobretensión dañe los equipos. La protección tiene que convivir con esas sobretensiones y evitar las que ella misma provoca:</p>
+<ul>
+<li><b>Sobretensión DC tras un bloqueo.</b> Si la estación que recibe potencia se bloquea y la otra sigue inyectando, la energía se acumula en el cable y la tensión DC sube. La protección de sobretensión DC de la otra estación la bloquea, y los pararrayos del polo absorben lo que quede. En un parque eólico marino, lo resuelve el chopper (sección 7.11).</li>
+<li><b>Energía en los pararrayos.</b> Los pararrayos tienen una capacidad de energía limitada; una protección que tarda demasiado en bloquear puede hacerles absorber más de lo que soportan. La energía máxima de cada pararrayo es un dato del diseño que se verifica en los estudios.</li>
+<li><b>Sobretensión temporal en el lado AC.</b> Si el convertidor se bloquea mientras entregaba mucha reactiva, la tensión de la barra AC sube de golpe hasta que actúan los controles de la red. La protección de sobretensión AC de la estación y la secuencia de bloqueo tienen que tenerlo en cuenta.</li>
+<li><b>Sobretensiones en el cable.</b> Las ondas viajeras que lanza una falla se reflejan en los extremos del cable y pueden sumarse a la tensión de operación; si los cables de los dos polos van juntos, el acoplamiento entre ellos induce además sobretensiones en el polo sano. Sus valores se calculan en los estudios de coordinación de aislamiento.</li>
+</ul>
+
+<h3>7.11 Eólica marina: el chopper en las fallas</h3>
+<p>En un parque eólico marino conectado por HVDC, el convertidor de la plataforma forma la red del parque y la estación de tierra controla la tensión DC (capítulo 6, sección 6.11). Si ocurre una falla en la red de tierra, la estación de tierra no puede entregar la potencia, pero los aerogeneradores siguen generando: la energía se acumula en el lado DC y la tensión sube en pocos milisegundos [2].</p>
+<p>El <b>chopper DC</b> del capítulo 4 (sección 4.7) resuelve el problema: cuando la tensión DC supera un umbral, sus IGBT conectan resistencias que disipan la potencia que no puede entregarse, y la tensión DC queda controlada mientras dura la falla. Así el parque no se entera de la falla en tierra y la estación cumple el paso a través de fallas [2]. Desde la protección, el chopper agrega sus propias funciones: la protección térmica de las resistencias, que solo pueden disipar la potencia nominal durante unos pocos segundos, y la supervisión de sus IGBT. Si la falla en tierra dura más que lo que el chopper aguanta, el parque tiene que reducir su generación.</p>
+
+<h3>7.12 Redes multiterminal</h3>
+<p>En un enlace punto a punto, cualquier falla en el cable se despeja deteniendo el polo en las dos estaciones (sección 7.4). En una red DC con varias estaciones y cables, esa solución detendría toda la red por una falla en un solo cable. El CIGRE TB 739 describe los requisitos de la protección de redes DC malladas, sus fenómenos de cortocircuito y tres filosofías de despeje: <b>no selectiva, parcialmente selectiva y totalmente selectiva</b> [3]. La figura 7.8 las compara.</p>
+<ul>
+<li><b>No selectiva.</b> Toda la red se detiene: se abren los interruptores AC de todas las estaciones, o se bloquean convertidores de puente completo; después se aísla el cable fallado con seccionadores rápidos y se vuelve a arrancar el resto. Es la más simple, pero la interrupción afecta a toda la red durante decenas o cientos de milisegundos.</li>
+<li><b>Parcialmente selectiva.</b> La red se divide en zonas separadas por interruptores DC; una falla detiene solo su zona, y el resto sigue funcionando.</li>
+<li><b>Totalmente selectiva.</b> Cada cable tiene interruptores DC en sus dos extremos, como una línea AC, y la falla se despeja en pocos milisegundos sin que el resto de la red lo note. Es la más cara y la que exige protecciones más rápidas y selectivas.</li>
+</ul>
+<figure>{{fig:f7_8}}<figcaption><b>Figura 7.8.</b> Tres filosofías de despeje de fallas en una red DC de cuatro estaciones, según lo que queda fuera de servicio ante una falla en un cable (en rojo). Elaboración propia a partir de [3].</figcaption></figure>
+<p>Las redes multiterminal y sus protecciones selectivas todavía son un campo en desarrollo, con pocos proyectos en servicio y un desafío adicional cuando las estaciones son de fabricantes distintos (capítulo 2, sección 2.10). Para el commissioning de un enlace punto a punto, basta saber que las ideas de este capítulo se aplican con más zonas, más interruptores DC y tiempos todavía más cortos.</p>
+
+<h3>7.13 Análisis de un disparo</h3>
+<p>Después de cada disparo, alguien tiene que contestar tres preguntas: qué pasó, si las protecciones actuaron bien y si se puede volver a poner el polo en servicio. Durante el commissioning, ese alguien suele ser el ingeniero de puesta en servicio. La secuencia de trabajo es siempre parecida (figura 7.9). La seguimos con el disparo del polo 1 que vimos en la lista de eventos del capítulo 5 (figura 5.7).</p>
+<figure>{{fig:f7_9}}<figcaption><b>Figura 7.9.</b> Secuencia de análisis de un disparo: de la lista de eventos a la decisión de rearrancar o aislar, pasando por los oscilogramas, la verificación de la actuación y la localización de la falla. Elaboración propia.</figcaption></figure>
+<ol>
+<li><b>La lista de eventos (SER).</b> Primero se busca el <b>primer evento</b> anormal y se lee la secuencia en orden. En el ejemplo: arranque del diferencial DC en dos de los tres sistemas a las 10:21:07,412, disparo por votación 2 de 3 a los 2 ms, bloqueo del convertidor, bloqueo del extremo remoto, apertura del interruptor AC a los 35 ms y apertura del seccionador DC con la corriente ya en cero. El orden es el esperado.</li>
+<li><b>Los oscilogramas (TFR).</b> Se abren los registros de las dos estaciones, sincronizados por GPS, y se mira la corriente y la tensión DC del polo, las corrientes de rama y las tensiones AC. Se identifica el tipo de falla (aquí, polo a tierra: la tensión del polo 1 cae a casi cero y aparece corriente por la tierra) y se miden los tiempos reales: detección, bloqueo, apertura.</li>
+<li><b>La verificación de la actuación.</b> ¿Actuó la protección que debía, en su zona, con sus tiempos? ¿Actuaron los tres sistemas como se esperaba, o uno no arrancó? Si un sistema no arrancó, no es un problema para este disparo, pero es una falla oculta que hay que investigar antes del próximo.</li>
+<li><b>La localización.</b> Si la falla está en el cable, el localizador de fallas (capítulo 4, sección 4.9) estima la distancia a partir de las ondas viajeras; con dos estaciones, se cruzan las dos estimaciones.</li>
+<li><b>La decisión.</b> Una falla de polo a tierra en un cable es casi siempre permanente: el polo 1 queda aislado y el polo 2 sigue en operación monopolar mientras se repara. En una línea aérea, con una falla transitoria, el polo puede rearrancar.</li>
+<li><b>El informe.</b> Qué pasó, cómo actuaron las protecciones, qué se encontró y qué se hizo, con los registros adjuntos. Durante el commissioning, todo disparo, aunque sea esperado, merece su informe.</li>
+</ol>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Conviene preparar antes de las pruebas, para cada prueba de disparo, la lista de eventos esperada: qué funciones tienen que arrancar, en qué orden y con qué tiempos. Comparar la lista real con la esperada es la forma más rápida de detectar un camino de disparo mal cableado, una señal invertida o un ajuste equivocado.</p>
+</div>
+
+<h3>7.14 Qué se prueba de todo esto</h3>
+<p>La guía IEEE C37.233 distingue cuatro categorías de pruebas de protecciones: de diseño, de commissioning, de mantenimiento de rutina y de evaluación continua del desempeño [4]. En un proyecto HVDC, las protecciones pasan por todas, en lugares distintos:</p>
+<ul>
+<li><b>En fábrica y en el simulador.</b> Las protecciones del convertidor y del polo se prueban con el simulador en tiempo real en las pruebas off-site, con todas las fallas que en sitio no se pueden provocar: fallas DC en distintos puntos del cable, fallas internas, fallas AC con distintos tipos y duraciones (capítulo 5, sección 5.16). Las protecciones AC de terceros se prueban en la fábrica de su proveedor.</li>
+<li><b>Inyección secundaria en sitio.</b> Con los equipos de prueba de protecciones se inyectan corrientes y tensiones en los secundarios de los TC y TT, o en las entradas de las unidades de medida, para verificar cada función, sus ajustes y sus tiempos, y que cada disparo llega a la bobina correcta.</li>
+<li><b>Verificación de los caminos de disparo.</b> Cada protección, en cada sistema, tiene que abrir el interruptor por su bobina y por su camino, y también a través del control. Se prueba disparando de verdad los interruptores, antes de energizar.</li>
+<li><b>Pruebas finales de disparo.</b> El TB 697 las incluye como el primer paso de las pruebas de energización: con todo listo para llevar tensión, se verifica una vez más que las protecciones abren los interruptores [1].</li>
+<li><b>Actuaciones simuladas desde el control y la protección.</b> Cuando no se puede provocar una falla real, se simula la actuación de una protección desde el propio sistema de control y protección, para demostrar la respuesta del enlace con menos perturbación para la red; el TB 697 da como ejemplo la protección contra descargas en el patio DC, que obliga a detener el convertidor y, en algunos casos, a maniobrar los equipos DC [1].</li>
+<li><b>Fallas provocadas.</b> Una falla real en la red AC o en el cable, cuando las autoridades y el operador de red la autorizan. Es la prueba más completa, porque ejercita las mediciones, la comunicación y las protecciones reales en el ambiente real, y la más difícil de conseguir [1]. El capítulo 11 trata su preparación.</li>
+</ul>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Antes de la primera energización, todas las protecciones tienen que estar probadas, con sus ajustes aprobados cargados, y todos los caminos de disparo verificados. Una protección deshabilitada "para la prueba" es una de las causas clásicas de daños en el commissioning: si hace falta inhibir una función, se registra quién, cuándo y por qué, y se rehabilita antes del siguiente paso.</p>
+</div>
+
+<h3>7.15 Resumen</h3>
+<ul>
+<li>La protección HVDC trabaja en microsegundos y milisegundos, con corriente sin cero, semiconductores frágiles y un aporte limitado a las fallas AC; todo depende de la topología.</li>
+<li>Cada polo del bipolo se divide en seis zonas solapadas (barra AC, transformador, convertidor, polo DC, neutro y retorno, cable), delimitadas por los transformadores de medida.</li>
+<li>Ante fallas en la red AC, el enlace tiene que seguir conectado; las protecciones de la red ven una corriente limitada y controlada, y las de la estación son las de una subestación de transmisión adaptadas al convertidor.</li>
+<li>Una falla DC en un MMC de medio puente pasa por descarga de condensadores, bloqueo, alimentación desde la red por los diodos y apertura del interruptor AC; el puente completo lleva la corriente a cero sin abrir el lado AC. En el bipolo, una falla en un polo saca solo ese polo.</li>
+<li>Las fallas internas (submódulo, rama, lado válvula del transformador, neutro, arco) tienen sus protecciones propias; las mediciones también se supervisan.</li>
+<li>Cada zona tiene sus funciones: diferenciales, sobrecorriente de rama, sobretensión y subtensión DC, protecciones del neutro y del cable, con mediciones locales y remotas.</li>
+<li>Las acciones van de la alarma al aislamiento del polo, en un orden fijo: primero el bloqueo, después el interruptor AC, al final los seccionadores DC.</li>
+<li>La votación 2 de 3 da confiabilidad y seguridad a la vez.</li>
+<li>Las protecciones del convertidor tienen que coordinarse con la red: actuar rápido ante una falla propia y tolerar una falla de la red durante el tiempo del paso a través de fallas.</li>
+<li>Las sobretensiones tras un bloqueo, la energía de los pararrayos y la sobretensión AC forman parte del diseño de la protección; en eólica marina, el chopper absorbe el exceso de energía.</li>
+<li>En redes multiterminal, el despeje puede ser no selectivo, parcialmente selectivo o totalmente selectivo.</li>
+<li>Un disparo se analiza con la lista de eventos, los oscilogramas, la verificación de la actuación y el localizador, antes de decidir.</li>
+<li>Las protecciones se prueban en el simulador, con inyección secundaria, con la verificación de los caminos y las pruebas finales de disparo, con actuaciones simuladas y, cuando se autorizan, con fallas provocadas.</li>
+</ul>
+
+<h3>7.16 Preguntas</h3>
+<ol class="ex">
+<li>¿Por qué la primera protección del convertidor está en el control de válvula y no en un relé?</li>
+<li>¿Qué determina dónde termina una zona de protección y empieza la vecina?</li>
+<li>¿Por qué un relé de distancia de una línea cercana puede ver poca corriente desde la estación durante una falla AC?</li>
+<li>Enumere las cuatro fases de una falla DC cerca de un MMC de medio puente.</li>
+<li>Con 150 mH de inductancia equivalente total y 525 kV, ¿a qué velocidad sube la corriente de falla?</li>
+<li>¿Por qué un convertidor de puente completo puede despejar una falla DC sin abrir el interruptor AC?</li>
+<li>¿Qué pasa con el polo 2 cuando falla el cable del polo 1 en un bipolo con retorno metálico?</li>
+<li>¿Qué hace el control de válvula cuando falla un submódulo, y por qué el convertidor sigue funcionando?</li>
+<li>¿Para qué sirve la restricción en la característica del diferencial de polo?</li>
+<li>¿Por qué el cable necesita protecciones con mediciones locales además del diferencial?</li>
+<li>¿Por qué los seccionadores DC se abren al final de la secuencia de disparo?</li>
+<li>¿Qué diferencia hay entre confiabilidad y seguridad de una protección? ¿Cuál mejora la votación 2 de 3?</li>
+<li>¿Por qué un ajuste demasiado sensible de las protecciones del convertidor es un problema para la red?</li>
+<li>¿Qué hace el chopper durante una falla en la red de tierra de un enlace de eólica marina?</li>
+<li>¿Qué diferencia hay entre el despeje no selectivo y el totalmente selectivo en una red DC?</li>
+<li>¿Cuál es el primer paso al analizar un disparo, y qué se busca en él?</li>
+<li>¿Qué ventaja tienen las fallas provocadas sobre las pruebas en el simulador, según el TB 697?</li>
+</ol>
+
+<h4>Respuestas breves</h4>
+<ol class="ex small">
+<li>Porque los IGBT se destruyen en microsegundos; solo el control de válvula, junto a los submódulos, puede bloquearlos a tiempo.</li>
+<li>La posición de los transformadores de medida que la rodean; las zonas vecinas se solapan en esos puntos.</li>
+<li>Porque el control del convertidor limita su corriente a poco más de la nominal y decide su ángulo, a diferencia de un generador.</li>
+<li>Descarga de los condensadores, bloqueo de los IGBT, alimentación desde la red AC por los diodos, apertura del interruptor AC y extinción.</li>
+<li>525 kV / 0,15 H = 3,5 kA/ms.</li>
+<li>Porque al bloquear, cada submódulo opone la tensión de su condensador a la corriente, y la suma lleva la corriente a cero.</li>
+<li>Sigue transmitiendo con el retorno metálico y toma toda la potencia que puede, hasta su capacidad, mientras el polo 1 queda aislado.</li>
+<li>Cierra el interruptor de bypass del submódulo; la rama tiene submódulos redundantes que cubren al que falta.</li>
+<li>Para que los errores de medición durante una falla externa, con corrientes grandes, no provoquen un disparo indeseado.</li>
+<li>Porque el diferencial depende de la telecomunicación y es lento por la propagación en el cable; las mediciones locales detectan la falla en milisegundos.</li>
+<li>Porque no pueden interrumpir corriente: se abren cuando la corriente ya se extinguió.</li>
+<li>Confiabilidad es actuar cuando se debe; seguridad, no actuar cuando no se debe. La votación 2 de 3 mejora las dos.</li>
+<li>Porque convierte las fallas de la red, que el código exige atravesar, en disparos del enlace justo cuando la red más lo necesita.</li>
+<li>Disipa en resistencias la potencia que no puede entregarse, y mantiene controlada la tensión DC mientras dura la falla.</li>
+<li>En el no selectivo se detiene toda la red y después se aísla el cable; en el totalmente selectivo, interruptores DC en cada cable aíslan solo el fallado, sin detener el resto.</li>
+<li>Leer la lista de eventos: buscar el primer evento anormal y verificar que la secuencia siga el orden esperado.</li>
+<li>Validan el control, la protección, las mediciones y las comunicaciones reales en el ambiente real, y descubren errores humanos o de señales que los modelos no muestran.</li>
+</ol>
+
+<h3>7.17 Fuentes</h3>
+<ol class="ex small">
+<li>CIGRE WG B4.63, Testing and Commissioning of VSC HVDC Systems, Technical Brochure 697, 2017.</li>
+<li>D. Jovcic y K. Ahmed, High-Voltage Direct-Current Transmission: Converters, Systems and DC Grids, Wiley, 2015, caps. 10, 20 y 26.</li>
+<li>CIGRE JWG B4/B5.59, Protection and Local Control of HVDC Grids, Technical Brochure 739, 2018.</li>
+<li>IEEE Std C37.233-2009, IEEE Guide for Power System Protection Testing (reemplazada por la edición de 2023).</li>
+<li>IEEE Std C37.2-2008, IEEE Standard for Electrical Power System Device Function Numbers, Acronyms, and Contact Designations.</li>
+<li>Reglamento (UE) 2016/1447 de la Comisión, de 26 de agosto de 2016, código de red sobre requisitos de conexión de sistemas HVDC.</li>
+</ol>
+</section>

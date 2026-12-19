@@ -1,0 +1,35 @@
+<section class="cover">
+  <div class="top">
+    <div class="k">Capítulo 10 · Guía del simulador</div>
+    <h1>Banco FPT/DPT</h1>
+    <div class="f" style="font-size:15.0pt">modelo → software → gabinete → simulador → sitio</div>
+    <p class="sub">Guía de uso del simulador que acompaña al capítulo 10: tres pestañas para probar secuencias y enclavamientos, respuestas dinámicas con red fuerte y débil, y el ciclo de no conformidades, versiones de software y pruebas de regresión.</p>
+  </div>
+  <div class="au">ing. Angel Rojas<span>Diciembre de 2026</span></div>
+</section>
+
+<section class="chap" style="break-before:page">
+<h2>Para qué sirve</h2>
+<p>El capítulo 10 explica cómo se prueba el sistema de control y protección fuera del sitio, conectado a un simulador en tiempo real. El simulador reproduce tres tareas de esa etapa: verificar que una secuencia avanza solo cuando se cumplen sus condiciones, juzgar una respuesta dinámica contra los criterios del estudio de desempeño, y gestionar las versiones de software hasta congelar la que va al sitio. Se abre en <b>ajrcjf-web.github.io/hvdc-de-hoy/fpt.html</b>, y cada escenario tiene su dirección (por ejemplo <code>fpt.html#red-debil</code>).</p>
+<figure>{{fig:g1}}<figcaption><b>Figura 1.</b> Escenario <code>#interbloqueo</code> después de ejecutar los casos: el caso F-27.6 no cumple y abre una no conformidad. Elaboración propia.</figcaption></figure>
+<h2>El modelo</h2>
+<ul>
+<li><b>Secuencias.</b> Una máquina de ocho estados, de Parado a Transmitiendo. Las casillas hacen de simulador de la subestación: son los estados de los equipos que el control recibe. Cada paso exige un conjunto de esas señales (por ejemplo, refrigeración de válvulas OK y orden del operador para desbloquear). Los casos F-27.1 a F-27.8 quitan una señal por vez y esperan que el paso quede bloqueado.</li>
+<li><b>Dinámica.</b> El escalón de potencia de 800 a 1000 MW se modela como una respuesta de segundo orden. Con el ajuste para red fuerte, el amortiguamiento baja cuando baja la relación de cortocircuito; con el ajuste para red débil se mantiene, a cambio de una respuesta algo más lenta. El hueco de tensión al 20 % durante 150 ms da una corriente reactiva durante la falla y una rampa de recuperación de la potencia que depende de la SCR y del ajuste.</li>
+<li><b>Criterios.</b> Subida (10–90 %) ≤ 60 ms, sobrepaso ≤ 10 %, establecimiento en ±5 % ≤ 200 ms, corriente reactiva ≥ 0,9 pu y recuperación de la potencia ≤ 250 ms. Son ilustrativos: los reales salen de la especificación y del código de red.</li>
+<li><b>Software.</b> La versión 2.3 tiene, en el escenario de error, un enclavamiento faltante. La 2.4 lo corrige pero introduce un efecto lateral en la conmutación del sistema activo, que solo detecta el conjunto básico de la regresión. La 2.5 corrige ese efecto. Solo se puede congelar una versión sin no conformidades abiertas y con su regresión hecha.</li>
+</ul>
+<h2>Ejercicios</h2>
+<ol>
+<li><b>El arranque completo</b> (<code>#base</code>). Lleve la estación de Parado a Transmitiendo. Quite una señal en cada paso y verifique qué paso se bloquea. ¿Qué condición falta en cada caso?</li>
+<li><b>El caso que falla</b> (<code>#interbloqueo</code>). Ejecute todos los casos. ¿Cuál no cumple? Reproduzca el error a mano con las casillas. Redacte la no conformidad en cuatro líneas: qué se hizo, qué se esperaba, qué pasó y con qué versión.</li>
+<li><b>Red fuerte y red débil</b> (<code>#red-debil</code>). Aplique el escalón con SCR 10 y con SCR 2 y el ajuste para red fuerte. Anote subida, sobrepaso y establecimiento. ¿Por qué con red débil la respuesta es más rápida pero no cumple?</li>
+<li><b>El ajuste del estudio</b> (<code>#red-debil</code>). Cambie al ajuste para red débil y repita con SCR 2 y SCR 10. ¿Qué se gana y qué se pierde? ¿Por qué el estudio de desempeño tiene que probar los dos extremos de la red?</li>
+<li><b>El hueco</b> (<code>#hueco</code>). Aplique el hueco con SCR 1,5, 2, 3 y 10 y los dos ajustes. Arme una tabla con la corriente reactiva y el tiempo de recuperación. ¿Desde qué SCR deja de cumplir cada ajuste?</li>
+<li><b>Solo la prueba que falló</b> (<code>#regresion</code>). Reciba la versión corregida, elija el alcance más corto, ejecute la regresión y congele. ¿Qué dice el registro? ¿Dónde aparecería el efecto lateral?</li>
+<li><b>Afectadas más conjunto básico</b> (<code>#regresion</code>). Repita con el alcance completo. Siga el ciclo hasta congelar una versión. ¿Cuántas versiones hicieron falta y cuántas pruebas se repitieron en total?</li>
+<li><b>Qué se repite en sitio</b>. Con lo visto en las tres pestañas, diga qué pruebas tendría sentido repetir en el commissioning y cuáles solo pueden hacerse fuera del sitio, y por qué.</li>
+</ol>
+<h2>Límites del modelo</h2>
+<p>Los datos, las señales y los criterios son de ejemplo y no representan ningún proveedor ni proyecto. No hay un modelo EMT del convertidor ni de la red: la respuesta dinámica es una aproximación de segundo orden y la recuperación después del hueco es una curva construida para mostrar la tendencia. No se modelan las protecciones, los tiempos de ciclo del control, la redundancia de sistemas ni la mayoría de las funciones de un control real. El efecto lateral de la versión 2.4 es un caso inventado para mostrar por qué la regresión incluye un conjunto básico.</p>
+</section>

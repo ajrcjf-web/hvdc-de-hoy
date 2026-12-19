@@ -1,0 +1,190 @@
+
+<h3>5.11 Verificación de sincronismo</h3>
+<p>Cerrar un interruptor que une dos sistemas AC energizados es seguro solo si los dos lados están casi sincronizados: tensiones parecidas, frecuencias casi iguales y ángulos cercanos. Si no, al cerrar circula una corriente que puede ser varias veces la nominal, con un golpe de par sobre los generadores cercanos y un esfuerzo sobre el propio interruptor. La <b>verificación de sincronismo</b> <i>(synchro-check)</i> compara los dos lados y solo libera la orden de cierre si las tres diferencias están dentro de límites ajustados [13]:</p>
+<ul>
+<li>diferencia de tensión ΔV, típicamente unos pocos por ciento;</li>
+<li>diferencia de frecuencia Δf, del orden de décimas de hertz o menos;</li>
+<li>diferencia de ángulo Δφ, del orden de 10° a 30°.</li>
+</ul>
+<figure>{{fig:f5_10}}<figcaption><b>Figura 5.10.</b> Verificación de sincronismo en el interruptor que une una isla alimentada por la estación B con la red. El fasor de la isla gira respecto del de la red a la frecuencia de deslizamiento Δf; el cierre se libera solo cuando ΔV, Δf y Δφ están a la vez dentro de la ventana. Elaboración propia.</figcaption></figure>
+<p>En la práctica, esta función está en un <b>relé de campo</b>, el relé de sincronismo del interruptor (función 25 de IEEE C37.2), que mide las tensiones a ambos lados del interruptor y habilita o bloquea su circuito de cierre. El control de estación pide el cierre; el relé lo permite o no.</p>
+<p>En un enlace VSC, la verificación hace falta en algunas maniobras y no en otras:</p>
+<ul>
+<li><b>No hace falta</b> al energizar el convertidor desde la red, porque del lado del convertidor no hay tensión: es un cierre con <b>barra muerta</b> <i>(dead bus)</i>, y el relé verifica precisamente eso, que un lado esté sin tensión.</li>
+<li><b>Hace falta</b> cuando del otro lado del interruptor hay una tensión que no está atada a la red: una isla alimentada por el convertidor en modo formador de red, una plataforma marina, o una parte de la red separada después de una perturbación. Antes de cerrar, el control del convertidor ajusta la tensión y la frecuencia de la isla para entrar en la ventana; el relé de sincronismo libera el cierre en el momento justo.</li>
+</ul>
+<p>El simulador de este capítulo incluye una maniobra de reconexión de una isla: la estación B alimenta una red aislada y el operador debe llevar ΔV, Δf y Δφ a la ventana para que el relé permita cerrar.</p>
+
+<h3>5.12 Redundancia</h3>
+<p>Un enlace de 2000 MW que sale de servicio por la falla de una tarjeta electrónica es un problema serio para el operador de red. Por eso, en HVDC casi todo el sistema de control está duplicado. La forma más común es la de dos <b>sistemas completos e idénticos</b>, 1 y 2 (o A y B), cada uno con sus controladores, sus mediciones, sus alimentaciones y sus conexiones a la red [1, 2].</p>
+<figure>{{fig:f5_11}}<figcaption><b>Figura 5.11.</b> Redundancia activo-reserva del control de polo. Los dos sistemas reciben las mismas mediciones y calculan lo mismo; solo el activo envía órdenes. Cuando la supervisión detecta una falla en el activo, el de reserva toma el control sin perturbar la transmisión. Elaboración propia.</figcaption></figure>
+<p>La figura 5.11 muestra cómo funciona. Los dos sistemas están siempre encendidos, reciben las mismas mediciones y ejecutan los mismos cálculos, pero solo uno, el <b>activo</b>, envía órdenes al nivel inferior. El otro, en<b> reserva caliente</b> <i>(hot standby)</i>, sigue al activo: copia sus estados internos (la referencia de la rampa, el estado de las secuencias, los integradores de los reguladores) para que, si tiene que tomar el control, lo haga desde el mismo punto. Eso es una <b>conmutación sin perturbación</b> <i>(bumpless transfer)</i>: la potencia transmitida no se mueve.</p>
+<p>¿Quién decide la conmutación? Cada sistema tiene una <b>supervisión</b> propia que vigila su hardware, su software (un reloj de vigilancia, <i>watchdog</i>, que debe ser «alimentado» periódicamente), sus alimentaciones y sus comunicaciones. Si el activo detecta una falla grave en sí mismo, cede el control; si el de reserva está sano, lo toma. Las fallas se clasifican en niveles: una falla leve (por ejemplo, la pérdida de una de dos fuentes) solo genera una alarma; una falla que impide al sistema funcionar provoca la conmutación; y si los dos sistemas fallan, el polo se bloquea y dispara de manera ordenada.</p>
+<p>Las <b>protecciones</b> siguen otra lógica, porque un sistema de protección en reserva que solo actúa cuando el activo falla no sirve: si el activo no ve la falla, nadie dispara. Por eso las protecciones trabajan <b>en paralelo</b>, siempre activas, de dos maneras:</p>
+<ul>
+<li><b>Dos sistemas independientes</b>, cada uno con sus mediciones, que disparan por su cuenta. Es seguro (ante una falla real disparan los dos) pero menos fiable ante disparos indeseados: basta que un sistema falle para que dispare el polo.</li>
+<li><b>Tres sistemas con votación «2 de 3»</b> <i>(two-out-of-three)</i>: el disparo solo se ejecuta si dos de los tres sistemas lo piden. Una falla en un sistema no provoca un disparo indeseado ni impide un disparo necesario. Es la solución preferida para las protecciones del convertidor y del polo.</li>
+</ul>
+<p>La redundancia se extiende a todo lo que el control necesita: dos fuentes de alimentación por gabinete, alimentadas desde baterías distintas; mediciones duplicadas o triplicadas; dos redes de comunicación; dos caminos de telecomunicaciones. La regla general es que <b>ninguna falla simple</b> de un componente del sistema de control debe provocar la salida del enlace. IEEE 1378 pide verificar en el commissioning que la falla de una de las alimentaciones redundantes no afecte la operación y que la transferencia entre controles redundantes tenga un efecto mínimo sobre el sistema [2].</p>
+
+<h3>5.13 Pérdida de servicios auxiliares</h3>
+<p>El sistema de control necesita energía para funcionar, y la estación necesita refrigeración para que el convertidor funcione. Por eso el comportamiento ante la <b>pérdida de servicios auxiliares</b> está diseñado con cuidado (sección 4.12):</p>
+<ul>
+<li>Los <b>controles y las protecciones</b> se alimentan desde baterías, normalmente dos sistemas independientes, con autonomía de varias horas. Una pérdida de la alimentación AC auxiliar no los afecta.</li>
+<li>Las <b>bombas de refrigeración</b> de las válvulas son el punto crítico: sin circulación de agua, el convertidor debe bloquearse en segundos. Por eso tienen alimentaciones redundantes, transferencia automática y, en muchos diseños, accionamientos con respaldo de energía (UMD) que las mantienen girando durante una breve interrupción.</li>
+<li>Los <b>ventiladores</b> de los enfriadores y el aire acondicionado de la sala de válvulas toleran interrupciones más largas, gracias a la inercia térmica, pero no indefinidas.</li>
+</ul>
+<p>Ante un hueco de tensión en la red que alimenta los auxiliares, el sistema debe seguir operando mientras dure el hueco; ante una pérdida prolongada, transfiere a otra alimentación (el terciario del transformador, una alimentación externa o un generador diésel) y, si no lo logra, reduce la potencia y finalmente para el polo de manera ordenada. Estas transferencias se verifican en las pruebas de pérdida de servicios auxiliares del commissioning, con el sistema transmitiendo.</p>
+
+<h3>5.14 Jerarquía en redes multiterminal</h3>
+<p>En un enlace punto a punto, una estación controla la tensión DC y la otra la potencia. En una red con tres o más estaciones, esa división ya no alcanza: si la estación que controla la tensión DC sale de servicio o llega a su límite, otra debe tomar su lugar al instante. El CIGRE TB 699 propone, para estas redes, una jerarquía parecida a la del control de frecuencia de una red AC [18]:</p>
+<figure>{{fig:f5_12}}<figcaption><b>Figura 5.12.</b> Control primario con característica tensión-potencia (droop) en una red DC de tres estaciones. Ante una pérdida de potencia, la tensión DC baja y todas las estaciones con droop reparten el cambio según sus pendientes; el control secundario devuelve después la tensión a su valor y reajusta las consignas. Elaboración propia a partir de [18].</figcaption></figure>
+<ul>
+<li><b>Control primario</b>, local y rápido: cada estación ajusta su potencia según la tensión DC que mide, con una pendiente <i>(droop)</i>. No necesita telecomunicaciones.</li>
+<li><b>Control secundario</b>, más lento y centralizado: devuelve la tensión DC a su valor nominal y redistribuye la potencia entre las estaciones según el plan.</li>
+<li><b>Control terciario</b>: el despacho óptimo de la red DC junto con las redes AC, en minutos.</li>
+</ul>
+<p>El simulador de redes multiterminal del capítulo 2 permite comparar la estrategia de estación maestra con la de droop.</p>
+
+<h3>5.15 Arquitectura de la protección</h3>
+<p>Las funciones de protección se estudian en el capítulo 7; aquí nos interesa cómo se organizan. Tres ideas bastan:</p>
+<ul>
+<li><b>Zonas solapadas.</b> La estación se divide en zonas (barra AC, transformador, convertidor, polo DC, bus de neutro, línea o cable DC), cada una con sus protecciones, y las zonas se solapan en los puntos de unión, de modo que ninguna parte quede sin proteger. Los TC que delimitan cada zona se ubican para que el solapamiento quede del lado correcto.</li>
+<li><b>Sistemas independientes.</b> Como vimos en la sección 5.12, las protecciones del convertidor y del polo están en dos sistemas en paralelo o en tres con votación 2 de 3, con mediciones, alimentaciones y salidas propias.</li>
+<li><b>Caminos de disparo.</b> Una protección actúa de dos maneras: a través del control, pidiendo un bloqueo del convertidor o una parada ordenada, y directamente sobre las bobinas de disparo de los interruptores, cada una de las dos bobinas desde un sistema distinto. El camino directo no depende del control: si el control falla, la protección igual abre el interruptor. Cada acción tiene su nivel: alarma, reducción de potencia, bloqueo, disparo del interruptor AC con bloqueo de cierre <i>(lockout)</i>.</li>
+</ul>
+
+<h3>5.16 Antes del sitio: estudios y pruebas off-site</h3>
+<p>El software de control y protección que llega a la estación ya pasó por dos etapas. La primera es la de <b>estudios</b>: con modelos del enlace y de la red se dimensiona el sistema y se ajustan los controles. La segunda son las <b>pruebas off-site</b>: los gabinetes del proyecto, con su software final, se conectan a un simulador en tiempo real que hace de red, de convertidores y de cable. Los capítulos 8 y 10 las tratan a fondo; aquí basta con saber qué son, porque de ellas salen los ajustes que se encuentran en sitio y los resultados con los que se comparan las pruebas.</p>
+
+<h4>La fase de estudios</h4>
+<p>El CIGRE TB 563 divide la vida de un proyecto HVDC en cinco etapas, cada una con sus estudios: planificación y especificación, licitación, después de la adjudicación, commissioning y vida operativa [20]. Para el commissioning importan sobre todo los estudios posteriores a la adjudicación, que hace el proveedor y revisa el cliente. La tabla 5.2 resume los más comunes.</p>
+<table style="font-size:9.6pt;line-height:1.3">
+<tr><th>Estudio</th><th>Para qué</th><th>Tipo de herramienta</th></tr>
+<tr><td>Diseño del circuito principal</td><td>valores nominales de cada equipo, puntos de operación, capacidad P–Q</td><td>cálculo en régimen permanente</td></tr>
+<tr><td>Flujo de carga y cortocircuito</td><td>condiciones de la red en el punto de conexión, potencia de cortocircuito mínima y máxima</td><td>flujo de carga</td></tr>
+<tr><td>Coordinación de aislamiento</td><td>sobretensiones, pararrayos y distancias (capítulo 4)</td><td>EMT</td></tr>
+<tr><td>Armónicos</td><td>emisión, resonancias de la red, necesidad de filtros</td><td>dominio de la frecuencia</td></tr>
+<tr><td>Desempeño dinámico (DPS)</td><td>respuesta a energizaciones, maniobras y fallas; ajuste de los controles</td><td>EMT con una representación del software real</td></tr>
+<tr><td>Interacciones</td><td>torsionales subsíncronas (SSTI), amortiguamiento de oscilaciones (POD), resonancia subsíncrona (SSR), otros convertidores cercanos</td><td>EMT y análisis de pequeña señal</td></tr>
+<tr><td>Protecciones</td><td>corrientes de falla y ajustes</td><td>EMT</td></tr>
+<tr><td>Pérdidas y disponibilidad</td><td>valores garantizados</td><td>cálculo</td></tr>
+</table>
+<p class="small" style="margin-top:-4pt">Tabla 5.2. Estudios típicos después de la adjudicación de un proyecto VSC. Elaboración propia a partir de [1, 20].</p>
+<p>El que más pesa en el commissioning es el <b>estudio de desempeño dinámico</b> <i>(dynamic performance study, DPS)</i>. Se hace con un programa de transitorios electromagnéticos (EMT) y un modelo detallado de la red equivalente y del enlace, que incluye una representación del software real del control. Los ajustes que salen del DPS pasan directamente al software final, y sus resultados quedan como referencia para comparar después las pruebas en fábrica y en sitio [1]. Los estudios de interacción se hacen al mismo tiempo que el DPS. El TB 697 insiste en que los de interacción torsional estén terminados antes de empezar el commissioning: un problema descubierto en sitio frena las pruebas de transmisión hasta encontrar una solución [1].</p>
+
+<h4>Los equipos de las pruebas off-site</h4>
+<p>Las pruebas off-site, también llamadas pruebas del sistema en fábrica <i>(factory system test, FST)</i> o pruebas funcionales y dinámicas (FPT y DPT), se hacen en el laboratorio del proveedor antes de enviar los gabinetes [1]. Su gran ventaja es que permiten provocar lo que en sitio sería imposible o muy riesgoso: fallas en la red, redes muy débiles, la pérdida de una estación. En sitio solo se puede demostrar una parte del desempeño [1]. La figura 5.13 muestra el banco de pruebas típico:</p>
+<ul>
+<li><b>Gabinetes del proyecto o réplica.</b> El hardware que irá a la estación, con su software definitivo: controles de bipolo y de polo, controles del convertidor, protecciones y, según el proyecto, el control de válvula. A veces se suma una réplica del hardware para acelerar el programa de pruebas. Lo que no participa (relés de protección AC, ventilación, refrigeración, sistema contra incendio) se prueba por separado, en la fábrica de su proveedor o en sitio [1].</li>
+<li><b>Simulador en tiempo real</b> <i>(real-time simulator, RTS)</i>. Racks de procesadores que resuelven un modelo EMT del enlace y de las redes al ritmo del reloj, de modo que el control no nota la diferencia con la estación real. Dos fabricantes conocidos son RTDS Technologies, con el simulador RTDS, y OPAL-RT, con HYPERSIM [21, 22, 23]. El simulador trabaja con dos pasos de tiempo: unos pocos microsegundos para los convertidores y el cable, y decenas de microsegundos para la red AC. En las pruebas en fábrica de un enlace offshore del mar del Norte se usaron unos 3 µs y 60 µs [22].</li>
+<li><b>Modelo del convertidor.</b> El MMC suele representarse con un circuito equivalente por rama: el control envía cuántos submódulos insertar y el simulador calcula la tensión media de los condensadores [22]. En algunos casos la válvula se modela en hardware conectado al simulador [1].</li>
+<li><b>Representación de la red AC.</b> Un equivalente de Thévenin simple, para llevar al control a condiciones extremas (red muy débil, secuencia negativa, armónicos) sin interacción con otros equipos, o un equivalente reducido de la red, con generadores, compensación y líneas, que viene del modelo del DPS y se compara con él [1].</li>
+<li><b>Interfaces de entrada y salida.</b> Salidas analógicas que entregan al control las tensiones y corrientes simuladas, como señales de bajo nivel o a través de amplificadores cuando se conectan relés reales; entradas y salidas digitales para las órdenes y los estados de interruptores y seccionadores; enlaces de fibra hacia el control de válvula [22].</li>
+<li><b>Patio y auxiliares.</b> El control espera ver interruptores que abren en su tiempo, bombas que arrancan y alarmas que llegan. Un modelo lógico del patio y de los auxiliares responde a las órdenes como lo harían los equipos reales.</li>
+<li><b>Estaciones de prueba.</b> La HMI del proyecto, las estaciones de ingeniería y el registro de transitorios del simulador, que documenta cada prueba [1].</li>
+</ul>
+<figure>{{fig:f5_13}}<figcaption><b>Figura 5.13.</b> Banco de pruebas off-site: los gabinetes del proyecto (o su réplica) se conectan por interfaces de entrada y salida a un simulador en tiempo real que representa las redes AC, las dos estaciones y el cable. El modelo EMT fuera de línea del DPS sirve de referencia. Elaboración propia a partir de [1, 22].</figcaption></figure>
+<p>Durante el DPS y las pruebas en fábrica, el modelo EMT fuera de línea y el del simulador se comparan entre sí; si una prueba cambia un ajuste, el caso fuera de línea se actualiza [1]. Antes de empezar, cliente y proveedor acuerdan en una <b>matriz de pruebas</b> qué se hace solo en fábrica y qué se repite en sitio. Los resultados se guardan para compararlos con los de sitio, sabiendo que la red real puede estar en condiciones distintas de las simuladas [1]. Las pruebas en fábrica son también un buen momento para capacitar al personal del cliente [1].</p>
+<p>Muchos propietarios compran además una <b>réplica</b> del control y la protección, que queda conectada a un simulador después de la entrega. Sirve para reproducir eventos de la operación, probar nuevas versiones del software antes de llevarlas a la estación, practicar el mantenimiento y capacitar a los operadores [21, 23].</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Antes de llegar a sitio conviene tener a mano el informe del DPS, la matriz de pruebas y los resultados de las pruebas en fábrica: son la referencia de cada prueba en sitio. Y verificar que la versión del software instalada en la estación sea la misma que se probó en fábrica, o que cada diferencia esté documentada.</p>
+</div>
+
+<h3>5.17 Qué se prueba de todo esto</h3>
+<p>Casi todo lo de este capítulo tiene su prueba en el commissioning. Las pruebas off-site (capítulo 10) verifican el software del control y la protección y sus gabinetes con un simulador; las pruebas en sitio (capítulo 11) repiten lo esencial con los equipos reales. El capítulo 10 del CIGRE TB 697 e IEEE 1378 describen, entre otras, estas pruebas [1, 2]:</p>
+<ul>
+<li><b>Conmutación entre sistemas redundantes</b>: con el enlace transmitiendo, se apaga la alimentación del sistema activo y se verifica que el de reserva tome el control sin disparo y con operación estable; se repite para cada componente redundante según una tabla acordada [1].</li>
+<li><b>Cambio de lugar de mando</b>, con todas las combinaciones de solicitud y cesión [1].</li>
+<li><b>Pérdida de telecomunicaciones</b> entre estaciones y hacia los centros de control: sin cambios involuntarios de potencia, modo ni configuración [1].</li>
+<li><b>Pérdida de servicios auxiliares</b> y transferencias entre alimentaciones.</li>
+<li><b>Secuencias, enclavamientos y preselecciones</b>, en todas sus combinaciones [2].</li>
+<li><b>Red de comunicaciones y sincronización horaria</b>: tiempos de los mensajes GOOSE, redundancia de la red, coherencia de la hora y de los registros.</li>
+<li><b>Seguridad informática</b>: reglas de cortafuegos, cuentas, acceso remoto y monitoreo.</li>
+</ul>
+
+<h3>5.18 Resumen</h3>
+<ul>
+<li>El sistema de control y protección se organiza en niveles: despacho o RCC, estación y bipolo, polo, convertidor y válvula. Cada nivel decide a su ritmo, desde minutos hasta microsegundos, y tiene sus propios límites.</li>
+<li>Cada nivel tiene sus equipos: BCU en los campos, controles de bipolo, de polo, del convertidor y de válvula, protecciones independientes, sistemas de medición, servidores, pasarelas, registradores, relojes y telecomunicaciones.</li>
+<li>La LAN de estación usa Ethernet con conmutadores para subestaciones (IEEE 1613) e IEC 61850: modelo de datos con nodos lógicos, servicios cliente-servidor MMS, mensajes GOOSE de 3 ms para disparos y valores muestreados en el bus de proceso. PRP y HSR dan redundancia sin tiempo de recuperación. Los lazos rápidos del convertidor y las fibras a las válvulas siguen siendo enlaces propios del fabricante.</li>
+<li>Un polo pasa por estados definidos (puesto a tierra, aislado, en espera, bloqueado, desbloqueado, STATCOM, isla, transmisión), y el control lo lleva de uno a otro con secuencias que verifican sus permisivos.</li>
+<li>Un solo lugar tiene el mando en cada momento; el mando se transfiere por solicitud y cesión. La HMI y el SCADA muestran estados, medidas, alarmas y eventos.</li>
+<li>La seguridad informática se organiza en zonas y conductos (IEC 62443), con DMZ, roles, endurecimiento, parches y acceso remoto controlado.</li>
+<li>La pérdida de la telecomunicación no debe cambiar la potencia, el modo ni la configuración; la hora común, por GPS y PTP, permite ordenar los eventos de las dos estaciones.</li>
+<li>Los enclavamientos impiden maniobras peligrosas en el campo, en la estación, en el proceso y con llaves; las señales remotas se tratan con criterio seguro.</li>
+<li>La verificación de sincronismo es un relé de campo; hace falta para cerrar sobre una isla o una red separada, no para energizar el convertidor descargado.</li>
+<li>Casi todo el control está duplicado en sistemas activo y en reserva caliente con conmutación sin perturbación; las protecciones trabajan en paralelo, en dos sistemas o en tres con votación 2 de 3. Ninguna falla simple debe sacar el enlace de servicio.</li>
+<li>Antes del sitio, el control pasa por los estudios (sobre todo el DPS, cuyos ajustes van al software final) y por las pruebas off-site: los gabinetes del proyecto conectados a un simulador en tiempo real que representa las redes, las estaciones y el cable.</li>
+</ul>
+
+<h3>5.19 Preguntas</h3>
+<ol class="ex">
+<li>¿Por qué el sistema de control se organiza en niveles y no en un único controlador?</li>
+<li>El despacho pide 1200 MW a un polo de 1000 MW. ¿Qué nivel limita la orden y qué debería ver el operador?</li>
+<li>¿Qué diferencia hay entre un mensaje MMS y un mensaje GOOSE? Dé un ejemplo de uso de cada uno.</li>
+<li>¿Qué tiempo de transferencia pide IEC 61850-5 para un disparo en una subestación de transmisión?</li>
+<li>¿Por qué no alcanza con un anillo de conmutadores con RSTP para la red de protección?</li>
+<li>¿Qué partes de la comunicación de una estación HVDC no usan IEC 61850, y por qué?</li>
+<li>Enumere los estados de operación de un polo según el CIGRE TB 697.</li>
+<li>¿Qué es una DMZ y qué equipos se ubican en ella?</li>
+<li>¿Qué debe ocurrir con la potencia transmitida si se pierde la telecomunicación entre estaciones?</li>
+<li>¿Qué exactitud de hora busca el perfil PTP de IEEE C37.238 y para qué se necesita?</li>
+<li>¿Por qué el enclavamiento de la cuchilla de tierra del polo DC necesita una condición de la otra estación? ¿Qué pasa si se pierde la telecomunicación?</li>
+<li>¿Por qué no hace falta la verificación de sincronismo al energizar el convertidor desde la red?</li>
+<li>¿Por qué el control de polo usa redundancia activo-reserva y las protecciones no?</li>
+<li>¿Qué ventaja tiene la votación 2 de 3 frente a dos sistemas de protección independientes?</li>
+<li>¿Qué es el DPS y por qué sus resultados interesan en el commissioning?</li>
+<li>¿Qué equipos forman el banco de pruebas off-site y por qué se prueban allí las fallas en la red AC?</li>
+</ol>
+
+<h4>Respuestas breves</h4>
+<ol class="ex small">
+<li>Porque las funciones trabajan con tiempos muy distintos (de minutos a microsegundos) y porque un único controlador sería un punto único de falla.</li>
+<li>El control de polo, que limita la consigna a su potencia máxima y genera una alarma o un aviso en la HMI y hacia el despacho.</li>
+<li>MMS es un servicio cliente-servidor sobre TCP/IP, por ejemplo la HMI leyendo estados o enviando una orden; GOOSE es un mensaje rápido por multidifusión entre equipos, por ejemplo un disparo o una señal de enclavamiento.</li>
+<li>3 ms (clases de desempeño P2 y P3).</li>
+<li>Porque RSTP tarda del orden de cientos de milisegundos en recuperarse de un corte; PRP y HSR no tienen tiempo de recuperación.</li>
+<li>Los lazos rápidos del convertidor y la comunicación con las válvulas, que necesitan enlaces deterministas de microsegundos; el informe IEC TR 61850-90-14 los deja fuera, igual que las protecciones y el bus de proceso.</li>
+<li>Puesto a tierra, detenido o aislado, en espera, bloqueado, desbloqueado, modo STATCOM, isla y transmisión.</li>
+<li>Una zona entre la red de la estación y el exterior, con cortafuegos a ambos lados; aloja las pasarelas, el servidor de salto para el acceso remoto y los servidores de actualizaciones y antivirus.</li>
+<li>Nada: no debe cambiar la potencia, el modo de control ni la configuración; cada estación sigue con su última consigna.</li>
+<li>Un microsegundo; para los registradores de fallas, las PMU y las protecciones que comparan señales de los dos extremos.</li>
+<li>Porque el cable une las dos estaciones: el polo de la otra estación debe estar desconectado del cable. Si se pierde la telecomunicación, la condición se considera no cumplida y el cierre queda bloqueado.</li>
+<li>Porque del lado del convertidor no hay tensión: es un cierre con barra muerta.</li>
+<li>Porque una protección en reserva no actuaría si la activa no ve la falla; las protecciones deben trabajar siempre en paralelo.</li>
+<li>Una falla en un sistema no provoca un disparo indeseado ni impide un disparo necesario.</li>
+<li>El estudio de desempeño dinámico, hecho con un modelo EMT que incluye una representación del software real; sus ajustes van al software final y sus resultados sirven de referencia para las pruebas en fábrica y en sitio.</li>
+<li>Los gabinetes del proyecto o una réplica, un simulador en tiempo real con el modelo EMT de las redes y del enlace, las interfaces de entrada y salida, el modelo del patio y las estaciones de prueba. Las fallas se prueban allí porque provocarlas en una red en servicio es impracticable o muy riesgoso.</li>
+</ol>
+
+<h3>5.20 Fuentes</h3>
+<p class="small">Las figuras son de elaboración propia. Los valores de la estación de ejemplo son típicos e ilustrativos.</p>
+<ol class="ex small">
+<li>CIGRE WG B4.63, <i>Testing and commissioning of VSC HVDC systems</i>, Technical Brochure 697, 2017. Capítulos 2.2 (modos de control y estados de operación) y 10 (pruebas de redundancia, lugar de mando y pérdida de telecomunicaciones).</li>
+<li>IEEE Std 1378-1997, <i>IEEE Guide for Commissioning High-Voltage Direct-Current (HVDC) Converter Stations and Associated Transmission Systems</i>.</li>
+<li>IEC 61975:2010, <i>High-voltage direct current (HVDC) installations – System tests</i>.</li>
+<li>D. Jovcic, <i>High Voltage Direct Current Transmission: Converters, Systems and DC Grids</i>, 2.ª ed., Wiley, 2019.</li>
+<li>IEC 61850-5, <i>Communication networks and systems in substations – Part 5: Communication requirements for functions and device models</i> (definición del tiempo de transferencia, tipos de mensaje y clases de desempeño).</li>
+<li>IEC 61850-8-1 (MMS y GOOSE sobre Ethernet) e IEC 61850-9-2 (valores muestreados).</li>
+<li>IEC TR 61850-90-14:2021, <i>Using IEC 61850 for FACTS, HVDC transmission and power conversion data modelling</i>. webstore.iec.ch/publication/33540</li>
+<li>IEC 62439-3:2021, <i>Industrial communication networks – High availability automation networks – Part 3: PRP and HSR</i>. webstore.iec.ch/publication/64423</li>
+<li>IEEE Std C37.238-2017, <i>Standard Profile for Use of IEEE 1588 Precision Time Protocol in Power System Applications</i>.</li>
+<li>IEEE Std C37.118.1-2011, <i>Standard for Synchrophasor Measurements for Power Systems</i>.</li>
+<li>IEEE Std 1613-2009, <i>Environmental and Testing Requirements for Communications Networking Devices Installed in Electric Power Substations</i>.</li>
+<li>IEEE Std C37.1-2007, <i>Standard for SCADA and Automation Systems</i>.</li>
+<li>IEEE Std C37.2-2008, <i>Electrical Power System Device Function Numbers, Acronyms, and Contact Designations</i>.</li>
+<li>IEC 60870-5-104, <i>Telecontrol equipment and systems – Network access for IEC 60870-5-101 using standard transport profiles</i>.</li>
+<li>IEC 62443-3-2 e IEC 62443-3-3, <i>Security for industrial automation and control systems</i>; resumen en syc-se.iec.ch (IEC 62443 Background).</li>
+<li>IEC 62351, <i>Power systems management and associated information exchange – Data and communications security</i>.</li>
+<li>D. Dolezilek, D. Gammel y W. Fernandes, "Cybersecurity based on IEC 62351 and IEC 62443 for IEC 61850 systems", 15th International Conference on Developments in Power System Protection, Liverpool, 2020.</li>
+<li>CIGRE WG B4.58, <i>Control methodologies for direct voltage and power flow in a meshed HVDC grid</i>, Technical Brochure 699, 2017.</li>
+<li>H. Kirrmann, "Seamless redundancy: bumpless Ethernet redundancy for substations with IEC 61850", <i>ABB Review</i>, 2010.</li>
+<li>CIGRE WG B4.38, Modelling and simulation studies to be performed during the lifecycle of HVDC systems, Technical Brochure 563, 2013.</li>
+<li>CIGRE WG B4.74, Guide to develop real-time simulation models for HVDC operational studies, Technical Brochure 864, 2022.</li>
+<li>O. Venjakob, S. Kubera, R. Hibberts-Caswell, P. A. Forsyth y T. L. Maguire, "Setup and performance of the real-time simulator used for hardware-in-loop-tests of a VSC-based HVDC scheme for offshore applications", International Conference on Power Systems Transients (IPST), 2013.</li>
+<li>Y. Vernay, A. Drouet D'Aubigny, Z. Benalla y S. Dennetière, "New HVDC LCC replica platform to improve the study and maintenance of the IFA2000 link", International Conference on Power Systems Transients (IPST), 2017.</li>
+<li>IEC 61850-6:2009+AMD1:2018, Communication networks and systems for power utility automation – Part 6: Configuration description language for communication in power utility automation systems related to IEDs.</li>
+</ol>
+<p class="small">Simuladores: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/hmi.html">hmi</a> · <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/precarga.html">precarga</a> · <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/multiterminal.html">multiterminal</a></p>
+</section>

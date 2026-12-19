@@ -1,0 +1,119 @@
+<section class="cover">
+  <div class="top">
+    <div class="k">Capítulo 11 · Transmisión HVDC</div>
+    <h1>Pruebas on-site</h1>
+    <div class="f">equipo → subsistema → energización → terminal → transmisión</div>
+    <p class="sub">Qué se prueba en el sitio de un enlace VSC y en qué orden: la recepción de los equipos después del transporte, las pruebas de cada equipo y de cada subsistema, la primera energización, las pruebas de cada estación como STATCOM, la primera transmisión de potencia, la integración con la red y los casos especiales, como el arranque en negro.</p>
+  </div>
+  <div class="au">ing. Angel Rojas<span>Diciembre de 2026</span></div>
+</section>
+
+<section class="chap" style="break-before:page">
+<h2 class="ct" style="font-size:16pt">Contenido</h2>
+<ul class="toc">
+<li class="s">11.1 Del laboratorio al sitio</li>
+<li class="s">11.2 Recepción después del transporte</li>
+<li class="s">11.3 Pruebas de equipos en sitio</li>
+<li class="s">11.4 Pruebas de subsistemas</li>
+<li class="s">11.5 Antes de energizar</li>
+<li class="s">11.6 Energización en alta tensión</li>
+<li class="s">11.7 Pruebas de terminal</li>
+<li class="s">11.8 Pruebas de transmisión</li>
+<li class="s">11.9 Operación e integración</li>
+<li class="s">11.10 Interacción con la red AC</li>
+<li class="s">11.11 Caso de estudio: un arranque en negro real</li>
+<li class="s">11.12 Casos particulares y límites de las pruebas en sitio</li>
+<li class="s">11.13 Resumen</li>
+<li class="s">11.14 Preguntas</li>
+<li class="s">11.15 Fuentes</li>
+</ul>
+<div class="box sim"><span class="t">Simulador de este capítulo</span>
+<p>Propio de este capítulo: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/sitio.html">Banco de pruebas en sitio</a>, con tres pestañas. En <b>Energización</b> se cierra el interruptor del transformador de interfaz eligiendo el ángulo de cierre, el flujo remanente, la resistencia de preinserción y la potencia de cortocircuito de la red, y se miran la corriente de energización y el hueco de tensión. En <b>Del desbloqueo a la potencia</b> se recorre la precarga del convertidor, el primer desbloqueo, la energización escalonada del cable y la primera rampa de potencia, cada paso con sus criterios. En <b>Arranque en negro</b> el convertidor forma la red de una isla y toma escalones de carga. Escenarios directos: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/sitio.html#base">todo en orden</a>, <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/sitio.html#inrush">flujo remanente sin preinserción</a>, <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/sitio.html#red-debil">red débil</a>, <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/sitio.html#cable">defecto en el cable</a> y <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/sitio.html#isla">isla</a>.</p>
+<p>Se citan como apoyo: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/planificador.html">planificador del commissioning</a> (capítulo 8), <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/fabrica.html">banco de pruebas de fábrica</a> (capítulo 9) y <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/fpt.html">banco FPT/DPT</a> (capítulo 10).</p>
+</div>
+<div class="box key2"><span class="t">Hilo conductor</span>
+<p>Seguimos con el <b>bipolo de ±525 kV y 2000 MW con retorno metálico</b>, conectado a redes de 400 kV en las estaciones A y B. Cada polo tiene un convertidor MMC de medio puente de 1000 MW y un transformador de interfaz de 1100 MVA. Los equipos ya pasaron sus pruebas de fábrica (capítulo 9) y el control ya pasó sus FPT y DPT (capítulo 10). Ahora todo está montado en el sitio y hay que demostrar que funciona junto, con la red real.</p>
+</div>
+<div class="box key2"><span class="t">Qué hay y qué no hay en este capítulo</span>
+<p>Hay un recorrido por las pruebas en sitio, en el orden en que se hacen: equipos, subsistemas, energización, terminal, transmisión, integración e interacción con la red. El proceso, la planificación, la energía de prueba, la organización del equipo y la seguridad están en el capítulo 8 y no se repiten. La operación de prueba, las pruebas de aceptación del cliente y del código de red, los armónicos, el ruido, la prueba de calentamiento y las pérdidas quedan para el capítulo 12.</p>
+</div>
+
+<h3>11.1 Del laboratorio al sitio</h3>
+<p>En el laboratorio del capítulo 10 todo era controlable: la red tenía la potencia de cortocircuito que se elegía, las fallas se aplicaban con un clic y un error costaba una nueva versión de software. En el sitio cambian tres cosas.</p>
+<ul>
+<li><b>El equipo es el real.</b> Viajó miles de kilómetros, se montó en el lugar y se conectó con cables tendidos en obra. Puede haber sufrido un golpe en el transporte, una conexión floja o un cable cruzado. Por eso las pruebas en sitio empiezan por los equipos, uno por uno, y comparan sus resultados con los de fábrica.</li>
+<li><b>La red es la real.</b> No se puede elegir su potencia de cortocircuito ni provocar fallas en ella sin un acuerdo con el operador. Cada maniobra se coordina, y una prueba que sale mal afecta a clientes reales.</li>
+<li><b>La energía cuesta.</b> La potencia que se transmite durante las pruebas hay que generarla y venderla o comprarla, y las ventanas de prueba se negocian con el operador de red y, a veces, con el mercado (capítulo 8, sección 8.8).</li>
+</ul>
+<p>La figura 11.1 resume el orden de las pruebas en sitio sobre la estación. Primero cada equipo por separado, después cada subsistema, después la estación con tensión pero sin transmitir y, al final, el enlace completo con la red. El principio es el del capítulo 8: ir de lo local a lo global, de modo que cada paso reduzca la incertidumbre que necesita el siguiente.</p>
+<figure>{{fig:mapa}}<figcaption><b>Figura 11.1.</b> Las etapas de las pruebas en sitio de una estación VSC. Las pruebas de equipos y de subsistemas se hacen sin alta tensión; desde la energización, la estación pasa a estar con tensión y rigen las reglas de acceso de alta tensión. Elaboración propia a partir de [1].</figcaption></figure>
+<p>El TB 697 aclara que las pruebas de equipos, que llama precommissioning, no están en su alcance porque se las suele considerar parte del montaje [1, cap. 5]. Por eso, para las pruebas de cada equipo, este capítulo se apoya en otras fuentes, en particular la guía IEEE 1861, que trata las pruebas de aceptación en sitio de equipos de alta tensión [2].</p>
+
+<h3>11.2 Recepción después del transporte</h3>
+<p>Un transformador de interfaz de 1100 MVA pesa varios cientos de toneladas y viaja por barco, tren y carretera. Un golpe puede mover el núcleo o los devanados sin dejar marcas por fuera. La recepción busca responder una pregunta: <b>¿el equipo llegó como salió de la fábrica?</b></p>
+<h4>Registradores de impacto</h4>
+<p>Los transformadores y reactores grandes viajan con registradores de impacto <i>(impact recorders)</i>, que registran las aceleraciones en los tres ejes durante todo el viaje. Al llegar se descargan y se comparan con los límites que dio el fabricante. Si un impacto superó el límite, el equipo no se rechaza automáticamente, pero hay que investigar antes de seguir: inspección interna, FRA y, si hace falta, otras pruebas. IEEE tiene una guía para el transporte de transformadores y reactores grandes, IEEE C57.150 [7].</p>
+<h4>La huella del equipo: FRA</h4>
+<p>El análisis de respuesta en frecuencia <i>(frequency response analysis, FRA)</i> mide cómo responde cada devanado a una señal de frecuencia variable, típicamente de unos pocos hertz a un megahertz. La respuesta depende de la geometría interna: inductancias, capacitancias entre espiras y con el núcleo. Si un devanado se movió o se deformó, la curva cambia. Por eso el FRA es una huella <i>(fingerprint)</i>: se mide en fábrica, se repite al llegar al sitio y se compara (figura 11.2). IEEE 1861 remite a IEC 60076-18 para el método [2, sección 4.2.13], e IEEE C57.149 da guía para interpretar los resultados [7].</p>
+<figure>{{fig:fra}}<figcaption><b>Figura 11.2.</b> FRA de un devanado medido en fábrica y en sitio. Arriba, las dos curvas casi superpuestas: el equipo llegó bien. Abajo, un desplazamiento de una resonancia en la zona media de frecuencias, como el que puede dejar una deformación del devanado. Curvas ilustrativas. Elaboración propia a partir de [2, 7].</figcaption></figure>
+<p>Para que la comparación valga, la medición en sitio tiene que hacerse en las mismas condiciones que en fábrica: la misma conexión, la misma toma del cambiador, el mismo instrumento o uno equivalente y los mismos cables de medición. Por eso conviene que el protocolo de fábrica describa el montaje con detalle (capítulo 9, sección 9.15).</p>
+<h4>El aceite y los gases</h4>
+<p>Los equipos con aceite se llenan en sitio, después de secar y hacer vacío. Antes y después del llenado se analiza el aceite: rigidez dieléctrica, contenido de humedad, factor de disipación. El análisis de gases disueltos <i>(dissolved gas analysis, DGA)</i> se hace antes de energizar, como referencia, y se repite después de la energización y en los primeros meses de operación: un aumento de ciertos gases indica descargas o sobrecalentamientos internos. IEEE C57.104 es la guía de interpretación de los gases [7], y IEEE 1861 lista el análisis de gases y las pruebas de aceite entre las pruebas en sitio comunes de un transformador [2, sección 4.2.1].</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>La recepción no es un trámite del montaje: sus resultados son la base de todo lo que viene. Un FRA que no se tomó al llegar no se puede tomar después, y si el transformador falla en la primera energización nadie sabrá si el daño venía del viaje. Conviene que el ingeniero de commissioning revise los registros de impacto y los FRA de recepción antes de aceptar el equipo para las pruebas.</p>
+</div>
+
+<h3>11.3 Pruebas de equipos en sitio</h3>
+<p>Cada equipo, una vez montado, se prueba para demostrar que no se dañó y que quedó bien instalado. La idea central la da IEEE 1861: las pruebas en sitio sirven para juzgar si el equipo está normal después del transporte y el montaje, y sus resultados <b>se comparan con los de fábrica</b>, teniendo en cuenta la humedad y la temperatura, que no son las mismas [2, sección 4.1]. En la práctica, el método de cada prueba en sitio es el mismo de la prueba equivalente de fábrica, a menudo a tensión o corriente reducida [2, sección 4.2.1].</p>
+<p>Las tablas 11.1 a 11.3 listan las pruebas típicas de cada equipo, agrupadas por área como en la tabla 8.2. El alcance real lo fija el proveedor de cada equipo y la especificación del proyecto; las tablas son orientativas.</p>
+<h4>Transformador de interfaz y reactores</h4>
+<table style="font-size:8.8pt;line-height:1.3;break-inside:auto">
+<thead><tr><th style="width:28%">Prueba</th><th>Qué verifica</th><th style="width:30%">Con qué se compara</th></tr></thead>
+<tr><td>Hermeticidad con presión</td><td>Que no haya fugas de aceite después del montaje de pasatapas, radiadores y conservador.</td><td>Sin fugas en el tiempo especificado.</td></tr>
+<tr><td>Corriente de excitación a tensión reducida</td><td>Que el núcleo y los devanados no cambiaron. Se hace antes de medir la resistencia de devanados, para que la corriente continua no deje flujo remanente [2, sección 4.2.12].</td><td>Valor de fábrica a la misma tensión reducida.</td></tr>
+<tr><td>Relación de transformación y polaridad</td><td>Relación en todas las tomas y grupo de conexión.</td><td>Placa y protocolo de fábrica (tolerancia típica ±0,5 %).</td></tr>
+<tr><td>Resistencia de devanados</td><td>Conexiones internas, contactos del cambiador de tomas.</td><td>Fábrica, corregida a la misma temperatura.</td></tr>
+<tr><td>Resistencia de aislamiento</td><td>Cada devanado contra tierra y entre devanados, con los pasatapas.</td><td>Fábrica y tendencias; índice de polarización.</td></tr>
+<tr><td>Factor de disipación y capacitancia</td><td>Estado del aislamiento de devanados y pasatapas.</td><td>Fábrica y placa de los pasatapas.</td></tr>
+<tr><td>Aislamiento de núcleo y estructura</td><td>Que el núcleo tenga una sola puesta a tierra.</td><td>Valor mínimo del fabricante.</td></tr>
+<tr><td>Impedancia de cortocircuito a corriente reducida</td><td>Que los devanados no se movieron.</td><td>Fábrica, a la misma corriente reducida [2, sección 4.2.14].</td></tr>
+<tr><td>FRA</td><td>Geometría interna.</td><td>Huella de fábrica y de recepción.</td></tr>
+<tr><td>Aceite y gases disueltos</td><td>Calidad del aceite y referencia de gases.</td><td>Límites del aceite nuevo; referencia para después.</td></tr>
+<tr><td>Accesorios</td><td>Relé Buchholz, válvulas de alivio, termómetros, ventiladores, bombas, cambiador de tomas, TC de pasatapas.</td><td>Ajustes y lógica del diseño.</td></tr>
+<tr><td>Opcionales: tensión aplicada e inducida con descargas parciales</td><td>Aislamiento después del montaje, cuando el cliente lo pide.</td><td>Criterios acordados, a nivel reducido respecto de fábrica.</td></tr>
+</table>
+<p class="small" style="margin-top:-4pt">Tabla 11.1. Pruebas típicas en sitio del transformador de interfaz. Los reactores de rama y DC con aceite siguen una lista parecida, sin relación de transformación [2, sección 4.3]; los reactores secos se limitan a resistencia, inspección y conexiones. Elaboración propia a partir de [2].</p>
+<h4>Patio AC</h4>
+<table style="font-size:8.8pt;line-height:1.3;break-inside:auto">
+<thead><tr><th style="width:22%">Equipo</th><th>Pruebas típicas en sitio</th><th style="width:28%">Con qué se compara</th></tr></thead>
+<tr><td>Interruptores</td><td>Inspección y operación local y remota; tiempos de cierre y apertura y simultaneidad entre polos; análisis de movimiento; resistencia de contactos con micro-ohmímetro; bobinas de cierre y disparo con tensión mínima; resistencia de aislamiento; gas SF6: presión, humedad y pureza, alarmas y bloqueos por baja presión; resistencias de preinserción si las hay [3].</td><td>Tiempos y resistencia de rutina (capítulo 9, tabla 9.2); densidad de gas de placa.</td></tr>
+<tr><td>Seccionadores y cuchillas de tierra</td><td>Inspección y alineación; operación manual y motorizada, local y remota; tiempos; resistencia del circuito principal; contactos auxiliares de posición; enclavamientos mecánicos y eléctricos [2, secciones 4.7 y 4.8].</td><td>Valores de fábrica y planos.</td></tr>
+<tr><td>Transformadores de corriente</td><td>Relación y polaridad de cada núcleo; curva de excitación de los núcleos de protección; resistencia del secundario y del lazo; resistencia de aislamiento; carga conectada [2, sección 4.5].</td><td>Placa, fábrica y requisitos de las protecciones.</td></tr>
+<tr><td>Transformadores de tensión</td><td>Relación y polaridad; capacitancia y factor de disipación del divisor capacitivo; resistencia de aislamiento; verificación del error [2, sección 4.4].</td><td>Placa y fábrica.</td></tr>
+<tr><td>Pararrayos</td><td>Inspección y orden de montaje de las unidades; resistencia de aislamiento; contador y monitor de corriente: lectura inicial; corriente de fuga total y resistiva, ya con tensión de servicio [2, sección 4.10].</td><td>Valores del fabricante; lectura inicial del contador.</td></tr>
+<tr><td>Barras, aisladores y GIS</td><td>Inspección; resistencia de las uniones; en GIS: fugas y calidad del gas, resistencia del circuito y prueba de tensión aplicada [2, secciones 4.6 y 4.11].</td><td>Fábrica y especificación.</td></tr>
+</table>
+<p class="small" style="margin-top:-4pt">Tabla 11.2. Pruebas típicas en sitio de los equipos del patio AC. Elaboración propia a partir de [2, 3].</p>
+<h4>Patio DC, válvulas y cable</h4>
+<table style="font-size:8.8pt;line-height:1.3;break-inside:auto">
+<thead><tr><th style="width:22%">Equipo</th><th>Pruebas típicas en sitio</th><th style="width:28%">Con qué se compara</th></tr></thead>
+<tr><td>Válvulas</td><td>Inspección de cada módulo y de las conexiones; apriete de las uniones; prueba de estanqueidad del circuito de agua; fibras ópticas: continuidad y atenuación de cada enlace; pruebas de baja tensión de los submódulos según el proveedor (comunicación, fuentes internas, comando de los semiconductores, bypass).</td><td>Pruebas de producción (capítulo 9, sección 9.3).</td></tr>
+<tr><td>Mediciones DC</td><td>Divisores de tensión y transductores de corriente: inspección, aislamiento, presión del gas si lo tienen, relación con inyección primaria o secundaria, cadena de medición hasta el control [1, tabla 5-1].</td><td>Calibración de fábrica (capítulo 9, sección 9.10).</td></tr>
+<tr><td>Reactores DC y pasamuros</td><td>Inspección, resistencia, aislamiento; capacitancia y factor de disipación de los pasamuros; presión del gas si lo tienen.</td><td>Fábrica.</td></tr>
+<tr><td>Seccionadores y equipos DC de maniobra</td><td>Como los AC: operación, tiempos, resistencia de contactos, posiciones y enclavamientos.</td><td>Fábrica.</td></tr>
+<tr><td>Cable DC</td><td>Prueba de alta tensión después de la instalación, prueba de la cubierta y medición con reflectometría (TDR) para tener la huella del cable [5].</td><td>Recomendaciones de CIGRE para cables DC y especificación.</td></tr>
+</table>
+<p class="small" style="margin-top:-4pt">Tabla 11.3. Pruebas típicas en sitio del patio DC, las válvulas y el cable. Las pruebas de los submódulos dependen mucho del proveedor. Elaboración propia a partir de [1, 5].</p>
+<h4>Instalaciones de la estación</h4>
+<ul>
+<li><b>Puesta a tierra</b>: medición de la impedancia de la malla y de las tensiones de paso y de contacto, con los métodos de IEEE 81 [7]; continuidad de las conexiones de cada equipo a la malla.</li>
+<li><b>Baterías y cargadores</b>: inspección, tensión de cada elemento, prueba de capacidad con descarga, funcionamiento del cargador y sus alarmas. Las prácticas de IEEE 450 y 1188 cubren baterías de plomo-ácido ventiladas y reguladas por válvula [7].</li>
+<li><b>Cables de potencia y de control</b>: aislamiento y continuidad, antes de la prueba punto a punto del subsistema.</li>
+<li><b>Detección y extinción de incendio</b>: cada detector, cada zona y cada acción.</li>
+</ul>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>La corriente de excitación del transformador de interfaz medida en fábrica a 10 kV fue de 82 mA en la fase central. En sitio, a la misma tensión, se miden 84 mA: una diferencia de 2,4 %, normal por el flujo remanente y las condiciones de medición. Si se hubieran medido 120 mA, un 46 % más, habría que investigar antes de energizar: puede ser flujo remanente porque se midió la resistencia de devanados antes, o un problema real en el núcleo. Valores ilustrativos.</p>
+</div>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>El error más común de las pruebas de equipos no es un equipo dañado sino una comparación imposible: el protocolo de fábrica no dice a qué tensión se midió la excitación, en qué toma se midió la relación o cómo se conectó el FRA. Antes de empezar, conviene armar una planilla por equipo con cada prueba en sitio y, al lado, el valor de fábrica y las condiciones en que se midió. Lo que falte se pide al fabricante antes, no cuando el resultado ya no coincide.</p>
+</div>

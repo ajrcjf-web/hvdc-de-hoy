@@ -1,0 +1,12 @@
+mapa figuras/fig11/11.1.svg.gz 97.7%
+fra figuras/fig11/11.2.svg.gz 93.4%
+matriz figuras/fig11/11.3.svg.gz 98.3%
+e2e figuras/fig11/11.4.svg.gz 96.3%
+energizacion figuras/fig11/11.5.svg.gz 97.3%
+inrush figuras/fig11/11.6.svg.gz 77.1%
+precarga figuras/fig11/11.7.svg.gz 73.2%
+cable figuras/fig11/11.8.svg.gz 79.8%
+rampa figuras/fig11/11.9.svg.gz 93.8%
+redundancia figuras/fig11/11.10.svg.gz 94.6%
+isla figuras/fig11/11.11.svg.gz 93.8%
+falla figuras/fig11/11.12.svg.gz 93.9%

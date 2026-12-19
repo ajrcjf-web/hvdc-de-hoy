@@ -1,0 +1,128 @@
+
+<h3>12.8 Operación de prueba</h3>
+<p>La operación de prueba <i>(trial operation)</i> es un período, al final del commissioning, en que el enlace se opera como en servicio comercial. Su duración, su propósito y sus requisitos se acuerdan entre el dueño y el proveedor y suelen estar en el contrato o en la especificación. Sea cual sea su objetivo, el acuerdo tiene que definir antes de empezar <b>qué pasa si no se cumplen los criterios</b> [1, sección 13.1].</p>
+<h4>Para qué sirve</h4>
+<p>Según el contrato, la operación de prueba puede servir para [1, sección 13.2]:</p>
+<ul>
+<li>encontrar problemas de equipos y de control que no aparecieron en el programa estructurado de pruebas;</li>
+<li>verificar el enlace completo durante un tiempo largo con las condiciones reales de la red;</li>
+<li>demostrar los requisitos de disponibilidad y confiabilidad, o un período sin disparos ni bloqueos por protección;</li>
+<li>que el personal de operación del dueño opere la instalación con la red real, mientras el personal del proveedor todavía está;</li>
+<li>completar pruebas de calidad de energía, de terminal o de transmisión que no se pudieron hacer antes por falta de potencia;</li>
+<li>terminar la documentación y los procedimientos de operación y mantenimiento del dueño.</li>
+</ul>
+<h4>Condiciones previas</h4>
+<p>Antes de empezar tienen que estar terminadas las pruebas de terminal, de transmisión, de operación e integración, de calidad de energía e interferencias y de interacción con la red, salvo las que el contrato deje para este período. Además, el personal del dueño tiene que estar capacitado, los sistemas de oferta y despacho tienen que estar listos si el enlace participa en un mercado, tienen que estar las aprobaciones para operar comercialmente, y la red tiene que permitir la transferencia de potencia [1, sección 13.3]. La operación de prueba no es una entrega completa: es común que se terminen en ese período pendientes menores, y el contrato define cuántos se aceptan antes de empezar [1, sección 13.3].</p>
+<h4>Cómo se hace</h4>
+<p>El enlace se opera como prevé el diseño y como lo usará el dueño, sin limitaciones que no sean parte del diseño, aunque sí con las restricciones normales de la red y del mercado. La duración típica va <b>de unas semanas a varios meses</b>, y algunos contratos prevén extenderla si no se cumplen los criterios [1, sección 13.4]. Durante ese tiempo, el personal del dueño toma el control, despacha la potencia activa y reactiva, observa el enlace, verifica el control y la protección durante los disparos y los eventos de la red, completa su documentación y lleva un registro preciso de la operación: horas de los disparos, duración de las indisponibilidades, fallas de equipos, investigaciones, registros del SER y del TFR [1, sección 13.4].</p>
+<h4>Criterios y el reloj</h4>
+<p>Los criterios dependen del propósito acordado y se fijan antes de empezar. Si el período sirve para demostrar confiabilidad o disponibilidad, pueden pedir que no haya indisponibilidades forzadas ni perturbaciones por mal funcionamiento de un equipo del enlace, que se alcancen las metas de disponibilidad, o que no se supere un número de disparos [1, sección 13.5]. Según el contrato, un incumplimiento importante puede obligar a repetir o reiniciar el período [1, sección 13.5].</p>
+<p>Por eso la pregunta más discutida de la operación de prueba es qué evento <b>cuenta</b>. Un disparo causado por una falla de la red que el enlace atravesó según lo especificado no es culpa del enlace; un disparo por una tarjeta de control defectuosa sí; una parada pedida por el operador de la red no es una indisponibilidad forzada. Conviene acordar por escrito, antes de empezar, una clasificación de eventos y quién decide, con los registros del TFR como prueba (figura 12.10).</p>
+<figure>{{fig:calendario}}<figcaption><b>Figura 12.10.</b> Calendario de una operación de prueba de 30 días sin disparos imputables al enlace. El día 9, un disparo por una falla externa atravesada según la especificación no cuenta; el día 14, un disparo por una falla de un equipo del enlace reinicia el período. Reglas y eventos ilustrativos; las reales las fija el contrato. Elaboración propia a partir de [1].</figcaption></figure>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>El contrato pide 30 días consecutivos sin disparos imputables al enlace. La operación empieza el día 1. El día 9 una falla en una línea cercana produce un hueco; el enlace lo atraviesa según el código de red, pero un polo bloquea por una protección ajustada de más. Si se acuerda que fue un ajuste del proveedor, cuenta y el reloj vuelve a cero: la operación de prueba termina, como pronto, el día 39. Si se acuerda que fue un evento de la red fuera de la especificación, no cuenta y el día 30 sigue siendo posible. La misma falla, dos fechas de entrega distintas: por eso la clasificación se acuerda antes. Reglas ilustrativas.</p>
+</div>
+
+<h3>12.9 Cierre y entrega</h3>
+<h4>El informe final</h4>
+<p>Cuando todas las pruebas cumplieron sus criterios y todos los registros están completos, las pruebas de sistema se resumen en un informe final. Su objetivo es demostrar que cada prueba cumplió sus criterios de aceptación y que el enlace cumple los requisitos de desempeño de la especificación técnica. Incluye un resumen de las actividades y los eventos, la comparación directa de las mediciones con los criterios, la discusión de los eventos importantes y las referencias a los procedimientos, los registros y los datos de cada prueba [1, sección 15.6]. No es un informe detallado: el detalle está en los registros a los que remite, y el TB 697 da un modelo de contenido en su apéndice D [1, sección 15.6].</p>
+<h4>Los pendientes</h4>
+<p>Ningún enlace se entrega sin pendientes. Lo que importa es clasificarlos y acordar qué impide la entrega y qué no (figura 12.11). Una clasificación habitual en la práctica de proyectos es en tres categorías: los que impiden operar con seguridad, que hay que cerrar antes de la operación de prueba; los que afectan el desempeño o la documentación, que hay que cerrar antes de la entrega; y los menores, que se pueden cerrar durante el período de garantía, con una fecha. El registro de no conformidades y pendientes del capítulo 8 (sección 8.12) es la base de esa lista.</p>
+<figure>{{fig:cierre}}<figcaption><b>Figura 12.11.</b> Del fin de las pruebas a la entrega: los pendientes se clasifican, los que impiden operar se cierran antes de la operación de prueba, el informe final y la operación de prueba aprobada llevan a la entrega, y los menores pasan al período de garantía con fecha y responsable. Clasificación ilustrativa. Elaboración propia a partir de [1].</figcaption></figure>
+<h4>La entrega</h4>
+<p>Con la operación de prueba aprobada, el informe final aceptado y los pendientes en el estado acordado, el dueño recibe el enlace. En los contratos suele formalizarse con un certificado de recepción, que marca el paso de la responsabilidad de la operación al dueño y el comienzo del período de garantía, durante el cual el proveedor sigue respondiendo por los defectos. El equipo de commissioning se va, pero lo que deja sigue: los registros de las pruebas son la referencia para el mantenimiento y para investigar cualquier evento durante décadas (capítulo 11, sección 11.8) [1, sección 9.6].</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>El último mes suele ser el más difícil de gestionar: el equipo se reduce, las prioridades del proveedor pasan al próximo proyecto y quedan los pendientes más incómodos. Conviene revisar la lista de pendientes cada semana con el dueño, con un responsable y una fecha por fila, y no dejar para el final los documentos "como construido" ni la actualización de los ajustes y del software en la documentación: son lo que el personal del dueño va a usar a las tres de la mañana cuando algo falle.</p>
+</div>
+
+<h3>12.10 Resumen</h3>
+<ul>
+<li>Después de las pruebas de sistema faltan las demostraciones que necesitan horas o semanas: calentamiento, calidad de energía, pérdidas, código de red y operación de prueba.</li>
+<li>La prueba de calentamiento mantiene la potencia máxima hasta que la temperatura del equipo más lento deja de subir; suele durar más de 6 a 8 horas, y su duración se fija antes con las constantes térmicas.</li>
+<li>La temperatura ambiente máxima no se puede esperar: la prueba valida los modelos térmicos que demuestran ese caso.</li>
+<li>Los armónicos se comparan con el fondo de la red medido sin el enlace; los instrumentos tienen que ser adecuados para alta frecuencia.</li>
+<li>El ruido y las interferencias se miden con el fondo como referencia, en puntos acordados, y validan los modelos para el resto de los puntos.</li>
+<li>Las pérdidas no se pueden medir con exactitud como diferencia de potencias; se calculan sumando las de cada equipo, con datos de fábrica y métodos normalizados (IEC 62751 para las válvulas VSC); solo los auxiliares se validan bien en sitio.</li>
+<li>Cada límite tiene una razón: la temperatura protege la vida de los equipos (por encima de 110 °C en el punto más caliente, la aislación del transformador envejece más rápido); los armónicos y las interferencias, a los equipos y sistemas de terceros; el ruido, a los vecinos y al personal; las pérdidas, el rendimiento económico; y el código de red, a la red entera. Superar un límite significa limitar la potencia, mitigar y volver a medir, pagar una penalización o no poder operar.</li>
+<li>Las mediciones se hacen con instrumentos aptos y calibrados, registrando las condiciones de operación y del ambiente con la misma referencia de tiempo; para los armónicos, el transductor tiene que ser apto en frecuencia (los transformadores de tensión capacitivos no sirven); para el ruido, sonómetro de precisión con el micrófono a 1,5 m y el fondo al menos 10 dB por debajo.</li>
+<li>En Europa, el NC HVDC fija un procedimiento de notificación operativa (EON, ION de hasta 24 meses, FON) y una lista de pruebas y simulaciones de cumplimiento; las simulaciones valen con modelos validados por las pruebas.</li>
+<li>La operación de prueba la hace el personal del dueño, dura de semanas a meses y sus criterios, incluida la clasificación de los eventos que reinician el período, se acuerdan antes.</li>
+<li>El cierre incluye el informe final, la clasificación de los pendientes y la entrega con el comienzo del período de garantía.</li>
+</ul>
+
+<h3>12.11 Preguntas</h3>
+<ol class="ex">
+<li>¿Qué demostraciones quedan después de las pruebas de sistema y por qué conviene agrupar algunas?</li>
+<li>¿Cuál es el propósito de la prueba de calentamiento según el TB 697?</li>
+<li>¿Por qué la prueba de calentamiento dura tantas horas, y cómo se fija su duración?</li>
+<li>Con una constante de tiempo de 3 h, ¿qué fracción del calentamiento final alcanzó el aceite a las 6 h?</li>
+<li>¿Cómo se demuestra el funcionamiento con la temperatura ambiente máxima si ese día no coincide con la prueba?</li>
+<li>¿Para qué sirven las cintas termosensibles irreversibles?</li>
+<li>¿Por qué hay que medir el fondo armónico de la red, y cuándo no conviene hacerlo?</li>
+<li>¿Qué problema pueden tener algunos transformadores de tensión al medir armónicos?</li>
+<li>¿Qué tres pasos tiene la medición de ruido audible?</li>
+<li>¿Cómo se distingue el ruido de la estación de un ruido de fondo alto?</li>
+<li>Nombre cuatro tipos de interferencia que suelen limitarse.</li>
+<li>¿Por qué las pérdidas de una estación no se determinan por diferencia entre la potencia de entrada y la de salida?</li>
+<li>Con 18 MW de pérdidas y medidores de ±0,2 % a 2000 MW, ¿entre qué valores pueden quedar las pérdidas medidas?</li>
+<li>¿Qué norma da el método de cálculo de las pérdidas de las válvulas de un MMC, y qué categorías de pérdidas considera?</li>
+<li>¿Qué pérdidas sí se pueden validar en sitio por medición directa?</li>
+<li>¿Qué condiciones hay que registrar junto con cada medición de aceptación, y por qué con la misma referencia de tiempo?</li>
+<li>¿Por qué un transformador de tensión capacitivo no sirve para medir armónicos, y qué se usa en su lugar?</li>
+<li>Describa el montaje de una medición de ruido audible en un punto: altura del micrófono, posición del operador, calibración y condición sobre el ruido ambiente.</li>
+<li>¿Qué le pasa a la aislación del transformador de interfaz si el punto más caliente opera de forma continua a 120 °C en lugar de 110 °C?</li>
+<li>¿A quién protegen los límites de armónicos? Nombre tres efectos de los armónicos en los equipos de la red.</li>
+<li>¿Qué consecuencia tienen unas pérdidas mayores que las garantizadas, si el enlace funciona igual?</li>
+<li>¿Qué son la EON, la ION y la FON del NC HVDC, y cuánto puede durar la ION?</li>
+<li>¿Por qué una simulación de cumplimiento necesita un modelo validado con pruebas? Dé un ejemplo.</li>
+<li>¿Quién opera el enlace durante la operación de prueba y qué registros se llevan?</li>
+<li>¿Por qué hay que acordar antes qué eventos cuentan durante la operación de prueba?</li>
+<li>¿Qué incluye el informe final y qué no?</li>
+<li>¿Qué marca la entrega del enlace al dueño?</li>
+</ol>
+<h4>Respuestas breves</h4>
+<ol class="ex small">
+<li>Calentamiento, armónicos, ruido, interferencias, pérdidas, código de red y operación de prueba. Porque varias necesitan alta potencia sostenida, que es difícil de conseguir.</li>
+<li>Demostrar que todos los componentes operan en forma continua a los niveles garantizados sin superar su temperatura máxima, que la refrigeración funciona con la carga máxima y que el control y las mediciones mantienen su exactitud.</li>
+<li>Porque cada equipo tiene su constante de tiempo térmica y la del aceite del transformador es de horas. Se fija antes, analizando esas constantes, y se acuerda entre dueño y proveedor.</li>
+<li>1 − e<sup>−2</sup> ≈ 0,86: el 86 %.</li>
+<li>Con los resultados de la prueba se validan los modelos y cálculos térmicos, y con ellos se demuestra el caso de temperatura ambiente máxima.</li>
+<li>Para registrar la temperatura máxima en zonas a las que no se puede entrar durante la operación.</li>
+<li>Porque los límites suelen referirse a la contribución del enlace. No conviene medirlo antes de que se instalen equipos nuevos que produzcan armónicos en las instalaciones vecinas.</li>
+<li>Pueden no tener respuesta lineal a las frecuencias armónicas y dar valores falsos.</li>
+<li>Medir el fondo con la estación desenergizada, medir con el enlace en operación y validar el modelo de ruido.</li>
+<li>Con un análisis en frecuencia: los equipos de la estación tienen componentes características, como los múltiplos de 100 Hz del transformador.</li>
+<li>Radio, televisión, portadoras telefónicas, microondas, señales ferroviarias y PLC.</li>
+<li>Porque las pérdidas son menos del 1 % y la diferencia de dos medidas grandes queda dentro del error de los medidores.</li>
+<li>Entre unos 10 y 26 MW.</li>
+<li>IEC 62751-2. Conducción, conmutación, condensadores y electrónica de las válvulas, entre otras.</li>
+<li>Las de los servicios auxiliares.</li>
+<li>La potencia activa y reactiva, el modo, la configuración y el ambiente. Con la misma referencia de tiempo, porque si no no se puede saber en qué condición se tomó cada valor.</li>
+<li>Porque sus primeras resonancias aparecen por debajo de 200 Hz y distorsionan la medición. Se usan divisores capacitivos o la toma capacitiva de los pasatapas con un amplificador de alta impedancia.</li>
+<li>Micrófono a 1,5 m con pantalla antiviento; operador a 3 m o más y nunca entre el micrófono y la fuente; calibración antes y después; ruido ambiente al menos 10 dB por debajo, sin viento fuerte ni lluvia.</li>
+<li>Envejece unas 2,7 veces más rápido, según el factor de aceleración de IEEE C57.91; con más temperatura todavía, la aislación libera gas y pierde rigidez dieléctrica.</li>
+<li>A los equipos y sistemas de terceros. Calentamiento de transformadores, motores y condensadores; resonancias; mala operación de relés y electrónica; interferencia en telecomunicaciones.</li>
+<li>Una pérdida de dinero todos los años de la vida del enlace, y en general una penalización contractual según la evaluación final.</li>
+<li>Las notificaciones de energización, provisoria y final. La ION no puede superar 24 meses, salvo una excepción.</li>
+<li>Porque la simulación solo es confiable si el modelo reproduce el comportamiento real. Por ejemplo, la simulación de inyección rápida de corriente de falla exige un modelo validado con las pruebas de capacidad de potencia reactiva.</li>
+<li>El personal del dueño. Disparos, indisponibilidades, fallas, investigaciones, registros del SER y del TFR.</li>
+<li>Porque el mismo evento puede reiniciar el período o no, según cómo se clasifique, y eso cambia la fecha de entrega.</li>
+<li>Un resumen de las pruebas, la comparación con los criterios y la discusión de los eventos, con referencias a los registros. No incluye todo el detalle, que está en los registros.</li>
+<li>El certificado de recepción: el paso de la responsabilidad al dueño y el comienzo del período de garantía.</li>
+</ol>
+
+<h3>12.12 Fuentes</h3>
+<ol class="ex small">
+<li>CIGRE WG B4.63, Testing and Commissioning of VSC HVDC Systems, Technical Brochure 697, 2017, caps. 9.9, 11, 13, 14.2, 15.6 y 16.2.</li>
+<li>IEEE Std 1158-1991, IEEE Recommended Practice for Determination of Power Losses in High-Voltage Direct-Current (HVDC) Converter Stations.</li>
+<li>IEC 62751-1:2014 y IEC 62751-2:2014 (con enmiendas 1:2019 y 2:2023), Power losses in voltage sourced converter (VSC) valves for high-voltage direct current (HVDC) systems, partes 1 (requisitos generales) y 2 (convertidores multinivel modulares); alcance y contenido según los resúmenes publicados por IEC y BSI.</li>
+<li>Reglamento (UE) 2016/1447 de la Comisión, de 26 de agosto de 2016, por el que se establece un código de red sobre requisitos de conexión a la red de sistemas de alta tensión en corriente continua y módulos de parque eléctrico conectados en corriente continua (NC HVDC), títulos V y VI.</li>
+<li>ACER, Recommendation No 01/2024 on amendments to the NC HVDC, diciembre de 2024.</li>
+<li>IEEE Std 1378-1997, IEEE Guide for Commissioning High-Voltage Direct-Current (HVDC) Converter Stations and Associated Transmission Systems, cláusula 11.2.</li>
+<li>IEEE Std 519-1992, IEEE Recommended Practices and Requirements for Harmonic Control in Electrical Power Systems, cláusulas 6 y 9.</li>
+<li>IEEE Std 656-1992, IEEE Standard for the Measurement of Audible Noise From Overhead Transmission Lines.</li>
+<li>IEEE Std 644-1994 (R2008), IEEE Standard Procedures for Measurement of Power Frequency Electric and Magnetic Fields From AC Power Lines.</li>
+<li>IEEE Std C57.12.90-2010, IEEE Standard Test Code for Liquid-Immersed Distribution, Power, and Regulating Transformers, cláusula 11.3.</li>
+<li>IEEE Std C57.91-2011, IEEE Guide for Loading Mineral-Oil-Immersed Transformers and Step-Voltage Regulators, cláusulas 4, 5, 8 y 9.</li>
+</ol>
+</section>

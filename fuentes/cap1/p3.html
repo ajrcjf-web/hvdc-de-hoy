@@ -1,0 +1,154 @@
+
+<h3>1.7 LCC frente a VSC</h3>
+<p>Decidido que el enlace será HVDC, falta elegir la tecnología. No hay una ganadora universal: cada una tiene su terreno.</p>
+<table style="font-size:9.6pt;line-height:1.3">
+<tr><th>Aspecto</th><th>LCC (tiristores)</th><th>VSC (IGBT, hoy MMC)</th></tr>
+<tr><td>Interruptor</td><td>Se enciende por compuerta; lo apaga la red</td><td>Se enciende y se apaga por compuerta</td></tr>
+<tr><td>Potencia reactiva</td><td>Consume 50–60 % de P; necesita filtros y condensadores</td><td>Controla P y Q por separado; puede dar soporte de tensión</td></tr>
+<tr><td>Red AC necesaria</td><td>Fuerte (SCR mayor que 2–3)</td><td>Débil o sin generación; arranque en negro</td></tr>
+<tr><td>Fallas de conmutación</td><td>Posibles ante huecos de tensión en el inversor</td><td>No existen</td></tr>
+<tr><td>Inversión del flujo</td><td>Cambiando la polaridad de la tensión</td><td>Cambiando el sentido de la corriente</td></tr>
+<tr><td>Cables</td><td>Papel impregnado (tolera la inversión)</td><td>XLPE extruido, más barato y liviano</td></tr>
+<tr><td>Multiterminal</td><td>Posible pero rígido (pocos casos)</td><td>Natural; base de las redes DC</td></tr>
+<tr><td>Potencia máxima (2025)</td><td>Hasta 12 GW por bipolo, ±1100 kV</td><td>Alrededor de 2 GW por estación, ±525 kV (algunos ±640 kV)</td></tr>
+<tr><td>Pérdidas por estación</td><td>0,6–0,8 %</td><td>0,8–1,1 % con MMC</td></tr>
+<tr><td>Superficie de la estación</td><td>Grande: patio de filtros</td><td>Compacta; viable en plataforma marina</td></tr>
+<tr><td>Falla en la línea DC</td><td>Se despeja por control (α hacia la inversión)</td><td>Medio puente: requiere interruptor AC o DC; puente completo la bloquea</td></tr>
+<tr><td>Terreno típico</td><td>Grandes bloques, largas distancias, redes fuertes</td><td>Eólica marina, cables, redes débiles, interconectores, redes DC</td></tr>
+</table>
+<p>La diferencia en potencia reactiva se ve mejor en un diagrama P–Q (figura 1.11). Una estación LCC, con sus filtros y bancos de condensadores, se comporta como un compensador estático tipo SVC: puede consumir reactiva, hasta del orden de la mitad de su potencia, pero nunca entregarla más allá de lo que compensen sus filtros. Un VSC se comporta como un STATCOM: entrega o absorbe reactiva, del orden de ±0,5 veces su potencia, sea cual sea su potencia activa, dentro de su capacidad en MVA [18].</p>
+<figure>{{fig:f1_11}}<figcaption><b>Figura 1.11.</b> Zonas de operación P–Q de una estación LCC y de una VSC. Esquema simplificado a partir de Bahrman (2008) [18].</figcaption></figure>
+<p>La frontera se mueve cada año a favor del VSC: hace una década no superaba 1 GW; hoy los estándares de 2 GW a ±525 kV son comunes y hay proyectos de mayor potencia en curso. El LCC conserva su lugar para los enlaces de varios gigavatios a miles de kilómetros entre redes fuertes, donde su costo y sus pérdidas siguen siendo imbatibles.</p>
+<div class="box ej"><span class="t">Escenario ficticio · Parque eólico Mar del Sur</span>
+<p>Un parque de 1200 MW está a 120 km de la costa. En la plataforma no hay generación síncrona: un LCC no podría conmutar. En alterna, el simulador muestra que un cable de 400 kV a esa distancia transmite unos 670 MW (la corriente de carga ocupa dos tercios de su capacidad en cada extremo) y genera unos 1200 Mvar: harían falta dos sistemas de cable y reactores en la plataforma. Un VSC de ±320 kV con un par de cables lleva los 1200 MW, arranca la red del parque desde tierra y además ayuda a regular la tensión en el punto de conexión continental. Es la solución estándar del mar del Norte.</p>
+</div>
+
+<h3>1.8 Lo poderoso de los sistemas HVDC</h3>
+<p>Los fabricantes y operadores suelen resumir las características de la transmisión HVDC en una lista de diez puntos. Vistas de cerca, todas se derivan de las dos propiedades que ya conocemos: en continua <b>no hay ángulo ni reactancia que limiten</b>, y el convertidor <b>decide la potencia</b> en lugar de dejarla al reparto natural de la red. Las agrupamos en seis ventajas.</p>
+
+<h4>Ventaja 1 · Control: la potencia va donde se la manda</h4>
+<p><b>Controlable: la potencia se inyecta donde hace falta.</b> En una red AC mallada nadie "manda" la potencia: se reparte por todos los caminos en proporción inversa a sus impedancias, como el agua por tuberías en paralelo. El operador solo puede influir indirectamente, despachando generadores o moviendo transformadores desfasadores. En un enlace HVDC, en cambio, la potencia es una consigna: el operador escribe 1000 MW y el control de corriente del convertidor la cumple en milisegundos, en el sentido que se pida.</p>
+<p><b>Evita los circuitos congestionados: sin flujos no deseados.</b> Esto resuelve uno de los problemas más molestos de las redes interconectadas: los <i>flujos de lazo</i> (<i>loop flows</i>), potencia que va de A a B pasando por la red de un vecino que nada tiene que ver con la transacción.</p>
+<figure>{{fig:f1_12}}<figcaption><b>Figura 1.12.</b> Escenario ficticio de una red en triángulo. Izquierda: 1500 MW de A a B se reparten según la impedancia, y la línea directa queda sobrecargada (1000 MW con límite de 800 MW). Derecha: un enlace HVDC en paralelo toma 600 MW por consigna; los 900 MW restantes se reparten y ninguna línea AC se sobrecarga.</figcaption></figure>
+<p>Hay un beneficio menos visible: como el convertidor actúa en milisegundos, puede modular su potencia para amortiguar oscilaciones electromecánicas entre áreas o dar soporte de frecuencia a una red después de perder un generador. Un VSC además regula tensión con su potencia reactiva, como haría un compensador estático.</p>
+
+<h4>Ventaja 2 · Distancia: sin límite de estabilidad</h4>
+<p><b>Sin limitación de estabilidad por distancia.</b> Es la consecuencia directa de la ecuación (1.5): sin reactancia en estado estacionario, no hay ángulo de transmisión y la capacidad de un bipolo es la misma a 100 km que a 3000 km. Lo que crece con la distancia son las pérdidas resistivas, que se combaten subiendo la tensión: de ahí los ±800 y ±1100 kV.</p>
+<p><b>Más potencia, menos líneas, menores pérdidas, sin subestaciones intermedias.</b> Un argumento elegante explica por qué un bipolo rinde tanto. El aislamiento de una línea se dimensiona para la tensión <i>pico</i>. En alterna, la tensión pico es √2 veces la eficaz, que es la que transporta la potencia; en continua, la línea opera todo el tiempo en su pico. Comparemos con el mismo aislamiento (tensión pico V<sub>p</sub> a tierra) y la misma corriente por conductor I:</p>
+<div class="eq"><span class="m">P<sub>AC</sub> = 3 · (V<sub>p</sub> / √2) · I ≈ 2,12 · V<sub>p</sub> · I      P<sub>DC</sub> = 2 · V<sub>p</sub> · I</span><span class="k">(1.7)</span></div>
+<p>Prácticamente la misma potencia con <b>dos conductores en lugar de tres</b>, y sin corriente reactiva ni efecto pelicular <i>(skin effect)</i> que ocupen capacidad. En la práctica la ventaja es aún mayor, porque las líneas AC deben soportar además sobretensiones de maniobra <i>(switching overvoltages)</i>. Y como no hay que compensar reactiva cada 300 km, desaparecen las subestaciones intermedias: Changji–Guquan recorre más de 3000 km con solo dos estaciones.</p>
+
+<h4>Ventaja 3 · Integrar recursos remotos y diversos</h4>
+<p><b>Facilita la integración de recursos lejanos y diversos.</b> Los mejores recursos renovables casi nunca están donde está la demanda: el viento fuerte está mar adentro, el sol en los desiertos, el agua en las montañas. HVDC los acerca: la eólica del mar del Norte llega a tierra por cables VSC; la hidroelectricidad de Río Madeira recorre 2375 km hasta São Paulo; los interconectores como NordLink permiten que los embalses noruegos funcionen como "batería" del viento alemán. Como el VSC no necesita una red fuerte en el extremo generador, también conecta parques en redes débiles o aisladas.</p>
+
+<h4>Ventaja 4 · Corredores: más con menos</h4>
+<p><b>Dos circuitos en una línea más barata.</b> Un bipolo son, en realidad, dos circuitos independientes: cada polo con su convertidor puede operar solo, con retorno por el neutro metálico o, transitoriamente, por tierra. Si falla un polo, el otro sigue transmitiendo la mitad de la potencia, o más si tiene capacidad de sobrecarga. Una línea AC con esa confiabilidad exigiría una torre de doble terna con seis conductores; el bipolo lo logra con dos conductores en una torre más liviana.</p>
+<figure>{{fig:f1_13}}<figcaption><b>Figura 1.13.</b> Configuraciones básicas de un sistema HVDC. El bipolo es la más común en líneas aéreas; el monopolo, en cables submarinos; el espalda con espalda une redes vecinas sin línea DC.</figcaption></figure>
+<p><b>Franja de servidumbre más angosta, sin restricciones por campos electromagnéticos.</b> Menos conductores y más potencia por conductor dan corredores más angostos, como mostró la sección 1.6. Además, el campo magnético de una línea DC es estático, del orden del campo magnético terrestre, y no induce corrientes en estructuras cercanas, cercos o cañerías. Los efectos que sí existen en continua (campo eléctrico en el suelo, iones, ruido por efecto corona) se controlan con la geometría y la altura de los conductores.</p>
+
+<h4>Ventaja 5 · Cables sin límite de longitud</h4>
+<p><b>Sin límite de longitud para cables subterráneos.</b> Como vimos con la ecuación (1.6), en continua el cable no tiene corriente de carga permanente, y la longitud solo agrega resistencia. Por eso existen cables DC de más de 700 km, como North Sea Link y Viking Link, y por eso los cables soterrados de gran longitud, que evitan torres y facilitan los permisos, son casi siempre de corriente continua.</p>
+<p><b>La demanda de reactiva se limita a las terminales.</b> Una línea AC larga genera o consume reactiva a lo largo de todo su recorrido según su carga (efecto Ferranti en vacío, consumo inductivo a plena carga), y obliga a compensar en puntos intermedios. En un enlace HVDC, la reactiva solo se maneja en las dos estaciones: el LCC la consume y la compensa con sus filtros; el VSC la regula a voluntad. La línea en sí no participa.</p>
+
+<h4>Ventaja 6 · Conexión asíncrona y "cortafuegos"</h4>
+<p><b>Asíncrona: un cortafuegos</b> <i>(firewall)</i> <b>contra los apagones en cascada</b> <i>(cascading outages)</i><b>.</b> Dos redes AC unidas por una línea AC deben girar exactamente a la misma frecuencia y compartir sus perturbaciones: una oscilación o una falla en una se transmite a la otra. Unidas por HVDC, cada una conserva su frecuencia, su control y sus problemas. Así se unen redes de 50 y 60 Hz (Itaipú; Garabi, entre Argentina y Brasil; las estaciones convertidoras de frecuencia de Japón) o redes de la misma frecuencia que no conviene sincronizar (Québec con el resto de Norteamérica; Kriegers Flak entre Dinamarca y Alemania).</p>
+<figure>{{fig:f1_14}}<figcaption><b>Figura 1.14.</b> El enlace HVDC como cortafuegos. Las perturbaciones de la red A no cruzan el enlace; la red B solo ve una inyección de potencia que sigue su consigna o que el control reduce de forma ordenada.</figcaption></figure>
+<p>El ejemplo histórico es el gran apagón del noreste de Norteamérica, el 14 de agosto de 2003: unos 50 millones de personas quedaron sin suministro en Estados Unidos y Ontario, mientras la red de Hydro-Québec, conectada a sus vecinos casi solo por enlaces HVDC, siguió operando. El informe conjunto de los dos gobiernos lo atribuyó precisamente a ese aislamiento asíncrono.</p>
+<div class="box ej"><span class="t">Escenario ficticio · El país de las dos frecuencias</span>
+<p>Un país tiene el norte a 60 Hz y el sur a 50 Hz, herencia de compañías distintas. Unirlos en alterna obligaría a cambiar todos los generadores y motores de una de las mitades. Con una estación espalda con espalda <i>(back-to-back)</i> de 1000 MW en la frontera, cada mitad conserva su frecuencia, el operador decide cuánta energía intercambiar hora a hora y, si el norte sufre un apagón, la estación puede ayudarlo a recuperarse sin arrastrar al sur.</p>
+</div>
+<div class="box key2"><span class="t">Las diez características, en una línea cada una</span>
+<ol>
+<li>Controlable: la potencia es una consigna, no un resultado del reparto natural.</li>
+<li>Evita circuitos congestionados: elimina los flujos de lazo.</li>
+<li>Integra recursos remotos y diversos, aun en redes débiles (VSC).</li>
+<li>Más potencia por línea, menos líneas, sin subestaciones intermedias.</li>
+<li>Un bipolo son dos circuitos en una torre más simple.</li>
+<li>Sin límite de estabilidad por distancia.</li>
+<li>Reactiva solo en las terminales.</li>
+<li>Franja más angosta y campo magnético estático.</li>
+<li>Cables de cualquier longitud.</li>
+<li>Asíncrono: cortafuegos contra cascadas.</li>
+</ol>
+</div>
+
+<h3>1.9 Lo que HVDC no resuelve</h3>
+<p>Un buen ingeniero desconfía de las tecnologías que lo resuelven todo. HVDC tiene limitaciones reales, y conocerlas es tan importante como conocer sus ventajas:</p>
+<ul>
+<li><b>Las estaciones son caras.</b> Por debajo de la distancia de equilibrio, la alterna es más barata. Un enlace de 200 km por tierra rara vez justifica dos estaciones, salvo que haya un motivo de control o de asincronismo.</li>
+<li><b>No se puede "colgar" una carga a mitad de camino.</b> En alterna basta con un transformador para alimentar un pueblo en el recorrido de la línea. En continua, cada derivación es una estación conversora completa. Los sistemas multiterminal existen, pero son la excepción.</li>
+<li><b>Interrumpir la corriente continua es difícil.</b> La corriente alterna pasa por cero cien veces por segundo y el interruptor aprovecha ese cero; la continua no lo tiene. Los interruptores DC <i>(DC circuit breakers)</i> de alta tensión existen (híbridos, mecánicos con resonancia), pero son grandes y costosos. Es el obstáculo principal para las redes DC malladas.</li>
+<li><b>Armónicos e interacciones.</b> El LCC genera armónicos que requieren filtros; los VSC pueden interactuar con la red y con otros convertidores en frecuencias de unos cientos de hertz si sus controles no están bien coordinados. Los estudios de interacción son parte obligada de cada proyecto.</li>
+<li><b>No aporta inercia</b> <i>(inertia)</i> <b>por sí mismo.</b> Un convertidor no tiene masa rotante. Un VSC con control<i> formador de red</i> (<i>grid-forming</i>) puede emular inercia, pero solo hasta donde lo permiten su capacidad y la energía disponible del otro lado.</li>
+<li><b>Varios fabricantes, una sola red.</b> Los controles y protecciones de cada fabricante son propios. Conectar estaciones de distintos proveedores en una misma red DC exige normas de interoperabilidad que recién se están escribiendo.</li>
+<li><b>El retorno por tierra</b> <i>(earth return)</i> <b>tiene costos ambientales.</b> Las corrientes por tierra o mar pueden causar corrosión en estructuras metálicas cercanas y perturbar brújulas; por eso los proyectos modernos usan retorno metálico.</li>
+</ul>
+<div class="box ej"><span class="t">Escenario ficticio · La cascada que no fue</span>
+<p>Una falla trifásica cerca del inversor de un LCC de 3000 MW provoca una falla de conmutación: por 200 ms el enlace deja de transmitir. Si la red receptora tenía poca reserva, ese "agujero" de 3000 MW puede hacer caer la frecuencia lo suficiente para disparar el alivio de carga. Si el mismo enlace fuera VSC, seguiría transmitiendo durante el hueco y además inyectaría reactiva para sostener la tensión. El cortafuegos protege del lado opuesto, pero el propio enlace también es una "contingencia" que la red debe poder soportar.</p>
+</div>
+
+<h3>1.10 Resumen</h3>
+<ul>
+<li>La alterna ganó en el siglo XIX gracias al transformador. La continua volvió cuando se resolvió la conversión a alta tensión: primero con válvulas de mercurio (1954), luego con tiristores (1972) y finalmente con IGBT (1997).</li>
+<li>El <b>LCC</b> usa tiristores que conmuta la red. Es robusto, eficiente y llega a 12 GW, pero consume reactiva, necesita redes fuertes y sufre fallas de conmutación. Su tensión media es V<sub>d</sub> = 1,35·V<sub>LL</sub>·cos α − (3/ π)·X<sub>c</sub>·I<sub>d</sub>.</li>
+<li>El <b>VSC</b> usa IGBT que se apagan a voluntad: controla P y Q por separado, alimenta redes débiles y arranca en negro. El <b>MMC</b> lo hizo eficiente con una escalera de submódulos.</li>
+<li>En alterna, la capacidad cae con la distancia (P = V²·sen δ/X) y la corriente de carga limita los cables (I<sub>c</sub> = ωCV·L). En continua, solo limita el calentamiento.</li>
+<li>La distancia de equilibrio ronda 600–800 km en líneas aéreas y 50–100 km en cables, según la potencia, la tensión y los costos de cada proyecto.</li>
+<li>HVDC no reemplaza a la red AC: la complementa donde la alterna tiene límites físicos o donde hace falta control.</li>
+</ul>
+
+<h3>1.11 Preguntas</h3>
+<ol class="ex">
+<li>¿Por qué duplicar la tensión de transmisión reduce las pérdidas a la cuarta parte si la potencia no cambia?</li>
+<li>Un tiristor no se puede apagar por compuerta. ¿Qué consecuencias tiene esto sobre la red AC a la que se conecta un LCC?</li>
+<li>Con V<sub>LL</sub> = 200 kV, X<sub>c</sub> = 12 Ω e I<sub>d</sub> = 2 kA, ¿qué tensión DC da un puente de seis pulsos con α = 140°? ¿Qué hace el puente en ese caso?</li>
+<li>¿Por qué el LCC invierte la potencia cambiando la polaridad y el VSC cambiando el sentido de la corriente? ¿Qué tiene que ver esto con los cables XLPE?</li>
+<li>Un MMC de ±525 kV usa submódulos de 2,2 kV. ¿Cuántos submódulos necesita, como mínimo, por rama?</li>
+<li>Con el simulador, a 3 GW: ¿cómo cambia la distancia de equilibrio si se pasa de 500 a 765 kV en AC? Explique por qué.</li>
+<li>¿Por qué la distancia de equilibrio en cables es mucho menor que en líneas aéreas?</li>
+<li>Explique con la ecuación (1.7) por qué un bipolo transmite casi lo mismo que un circuito trifásico con un conductor menos.</li>
+<li>¿En qué caso la alterna puede tener menos pérdidas que la continua para la misma potencia y distancia?</li>
+<li>¿Por qué la red de Hydro-Québec no cayó en el apagón de 2003?</li>
+<li>Nombre dos razones por las que todavía hay pocas redes DC malladas.</li>
+</ol>
+
+<h4>Respuestas breves</h4>
+<ol class="ex small">
+<li>Las pérdidas valen R·I² y, a potencia constante, I = P/V. Si V se duplica, I baja a la mitad y R·I² a la cuarta parte.</li>
+<li>La red tiene que apagar los tiristores: el LCC necesita una tensión AC firme (red fuerte), consume reactiva por el retardo de disparo y sufre fallas de conmutación si la tensión cae.</li>
+<li>1,35·200·cos 140° = −206,8 kV; menos 22,9 kV de conmutación: V<sub>d</sub> ≈ −230 kV. Con la corriente en el mismo sentido y tensión negativa, el puente invierte: entrega potencia a la red AC.</li>
+<li>La corriente del tiristor solo circula en un sentido; la tensión del condensador del VSC es siempre positiva. Los cables XLPE envejecen con las inversiones de polaridad, así que encajan con el VSC.</li>
+<li>Entre polos hay 1050 kV; cada rama debe poder bloquear toda la tensión DC: 1050 / 2,2 ≈ 478 submódulos, más los redundantes.</li>
+<li>Sube: la línea de 765 kV tiene mayor límite de estabilidad (V² crece más que X baja) y hacen falta menos circuitos, así que la alterna sigue siendo competitiva hasta distancias mayores.</li>
+<li>Porque la corriente de carga del cable AC (unos 14,5 A/km a 400 kV) agota su capacidad en pocos cientos de kilómetros, y antes de eso exige reactores grandes.</li>
+<li>El aislamiento se dimensiona para el pico. En AC, cada conductor transporta con la tensión eficaz, V<sub>p</sub>/√2; en DC, con V<sub>p</sub>. 3/√2 ≈ 2,12 frente a 2.</li>
+<li>Cuando la alterna necesita varios circuitos en paralelo por estabilidad: la corriente se reparte entre más conductores, y la continua además suma las pérdidas de las estaciones.</li>
+<li>Porque estaba unida a sus vecinos casi solo por enlaces HVDC: asíncrona, no compartió las oscilaciones ni la caída de frecuencia.</li>
+<li>El costo y el tamaño de los interruptores DC, y la falta de normas de interoperabilidad entre fabricantes (además del costo de cada estación por derivación).</li>
+</ol>
+
+<h3>1.12 Fuentes</h3>
+<p class="small">Las cifras de proyectos son valores públicos redondeados de los operadores y fabricantes. Los costos del simulador son ilustrativos y no provienen de un proyecto real.</p>
+<ol class="ex small">
+<li>CIGRE WG B4.46, <i>Voltage Source Converter (VSC) HVDC for Power Transmission – Economic Aspects and Comparison with other AC and DC Technologies</i>, Technical Brochure 492, 2012.</li>
+<li>CIGRE WG 14.20, <i>Economic Assessment of HVDC Links</i>, Technical Brochure 186, 2001.</li>
+<li>CIGRE WG B4.37, <i>VSC Transmission</i>, Technical Brochure 269, 2005.</li>
+<li>CIGRE WG B4.52, <i>HVDC Grid Feasibility Study</i>, Technical Brochure 533, 2013.</li>
+<li>CIGRE WG B4.39, <i>Integration of Large Scale Wind Generation using HVDC and Power Electronics</i>, Technical Brochure 370, 2009.</li>
+<li>W. Long, S. Nilsson, "HVDC transmission: yesterday and today", <i>IEEE Power and Energy Magazine</i>, vol. 5, n.º 2, 2007.</li>
+<li>M. P. Bahrman, B. K. Johnson, "The ABCs of HVDC transmission technologies", <i>IEEE Power and Energy Magazine</i>, vol. 5, n.º 2, 2007.</li>
+<li>N. Flourentzou, V. G. Agelidis, G. D. Demetriades, "VSC-based HVDC power transmission systems: an overview",<i> IEEE Transactions on Power Electronics</i>, vol. 24, n.º 3, 2009.</li>
+<li>A. Lesnicar, R. Marquardt, "An innovative modular multilevel converter topology suitable for a wide power range",<i> IEEE PowerTech</i>, Bologna, 2003.</li>
+<li>C. M. Franck, "HVDC circuit breakers: a review identifying future research needs", <i>IEEE Transactions on Power Delivery</i>, vol. 26, n.º 2, 2011.</li>
+<li>IEC 60633, <i>High-voltage direct current (HVDC) transmission – Vocabulary</i>.</li>
+<li>IEC 62747, <i>Terminology for voltage-sourced converters (VSC) for high-voltage direct current (HVDC) systems</i>.</li>
+<li>IEC TR 60919-1, <i>Performance of HVDC systems with line-commutated converters – Part 1: Steady-state conditions</i>.</li>
+<li>IEC 62751-1/-2, <i>Power losses in voltage sourced converter (VSC) valves for HVDC systems</i>.</li>
+<li>J. Arrillaga, <i>High Voltage Direct Current Transmission</i>, 2.ª ed., IET, 1998.</li>
+<li>P. Kundur, <i>Power System Stability and Control</i>, McGraw-Hill, 1994.</li>
+<li>U.S.–Canada Power System Outage Task Force, <i>Final Report on the August 14, 2003 Blackout in the United States and Canada</i>, 2004.</li>
+<li>M. P. Bahrman, "HVDC Transmission Overview", presentación, <i>IEEE PES Transmission and Distribution Conference and Exposition</i>, abril de 2008.</li>
+<li>A. S. Tanenbaum, <i>Redes de computadoras</i>, 4.ª ed., Pearson, 2003: referencia de estilo didáctico de este capítulo.</li>
+</ol>
+<p class="small">Simuladores: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/">ajrcjf-web.github.io/hvdc-de-hoy</a> · <a href="https://ajrcjf-web.github.io/ac-power-flow-simulator/">ac-power-flow-simulator</a> · <a href="https://ajrcjf-web.github.io/hvdc-lcc-vs-vsc-simulator/">hvdc-lcc-vs-vsc-simulator</a> · <a href="https://ajrcjf-web.github.io/hvdc-control-roles-simulator/">hvdc-control-roles-simulator</a> · <a href="https://ajrcjf-web.github.io/ecuacion-potencia-ac/">ecuacion-potencia-ac</a>.</p>
+</section>

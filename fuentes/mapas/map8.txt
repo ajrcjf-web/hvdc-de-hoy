@@ -1,0 +1,12 @@
+f8_1 figuras/fig8/8.1.svg.gz 96.4%
+f8_2 figuras/fig8/8.2.svg.gz 71.3%
+f8_3 figuras/fig8/8.3.svg.gz 96.8%
+f8_4 figuras/fig8/8.4.svg.gz 88.2%
+f8_5 figuras/fig8/8.5.svg.gz 95.4%
+f8_6 figuras/fig8/8.6.svg.gz 88.7%
+f8_7 figuras/fig8/8.7.svg.gz 91.4%
+f8_8 figuras/fig8/8.8.svg.gz 88.8%
+f8_9 figuras/fig8/8.9.svg.gz 84.0%
+f8_10 figuras/fig8/8.10.svg.gz 98.4%
+f8_11 figuras/fig8/8.11.svg.gz 89.9%
+f8_12 figuras/fig8/8.12.svg.gz 86.2%

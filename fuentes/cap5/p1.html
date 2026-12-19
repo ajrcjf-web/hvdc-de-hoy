@@ -1,0 +1,44 @@
+<section class="cover">
+  <div class="top">
+    <div class="k">Capítulo 5 · Transmisión HVDC</div>
+    <h1>El sistema de control y protección</h1>
+    <div class="f" style="font-size:15.0pt">despacho → estación → polo → convertidor → válvula</div>
+    <p class="sub">Arquitectura y jerarquías del sistema que opera una estación VSC: qué decide cada nivel, qué equipos lo forman, cómo se comunican por la red de la estación, cómo se protege de fallas propias y ajenas, y qué ve el operador desde la HMI.</p>
+  </div>
+  <div class="au">ing. Angel Rojas<span>Noviembre de 2026</span></div>
+</section>
+
+<section class="chap" style="break-before:page">
+<h2 class="ct" style="font-size:16pt">Contenido</h2>
+<ul class="toc">
+<li class="s">5.1 &nbsp;&nbsp;Del despacho al IGBT</li>
+<li class="s">5.2 &nbsp;&nbsp;Niveles jerárquicos</li>
+<li class="s">5.3 &nbsp;&nbsp;Los dispositivos del sistema de control y protección</li>
+<li class="s">5.4 &nbsp;&nbsp;Redes LAN e IEC 61850</li>
+<li class="s">5.5 &nbsp;&nbsp;La red de nuestro bipolo</li>
+<li class="s">5.6 &nbsp;&nbsp;Estados de operación y secuencias</li>
+<li class="s">5.7 &nbsp;&nbsp;Lugares de mando, HMI y SCADA</li>
+<li class="s">5.8 &nbsp;&nbsp;Seguridad informática</li>
+<li class="s">5.9 &nbsp;&nbsp;Comunicaciones entre estaciones y sincronización horaria</li>
+<li class="s">5.10 Enclavamientos</li>
+<li class="s">5.11 Verificación de sincronismo</li>
+<li class="s">5.12 Redundancia</li>
+<li class="s">5.13 Pérdida de servicios auxiliares</li>
+<li class="s">5.14 Jerarquía en redes multiterminal</li>
+<li class="s">5.15 Arquitectura de la protección</li>
+<li class="s">5.16 Antes del sitio: estudios y pruebas off-site</li>
+<li class="s">5.17 Qué se prueba de todo esto</li>
+<li class="s">5.18 Resumen</li>
+<li class="s">5.19 Preguntas</li>
+<li class="s">5.20 Fuentes</li>
+</ul>
+<div class="box sim"><span class="t">Simulador de este capítulo</span>
+<p>Propio de este capítulo: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/hmi.html">HMI de un enlace VSC bipolar</a>. Es una interfaz de operador simplificada de las dos estaciones del enlace: permite pasar por los estados de operación, ver qué permisivo falta, dar consignas con rampas, cambiar el lugar de mando, provocar fallas del sistema de control y reconectar una isla con la verificación de sincronismo. Cada escenario se abre con un enlace directo, por ejemplo<a href="https://ajrcjf-web.github.io/hvdc-de-hoy/hmi.html#transmision"> #transmision</a>.</p>
+<p>Se citan como apoyo: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/precarga.html">energización y precarga</a> (capítulo 4) y <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/multiterminal.html">redes multiterminal</a> (capítulo 2).</p>
+</div>
+<div class="box key2"><span class="t">Hilo conductor</span>
+<p>Seguimos con la estación del capítulo 4: un <b>bipolo de ±525 kV y 2000 MW con retorno metálico</b>, dos estaciones (que llamaremos A y B) unidas por un cable, conectadas a redes de 400 kV. Cada estación tiene dos polos, y cada polo es un MMC de 1000 MW.</p>
+</div>
+<div class="box key2"><span class="t">Qué hay y qué no hay en este capítulo</span>
+<p>El capítulo 4 mostró los gabinetes de la sala de control (sección 4.14); aquí vemos qué hace cada equipo, con quién habla y cómo se organiza el conjunto. Los lazos de control del convertidor están en el capítulo 3 (sección 3.9), las funciones de control y los modos de operación (P, Q, V<sub>DC</sub>, soporte a la red) en el capítulo 6 y las funciones de protección en el capítulo 7. La sección 5.16 adelanta, sin profundizar, la fase de estudios y las pruebas off-site, que se desarrollan en los capítulos 8 y 10.</p>
+</div>

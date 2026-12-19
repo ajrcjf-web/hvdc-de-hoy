@@ -1,0 +1,182 @@
+
+<h3>9.10 Mediciones DC</h3>
+<p>Los divisores de tensión DC y los transductores de corriente DC son, para el control del convertidor, lo que los TC y los TT son para una protección AC: si miden mal, el control actúa mal. Desde 2018 tienen normas propias dentro de la serie IEC 61869: la parte 14 para transformadores de corriente para aplicaciones DC y la parte 15 para transformadores de tensión DC [13]. La parte 15 cubre tanto los divisores pasivos como los transformadores de tensión activos, para medición, control y protección, con salida analógica o digital, y contempla tanto LCC como VSC [13].</p>
+<p>Las tecnologías son variadas: divisores resistivo-capacitivos, transductores ópticos que usan el efecto Faraday, transductores de efecto Hall o de flujo cero, bobinas de Rogowski con electrónica. Muchas tienen una electrónica de conversión y una salida digital por fibra óptica. Las pruebas cubren la parte de alta tensión (aislación, descargas parciales, tensión DC soportada) y la cadena de medición completa: exactitud en DC, respuesta en frecuencia para las armónicas, tiempo de respuesta, comportamiento ante saturación o pérdida de alimentación de la electrónica. La figura 9.12 muestra la cadena.</p>
+<figure>{{fig:f9_12}}<figcaption><b>Figura 9.12.</b> Cadena de una medición DC: del sensor en alta tensión a la entrada del control, con la electrónica de conversión y la fibra óptica en el medio. La prueba de fábrica cubre la cadena; en sitio se verifica de punta a punta con inyección. Elaboración propia a partir de [13].</figcaption></figure>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Una medición DC no se puede verificar en sitio con una inyección primaria a corriente nominal como un TC: no hay fuente de 1,9 kA DC a mano. Se verifica con inyecciones de menor magnitud, con la comparación entre mediciones redundantes y, sobre todo, durante las primeras pruebas con tensión y corriente, comparando con otras mediciones del enlace. Los factores de escala, el retardo de la cadena y la polaridad que vienen de fábrica son los datos que hay que tener a mano.</p>
+</div>
+
+<h3>9.11 Equipos DC de maniobra y otros equipos</h3>
+
+<h4>Equipos DC de maniobra</h4>
+<p>Los seccionadores DC, las cuchillas de tierra DC y los interruptores de transferencia del neutro tuvieron durante años solo requisitos de proyecto. Desde 2024 hay especificaciones técnicas de IEC: la TS 62271-5, con las especificaciones comunes para aparamenta DC de sistemas HVDC de 100 kV o más, y la TS 62271-314, para seccionadores y cuchillas de tierra DC [14]. Las pruebas siguen la lógica de la aparamenta AC, con los esfuerzos propios de DC: tensión DC soportada, comportamiento con contaminación bajo DC, maniobra de corrientes de transferencia.</p>
+
+<h4>Capacitores de submódulo, refrigeración y chopper</h4>
+<p>Los capacitores de los submódulos se prueban como componentes de la válvula: capacidad, pérdidas, tensión soportada y estanqueidad, en las pruebas de rutina del fabricante del capacitor y después dentro de las pruebas de producción de la válvula. El sistema de refrigeración de válvulas tiene sus propias pruebas de fábrica (presión, funcionamiento de bombas y control, calibración de instrumentos) y su FAT de gabinetes (sección 9.12). El chopper de frenado, si existe, se prueba como una válvula: IEC 62501 incluye las válvulas de frenado dinámico [2].</p>
+
+<h4>Cables</h4>
+<p>El cable lo diseña, lo fabrica y lo prueba su proveedor, con sus propias normas y recomendaciones, y llega al sitio con su programa de pruebas después de la instalación. Para el commissioning del enlace interesa como interfaz: cuándo termina sus pruebas, qué datos entrega (capacidad, resistencia, longitud real) y qué condiciones pone a la energización (capítulo 8, sección 8.7).</p>
+
+<h3>9.12 Gabinetes que no forman parte de la FPT</h3>
+<p>La prueba del sistema de control y protección con un simulador en tiempo real (FPT o DPT, capítulo 10) cubre los gabinetes del control del convertidor y de polo y sus protecciones. Pero una estación tiene muchos otros gabinetes que nunca se conectan a ese simulador y que se prueban en fábrica por separado, con una FAT propia. Por ejemplo:</p>
+<ul>
+<li><b>Protecciones AC</b>: las del transformador de interfaz, las de las barras y las líneas del patio AC, la falla de interruptor. A veces son de un fabricante distinto del proveedor HVDC, elegido por el dueño o por el operador de red.</li>
+<li><b>Servicios auxiliares</b>: tableros de media y baja tensión, transferencias automáticas, cargadores y baterías, UPS.</li>
+<li><b>Control de la refrigeración de válvulas</b>: el controlador de bombas, ventiladores y tratamiento del agua, con su interfaz al control del convertidor.</li>
+<li><b>Medición de facturación</b>: los medidores de energía en el punto de conexión, con sus requisitos de exactitud y de sellado, muchas veces fijados por el operador de mercado.</li>
+<li><b>Telecomunicaciones</b>: equipos de transmisión de datos y de voz entre estaciones y con los centros de control.</li>
+<li><b>Servicios del edificio</b>: detección y extinción de incendios, climatización, control de accesos.</li>
+</ul>
+
+<h4>Qué se prueba en la FAT de un tablero</h4>
+<p>La figura 9.13 muestra el contenido típico. Empieza con una inspección (dimensiones, componentes, identificación, terminación de cables), sigue con la verificación del cableado punto a punto contra los planos y la prueba de aislación, energiza el tablero con sus tensiones auxiliares, verifica cada entrada y salida, prueba las funciones (lógicas, secuencias, alarmas) y la comunicación con los sistemas a los que se conectará, y termina con el registro de los pendientes.</p>
+<figure>{{fig:f9_13}}<figcaption><b>Figura 9.13.</b> Contenido típico de la FAT de un tablero de control, protección o servicios auxiliares, con su resultado: el protocolo firmado y la lista de pendientes de fábrica. Elaboración propia.</figcaption></figure>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Las interfaces son el punto débil de estos gabinetes: en la FAT, la comunicación con el control del convertidor o con el SCADA se prueba muchas veces con un simulador de protocolo o con un equipo de prueba, no con el sistema real. Lo que no se probó con el sistema real en fábrica tiene que estar marcado en el protocolo, para que el commissioning sepa que lo prueba por primera vez. Y los pendientes de la FAT de cada tablero deben llegar al sitio con el tablero, no quedar en un correo.</p>
+</div>
+
+<h3>9.13 Pruebas de protecciones</h3>
+<p>Un relé de protección es un equipo muy probado: tiene pruebas de tipo de su fabricante, que demuestran que el modelo cumple sus normas, y pruebas en cada etapa de su vida en una instalación. La guía IEEE C37.233, cuya edición vigente es de 2023, trata las pruebas de los componentes y de las funciones completas de protección y control, incluidos los equipos de comunicación, las alimentaciones auxiliares y el mando de los equipos de potencia [15]. Incluye una lista de referencia de pruebas de tipo de dispositivos de protección y pruebas de desempeño de esquemas completos, y trata las pruebas en lazo abierto y cerrado, dinámicas y no lineales [15].</p>
+
+<h4>Las pruebas a lo largo de la vida de una protección</h4>
+<p>La figura 9.14 ordena las pruebas por etapa y por método. Las etapas son:</p>
+<ul>
+<li><b>De tipo o certificación</b>: las hace el fabricante sobre el modelo, una vez, y demuestran que cumple las normas de producto (exactitud, tiempos, compatibilidad electromagnética, ambientes).</li>
+<li><b>De aplicación</b>: verifican que el relé, con los ajustes de este proyecto, se comporta bien en esta aplicación. Suelen hacerse en fábrica o en un laboratorio, con casos de falla del sistema real.</li>
+<li><b>De commissioning</b>: en sitio, con el relé instalado y cableado; verifican ajustes, cableado, circuitos de disparo y el esquema completo.</li>
+<li><b>De mantenimiento</b>: periódicas, durante la vida de la instalación, y después de cualquier cambio.</li>
+</ul>
+<p>Y los métodos, de menor a mayor realismo:</p>
+<ul>
+<li><b>Estado estacionario</b>: se inyectan magnitudes fijas (una impedancia, una corriente diferencial) y se ve si el relé opera y en cuánto tiempo.</li>
+<li><b>Dinámico</b>: se inyecta una secuencia de estados (prefalla, falla, posfalla), con sus transiciones.</li>
+<li><b>Transitorio</b>: se reproducen formas de onda reales o simuladas, con componente DC, saturación de TC y armónicas, en lazo abierto (desde un archivo) o en lazo cerrado (con un simulador en tiempo real que responde a la actuación del relé).</li>
+</ul>
+<figure>{{fig:f9_14}}<figcaption><b>Figura 9.14.</b> Pruebas de una protección: por etapa de su vida y por método. Las celdas marcadas indican dónde se usa cada método con más frecuencia. Elaboración propia a partir de [15].</figcaption></figure>
+
+<h4>El montaje de la prueba</h4>
+<p>La prueba más común de un relé es la inyección secundaria en lazo abierto (figura 9.15). Una valija de pruebas genera las tensiones y corrientes de cada caso y las inyecta en el relé a través del bloque de prueba, que al abrirse cortocircuita los secundarios de los TC del lado de la instalación y abre los de los TT, para que el relé quede aislado de los transformadores de medida. La salida de disparo del relé vuelve a una entrada binaria de la valija, que así mide si el relé operó y en cuánto tiempo. Para una prueba de punta a punta de una protección de línea se usan dos valijas, una en cada extremo, sincronizadas por GPS.</p>
+<figure>{{fig:f9_15}}<figcaption><b>Figura 9.15.</b> Montaje de una prueba de relé por inyección secundaria: valija de pruebas, bloque de prueba que aísla el relé de los TC y TT, y realimentación de la salida de disparo a una entrada binaria. Elaboración propia.</figcaption></figure>
+
+<h4>Cómo se generan los casos de prueba</h4>
+<p>Una prueba de protección vale lo que valen sus casos. Para una protección de distancia, por ejemplo, los casos salen de los ajustes: puntos dentro y fuera de cada zona, cerca del borde, a distintos ángulos y para cada tipo de falla. Hay dos técnicas básicas:</p>
+<ul>
+<li><b>Prueba por puntos</b> <i>(shot test)</i>: se inyecta un punto y se verifica que el relé opera en la zona esperada y en el tiempo esperado. Es rápida y sirve para verificar que los ajustes cargados son los correctos.</li>
+<li><b>Prueba por búsqueda</b> <i>(search test)</i>: se recorre una línea en el plano de impedancias, por bisección, hasta encontrar el punto donde el relé cambia de no operar a operar. Mide el alcance real y su error respecto del ajuste.</li>
+</ul>
+<p>La figura 9.16 muestra las dos en una característica mho. Para un diferencial, el equivalente es recorrer la característica de corriente diferencial contra corriente de restricción, punto por punto, y verificar las pendientes.</p>
+<figure>{{fig:f9_16}}<figcaption><b>Figura 9.16.</b> Prueba de una zona de distancia en el plano R–X. Los puntos verdes deben operar y los grises no; la búsqueda (flechas) encuentra el borde real sobre una línea a un ángulo dado y lo compara con el ajuste, dentro de una tolerancia. Valores ilustrativos. Elaboración propia.</figcaption></figure>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>Una zona 1 está ajustada en 8,0 Ω secundarios a 80° (valor ilustrativo), con una tolerancia de ±5 % del fabricante. La búsqueda a 80° encuentra el borde en 8,2 Ω: un error de +2,5 %, dentro de tolerancia. Si encontrara el borde en 9,0 Ω, el error sería de +12,5 %: o el relé está mal, o, mucho más probable, el ajuste cargado no es el aprobado. Una búsqueda así detecta en minutos un archivo de ajustes equivocado.</p>
+</div>
+
+<h4>Cómo se analizan y se guardan los resultados</h4>
+<p>Una prueba sin registro no existe (capítulo 8, sección 8.12). El protocolo de una prueba de protección incluye la identificación del relé (modelo, número de serie, versión de firmware), el archivo de ajustes probado con su versión, el equipo de prueba y su calibración, cada caso con su resultado esperado y el obtenido, y la conclusión. Las valijas de prueba modernas generan estos protocolos y guardan los archivos de la prueba, que permiten repetirla igual en sitio o en el mantenimiento.</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Las pruebas de protecciones del lado AC de la estación siguen la misma lógica que en cualquier subestación; las de las protecciones del convertidor y de polo están, sobre todo, en la FPT (capítulo 10) y en las pruebas de sitio (capítulo 7, sección 7.14, y capítulo 11). Lo que este capítulo agrega es la cadena: el archivo de prueba de fábrica, con sus casos, es el punto de partida del de sitio, y la versión de ajustes probada en fábrica es la que hay que encontrar cargada en el relé el día de la prueba.</p>
+</div>
+
+<h3>9.14 Equipos de ensayo</h3>
+<p>Las pruebas de alta tensión necesitan equipos que pocas instalaciones tienen. Para la tensión DC se usan generadores de tipo multiplicador, que entregan cientos o miles de kilovoltios con baja corriente; para los impulsos, generadores de tipo Marx, que cargan capacitores en paralelo y los descargan en serie; para la tensión AC, transformadores de prueba o sistemas resonantes. A eso se suman los divisores de tensión para medir, los sistemas de medición de descargas parciales según IEC 60270 [16] y las salas apantalladas que reducen el ruido electromagnético para que las descargas pequeñas se puedan medir.</p>
+<p>La figura 9.17 muestra cómo se ve un laboratorio de este tipo desde la altura de una persona: el generador de impulsos al fondo, con sus etapas de capacitores apiladas y el anillo de reparto de campo arriba; el divisor de tensión; y el transformador bajo prueba, conectado por un conductor tubular a uno de sus pasamuros de alta tensión. Las distancias son grandes porque la aislación es el aire, y el cerco marca la zona que nadie puede cruzar mientras hay tensión.</p>
+<figure>{{fig:f9_17}}<figcaption><b>Figura 9.17.</b> Ilustración de un laboratorio de alta tensión vista desde la altura de una persona: generador de impulsos, divisor de tensión y transformador de potencia bajo prueba, con el cerco de seguridad en primer plano. Es una ilustración, no una fotografía, y no representa ningún laboratorio real. Elaboración propia.</figcaption></figure>
+<p>Ningún resultado vale más que la calibración del instrumento que lo midió. Cada medición de un protocolo debe poder rastrearse a un instrumento identificado, con su certificado de calibración vigente y trazable a patrones nacionales o internacionales. En las pruebas de descargas parciales, además, el sistema se calibra antes de cada prueba inyectando una carga conocida en el objeto de ensayo [16].</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Las mismas reglas valen para los instrumentos de sitio: valijas de prueba de relés, medidores de resistencia de contactos, analizadores de interruptores, puentes de factor de disipación. Una diferencia entre la medición de sitio y la de fábrica puede ser del equipo de potencia o del instrumento. Por eso el protocolo de sitio registra también el instrumento y su calibración, y por eso conviene, cuando se puede, usar el mismo método que en fábrica.</p>
+</div>
+
+<h3>9.15 Qué recibe el commissioning</h3>
+<p>De todas estas pruebas, el commissioning recibe un expediente por equipo. La figura 9.18 muestra cómo se usa.</p>
+<figure>{{fig:f9_18}}<figcaption><b>Figura 9.18.</b> De la fábrica al sitio: el valor de referencia de fábrica y la medición de sitio se llevan a las mismas condiciones y se comparan. Dentro del margen, la magnitud no cambió y se sigue; fuera del margen, primero se revisa la medición y, si la diferencia se confirma, se investiga el equipo antes de energizar. Elaboración propia.</figcaption></figure>
+<ul>
+<li><b>Protocolos de rutina firmados</b> de cada unidad, con su número de serie.</li>
+<li><b>Certificados de tipo</b>, o la aceptación de evidencia de un diseño anterior.</li>
+<li><b>Valores de referencia</b>: relación y resistencia de devanados, capacidad y factor de disipación, FRA, curvas de excitación por núcleo, tiempos y resistencias de contactos, factores de escala de las mediciones DC, archivos de prueba de las protecciones.</li>
+<li><b>Pendientes de fábrica</b>: lo que no se cerró antes del envío y viaja con el equipo.</li>
+<li><b>Registros de transporte</b>: los registradores de impacto y las condiciones de almacenamiento.</li>
+</ul>
+<p>La figura pregunta si la diferencia entre la medición de sitio, corregida a las mismas condiciones, y la de fábrica está <b>dentro del margen</b>. Ese margen no es la tolerancia de la garantía, que ya se verificó en fábrica: es la diferencia que se puede explicar por usar otro instrumento, otro método o una temperatura medida con otra incertidumbre. Lo fija la especificación del proyecto o el procedimiento de prueba, y depende de la magnitud: es mucho más estrecho para una relación de transformación que para una corriente de excitación.</p>
+<p>Que la diferencia esté dentro del margen no demuestra que el equipo esté bien en todo; demuestra que <b>esa magnitud no cambió</b> desde la fábrica, y que en lo que esa prueba puede ver no hay señales de daño en el transporte ni de error de montaje. Si está fuera, lo primero es sospechar de la medición: un instrumento mal conectado, otra toma del cambiador, otro núcleo del TC, una temperatura mal estimada. Se revisa y se repite. Si la diferencia se confirma, algo cambió en el equipo (un devanado deformado, una conexión floja, un núcleo equivocado) y hay que investigar antes de energizar, porque energizar un equipo dañado puede convertir un defecto reparable en una falla.</p>
+<p>La comparación no exige igualdad. Las mediciones de sitio se hacen con otros instrumentos, a otra temperatura y a veces con otro método; lo que se busca es que la diferencia esté dentro de un margen razonable y que tenga explicación. Una resistencia de devanado se compara después de corregirla a la misma temperatura; una relación de transformación, en la misma toma; una curva de excitación, con la misma conexión.</p>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>En fábrica, la resistencia de un devanado midió 0,1520 Ω a 25 °C. En sitio se mide 0,1585 Ω a 38 °C. Para comparar, se lleva la medición de sitio a 25 °C con la fórmula del cobre: R<sub>25</sub> = 0,1585 × (235 + 25) / (235 + 38) ≈ 0,1510 Ω. La diferencia con fábrica es de −0,7 %: está dentro de lo esperable entre dos instrumentos. Sin la corrección, la diferencia parecería de +4,3 % y generaría una alarma innecesaria.</p>
+</div>
+
+<h3>9.16 Resumen</h3>
+<ul>
+<li>La mayor parte de la evidencia de que un equipo de potencia cumple se produce en fábrica, porque las pruebas de alta tensión necesitan laboratorios. Para el commissioning, esas pruebas dejan además valores de referencia.</li>
+<li>Las pruebas de tipo demuestran el diseño, las de rutina la fabricación de cada unidad, las especiales lo que el comprador pide; la FAT las presenta al cliente con puntos de espera y de presencia.</li>
+<li>Las válvulas VSC se prueban según IEC 62501:2024: pruebas de tipo operacionales, dieléctricas, de sobrecorriente, de cortocircuito y de compatibilidad electromagnética, y pruebas de producción sobre cada válvula.</li>
+<li>En el bipolo, el devanado del lado de válvulas del transformador ve una componente DC de la mitad de la tensión del polo; por eso se prueba con tensión DC y descargas parciales según IEC/IEEE 60076-57-129. Las pérdidas, la impedancia y la relación se comparan con las tolerancias de IEC 60076-1.</li>
+<li>Los reactores se prueban según IEEE 1277-2020 e IEC 60076-6; los pasamuros DC, según IEC/IEEE 65700-19-03:2025.</li>
+<li>Los equipos de maniobra AC siguen la serie IEC 62271; los transformadores de medida, la serie IEC 61869. La curva de excitación de cada núcleo de TC es una referencia clave para el sitio.</li>
+<li>IEC 60099-9 excluye los pararrayos de VSC: se especifican con IEC 60099-4 y requisitos del proyecto.</li>
+<li>Las mediciones DC tienen IEC 61869-14 y -15; los equipos DC de maniobra, las especificaciones técnicas IEC 62271-5 y 62271-314 de 2024.</li>
+<li>Los gabinetes que no van a la FPT tienen su propia FAT; sus interfaces probadas con simuladores deben quedar marcadas.</li>
+<li>Las protecciones se prueban por etapa (tipo, aplicación, commissioning, mantenimiento) y por método (estacionario, dinámico, transitorio), con pruebas por puntos y por búsqueda.</li>
+<li>Los resultados valen lo que vale la calibración de los instrumentos que los midieron.</li>
+<li>El commissioning recibe protocolos, certificados, valores de referencia, pendientes y registros de transporte, y compara sus mediciones con fábrica en las mismas condiciones.</li>
+</ul>
+
+<h3>9.17 Preguntas</h3>
+<ol class="ex">
+<li>¿Qué tres preguntas responden las pruebas de fábrica? ¿Qué cuarto valor tienen para el commissioning?</li>
+<li>¿Por qué las pruebas de tipo no se repiten en cada unidad?</li>
+<li>¿Qué es un punto de espera en el plan de pruebas de un fabricante?</li>
+<li>¿Sobre qué objetos se pueden hacer las pruebas de tipo de una válvula VSC según IEC 62501?</li>
+<li>¿Qué prueba quitó la edición 2024 de IEC 62501 del programa de rutina?</li>
+<li>¿Por qué el devanado del lado de válvulas de un transformador del bipolo ve tensión DC y el de un monopolo simétrico no?</li>
+<li>¿Cómo se expresa el criterio de descargas parciales en una prueba con tensión DC?</li>
+<li>Un transformador garantiza 300 kW en vacío y 2400 kW en carga. Se miden 340 kW y 2500 kW. ¿Cumple?</li>
+<li>¿Qué es el punto de codo de un TC de clase PX?</li>
+<li>¿Qué error de montaje detecta enseguida la curva de excitación en sitio?</li>
+<li>¿Qué dice IEC 60099-9 sobre los pararrayos de VSC?</li>
+<li>¿Por qué no se puede verificar en sitio una medición de corriente DC con una inyección primaria a corriente nominal?</li>
+<li>Nombre cuatro gabinetes de una estación que no suelen formar parte de la FPT.</li>
+<li>¿Qué diferencia hay entre una prueba por puntos y una prueba por búsqueda de una zona de distancia?</li>
+<li>¿Qué datos mínimos debe tener el protocolo de una prueba de protección?</li>
+<li>Una resistencia midió 0,2000 Ω a 20 °C en fábrica y 0,2100 Ω a 35 °C en sitio. ¿Hay diferencia real?</li>
+</ol>
+
+<h4>Respuestas breves</h4>
+<ol class="ex small">
+<li>Si el diseño sirve, si la unidad se fabricó bien y si cumple lo garantizado. Para el commissioning, dejan valores de referencia para comparar en sitio.</li>
+<li>Porque pueden ser destructivas o envejecer al ejemplar, y porque demuestran el diseño, que es el mismo para todas las unidades.</li>
+<li>Un punto del plan en el que el fabricante no puede seguir sin la presencia o la autorización del cliente.</li>
+<li>Sobre una válvula completa o, en ciertos casos, sobre secciones de válvula, una MVU o partes de ellas.</li>
+<li>La medición de descargas parciales.</li>
+<li>En el bipolo, cada convertidor está entre el polo y el neutro a tierra, y sus terminales AC quedan a la mitad de la tensión del polo; en el monopolo simétrico quedan centrados en cero.</li>
+<li>Como el número de pulsos que superan una magnitud (por ejemplo 2000 pC) dentro de los últimos minutos de la prueba, típicamente 30.</li>
+<li>Vacío: +13,3 % (≤ 15 %); carga: +4,2 % (≤ 15 %); totales: 2840 contra 2700 kW, +5,2 % (≤ 10 %). Cumple.</li>
+<li>El punto de la curva de excitación donde un aumento del 10 % de la tensión produce un aumento del 50 % de la corriente.</li>
+<li>Un núcleo cableado al equipo equivocado, o una toma distinta de la prevista.</li>
+<li>Que no los cubre: los excluye de forma explícita.</li>
+<li>Porque no hay en sitio una fuente de corriente DC de esa magnitud; se verifica con inyecciones menores y comparando mediciones durante las primeras pruebas.</li>
+<li>Protecciones AC, servicios auxiliares, control de la refrigeración, medición de facturación, telecomunicaciones, servicios del edificio.</li>
+<li>La de puntos verifica que el relé opera donde y cuando debe en puntos elegidos; la de búsqueda encuentra el borde real de la zona y mide su error respecto del ajuste.</li>
+<li>Identificación del relé y su firmware, archivo y versión de ajustes, equipo de prueba y calibración, casos con resultado esperado y obtenido, conclusión.</li>
+<li>R<sub>20</sub> = 0,2100 × 255 / 270 ≈ 0,1983 Ω: −0,8 % respecto de fábrica. No hay diferencia significativa.</li>
+</ol>
+
+<h3>9.18 Fuentes</h3>
+<ol class="ex small">
+<li>CIGRE WG B4.63, Testing and Commissioning of VSC HVDC Systems, Technical Brochure 697, 2017.</li>
+<li>IEC 62501:2024, Voltage sourced converter (VSC) valves for high-voltage direct current (HVDC) power transmission –Electrical testing, edición 2.0.</li>
+<li>IEC/IEEE 60076-57-129:2017, Power transformers – Part 57-129: Transformers for HVDC applications. En revisión al cerrar esta edición.</li>
+<li>IEC 60076-1:2011, Power transformers – Part 1: General.</li>
+<li>IEEE Std 1277-2020, IEEE Standard General Requirements and Test Code for Dry-Type and Oil-Immersed Smoothing Reactors and for Dry-Type Converter Reactors for DC Power Transmission.</li>
+<li>IEC 60076-6:2007, Power transformers – Part 6: Reactors.</li>
+<li>IEC/IEEE 65700-19-03:2025, Bushings for DC application, edición 2.0.</li>
+<li>IEC 62271-100:2021+AMD1:2024, High-voltage switchgear and controlgear – Part 100: Alternating-current circuit-breakers; e IEC 62271-1, Common specifications for alternating current switchgear and controlgear.</li>
+<li>IEC 62271-102:2018+AMD1:2022, High-voltage switchgear and controlgear – Part 102: Alternating current disconnectors and earthing switches.</li>
+<li>IEC 62271-203:2022, High-voltage switchgear and controlgear – Part 203: AC gas-insulated metal-enclosed switchgear for rated voltages above 52 kV.</li>
+<li>IEC 61869-1:2023, Instrument transformers – Part 1: General requirements; IEC 61869-2:2012 (TC), IEC 61869-3 (TT inductivos) e IEC 61869-5 (TT capacitivos).</li>
+<li>IEC 60099-4, Surge arresters – Part 4: Metal-oxide surge arresters without gaps for a.c. systems; IEC 60099-9:2014, Part 9: Metal-oxide surge arresters without gaps for HVDC converter stations.</li>
+<li>IEC 61869-14:2018 y 61869-15:2018, Instrument transformers – Parts 14 and 15: Additional requirements for current and voltage transformers for DC applications.</li>
+<li>IEC TS 62271-5:2024, Common specifications for direct current switchgear and controlgear; IEC TS 62271-314:2024, Direct current disconnectors and earthing switches.</li>
+<li>IEEE Std C37.233-2023, IEEE Guide for Power System Protection Testing.</li>
+<li>IEC 60270, High-voltage test techniques – Partial discharge measurements.</li>
+<li>HIPOTRONICS (Hubbell), UHVDC Technical Publication: requisitos de descargas parciales en pruebas con tensión DC de transformadores de conversión, reactores y pasamuros. Publicación técnica del fabricante.</li>
+</ol>
+</section>

@@ -1,0 +1,9 @@
+f7_1 figuras/fig7/7.1.svg.gz 98.6%
+f7_2 figuras/fig7/7.2.svg.gz 79.4%
+f7_3 figuras/fig7/7.3.svg.gz 79.4%
+f7_4 figuras/fig7/7.4.svg.gz 92.3%
+f7_5 figuras/fig7/7.5.svg.gz 73.4%
+f7_6 figuras/fig7/7.6.svg.gz 85.4%
+f7_7 figuras/fig7/7.7.svg.gz 83.9%
+f7_8 figuras/fig7/7.8.svg.gz 89.5%
+f7_9 figuras/fig7/7.9.svg.gz 78.7%

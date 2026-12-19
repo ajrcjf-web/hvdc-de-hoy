@@ -1,0 +1,42 @@
+<section class="cover">
+  <div class="top">
+    <div class="k">Capítulo 9 · Transmisión HVDC</div>
+    <h1>Pruebas de fábrica de equipos</h1>
+    <div class="f" style="font-size:15.0pt">norma → prueba → protocolo → valor de referencia</div>
+    <p class="sub">Qué se prueba en fábrica en cada equipo de una estación VSC y en los gabinetes que no van a la prueba del sistema de control, con qué norma y con qué criterio; y qué se lleva el commissioning de esas pruebas: protocolos, certificados y valores de referencia para comparar en sitio.</p>
+  </div>
+  <div class="au">ing. Angel Rojas<span>Diciembre de 2026</span></div>
+</section>
+
+<section class="chap" style="break-before:page">
+<h2 class="ct" style="font-size:16pt">Contenido</h2>
+<ul class="toc">
+<li class="s">9.1 &nbsp;&nbsp;Para qué sirven las pruebas de fábrica de equipos</li>
+<li class="s">9.2 &nbsp;&nbsp;Tipos de pruebas</li>
+<li class="s">9.3 &nbsp;&nbsp;Válvulas VSC</li>
+<li class="s">9.4 &nbsp;&nbsp;Transformador de interfaz</li>
+<li class="s">9.5 &nbsp;&nbsp;Reactores de rama y reactores DC</li>
+<li class="s">9.6 &nbsp;&nbsp;Pasamuros DC</li>
+<li class="s">9.7 &nbsp;&nbsp;Equipos de maniobra AC</li>
+<li class="s">9.8 &nbsp;&nbsp;Transformadores de medida AC</li>
+<li class="s">9.9 &nbsp;&nbsp;Pararrayos</li>
+<li class="s">9.10 Mediciones DC</li>
+<li class="s">9.11 Equipos DC de maniobra y otros equipos</li>
+<li class="s">9.12 Gabinetes que no forman parte de la FPT</li>
+<li class="s">9.13 Pruebas de protecciones</li>
+<li class="s">9.14 Equipos de ensayo</li>
+<li class="s">9.15 Qué recibe el commissioning</li>
+<li class="s">9.16 Resumen</li>
+<li class="s">9.17 Preguntas</li>
+<li class="s">9.18 Fuentes</li>
+</ul>
+<div class="box sim"><span class="t">Simulador de este capítulo</span>
+<p>Propio de este capítulo: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/fabrica.html">Banco de pruebas de fábrica</a>, con tres bancos. En el del <b>transformador</b> se miden relación, resistencia, impedancia y pérdidas, se corrigen a la temperatura de referencia, se comparan con los valores garantizados y sus tolerancias, y se hace el ensayo con tensión DC contando descargas parciales. En el del <b>TC</b> se levanta la curva de excitación y se encuentra el punto de codo. En el del <b>relé</b>, una valija de pruebas virtual prueba una protección de distancia y un diferencial, por puntos y por búsqueda, y arma el protocolo. Escenarios directos: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/fabrica.html#base">todo en orden</a>, <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/fabrica.html#perdidas">pérdidas fuera de tolerancia</a>, <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/fabrica.html#descargas">descargas parciales</a>, <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/fabrica.html#tc-nucleo">TC con el núcleo equivocado</a>, <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/fabrica.html#rele-ajuste">relé con un ajuste mal cargado</a>.</p>
+<p>Se cita como apoyo: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/fallas.html">fallas y protecciones</a> (capítulo 7).</p>
+</div>
+<div class="box key2"><span class="t">Hilo conductor</span>
+<p>Seguimos con el <b>bipolo de ±525 kV y 2000 MW con retorno metálico</b>, con un MMC de medio puente de 1000 MW por polo en cada estación. Antes de llegar al sitio, cada uno de sus equipos pasó por una fábrica o un laboratorio: las válvulas, los transformadores de interfaz, los reactores, los interruptores, los transformadores de medida, los gabinetes. Este capítulo recorre esas pruebas desde el punto de vista de quien después tiene que poner el enlace en servicio.</p>
+</div>
+<div class="box key2"><span class="t">Qué hay y qué no hay en este capítulo</span>
+<p>Hay un panorama, equipo por equipo, de las pruebas de fábrica, de sus normas y de lo que dejan para el sitio. No es un manual de laboratorio de alta tensión: no se describen los circuitos de ensayo en detalle ni se transcriben los niveles de las normas. El sistema de control y protección probado con un simulador en tiempo real (FPT y DPT) está en el capítulo 10; las pruebas de equipos en sitio (precommissioning), en el capítulo 8 (sección 8.2) y en el capítulo 11; los cables los prueba su proveedor y solo se mencionan.</p>
+</div>

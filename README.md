@@ -115,3 +115,7 @@ Cada simulador es una sola página HTML sin dependencias de compilación: abrir 
 ## Licencia
 
 MIT. Autor: ing. Angel Rojas.
+
+## Fuentes
+
+Las fuentes de los capítulos (texto en HTML, figuras, plantilla y scripts de compilación) están en [`fuentes/`](fuentes/README.md). `fuentes/compilar.sh` regenera los PDF de `docs/`.

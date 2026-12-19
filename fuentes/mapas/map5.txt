@@ -1,0 +1,13 @@
+f5_1 figuras/fig5/5.1.svg.gz 71.6%
+f5_2 figuras/fig5/5.2.svg.gz 75.6%
+f5_3 figuras/fig5/5.3.svg.gz 88.9%
+f5_4 figuras/fig5/5.4.svg.gz 98.4%
+f5_5 figuras/fig5/5.5.svg.gz 87.5%
+f5_6 figuras/fig5/5.6.svg.gz 78.4%
+f5_7 figuras/fig5/5.7.svg.gz 94.5%
+f5_8 figuras/fig5/5.8.svg.gz 96.0%
+f5_9 figuras/fig5/5.9.svg.gz 73.3%
+f5_10 figuras/fig5/5.10.svg.gz 81.8%
+f5_11 figuras/fig5/5.11.svg.gz 93.8%
+f5_12 figuras/fig5/5.12.svg.gz 80.1%
+f5_13 figuras/fig5/5.13.svg.gz 98.4%

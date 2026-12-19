@@ -1,0 +1,217 @@
+
+<h3>8.9 Gestión en sitio</h3>
+<p>En el sitio, el commissioning necesita una conducción clara. Normalmente el proveedor designa un <b>commissioning manager</b> que dirige las actividades del día a día y facilita la comunicación entre las partes [1, sección 14.5]. El dueño puede designar el suyo, sobre todo cuando hay interfaces que el proveedor no maneja. Entre sus responsabilidades, el TB 697 menciona: velar por el cumplimiento de los acuerdos de conexión; ser la interfaz con los operadores de red y de mercado; representar al dueño en los comités; participar en la planificación; ayudar a revisar las evaluaciones de riesgo, los programas y el alcance; y gestionar al personal del dueño y sus oportunidades de capacitación.</p>
+
+<h4>Cómo se organiza el equipo</h4>
+<p>El TB 697 habla de un commissioning manager del proveedor, en singular. Pero en un enlace punto a punto las estaciones están a cientos de kilómetros, o una está en el mar, y nadie puede conducir el día a día de las dos desde un solo lugar. Por eso es habitual una organización en dos niveles, aunque no hay una regla y cada proveedor la arma a su manera según el tamaño del proyecto y el contrato:</p>
+<ul>
+<li><b>Un responsable del commissioning del enlace</b>, dueño del programa: maneja el cronograma, la relación con el dueño y con los operadores de red, y conduce las pruebas que involucran a las dos estaciones.</li>
+<li><b>Un responsable por estación</b>, con autoridad en su sitio para las maniobras, los permisos y la seguridad, y un equipo de ingenieros por especialidad: control y protección, válvulas y circuito principal, servicios auxiliares, comunicaciones.</li>
+</ul>
+<p>A veces el responsable del enlace trabaja desde una de las estaciones y combina los dos roles en ella. Del lado del dueño suele repetirse la estructura, con un representante en cada sitio que presencia pruebas y firma registros. La forma en que cada proveedor organiza estos roles no está publicada, y en este libro no se describe la de ninguno. Lo que no puede faltar, sea cual sea la forma, es un único dueño del programa, un responsable con autoridad en cada sitio y un único canal de mando para las pruebas entre estaciones.</p>
+
+<h4>El ritmo del día</h4>
+<p>Los dos commissioning managers y sus equipos se reúnen con regularidad para tratar los problemas técnicos, el programa, los procedimientos y los resultados; después de cada reunión se distribuyen actas, cronogramas actualizados y documentos [1, sección 14.5]. En la práctica, el día suele empezar con una reunión corta: qué se probó ayer, qué falló, qué se prueba hoy, qué permisos y configuraciones de red hacen falta, qué riesgos hay. Y termina con un informe de avance.</p>
+
+<h4>Los traspasos: de obra civil a montaje y de montaje a commissioning</h4>
+<p>Antes de la primera prueba, la estación cambia de manos dos veces. Cada traspaso (<i>handover</i>) tiene un responsable que entrega, otro que recibe, condiciones de entrega y una lista de pendientes, y cada uno afecta directamente al programa del commissioning.</p>
+<p><b>De obra civil a montaje.</b> El contratista civil entrega fundaciones, edificios, canalizaciones de cables, caminos y malla de tierra. El caso más exigente es la sala de válvulas: tiene que estar cerrada, limpia y con la climatización funcionando antes de montar las válvulas, porque el polvo y la humedad dañan la aislación y la electrónica. Un atraso del civil, o una entrega incompleta, no se queda en el civil: se traslada al montaje y de ahí al commissioning, que suele ser la última etapa y la que termina absorbiendo los atrasos acumulados. Las entregas parciales, área por área, permiten adelantar el montaje, pero obligan a que convivan cuadrillas civiles, montadores y técnicos de prueba, con riesgos de seguridad y de limpieza que hay que gestionar.</p>
+<p><b>De montaje a commissioning.</b> No se entrega la estación entera de una vez, sino <b>por sistemas o áreas</b>, en el orden que necesita el programa de pruebas: primero los servicios auxiliares y la red de control, después los patios, el transformador, las válvulas. Para cada sistema, el montaje declara la terminación mecánica <i>(mechanical completion)</i>: todo está montado y verificado contra los planos, con su lista de pendientes de montaje. Los pendientes que impiden probar se cierran antes del traspaso; los demás pueden quedar con plazo. Desde la firma, el sistema queda bajo el control del commissioning, y cualquier trabajo sobre él requiere su permiso. Llevar un registro claro de qué sistema está en manos de quién es tanto una herramienta de planificación como de seguridad: evita que un montador trabaje en un equipo que el commissioning está por energizar.</p>
+
+<h4>El paso a una instalación con tensión</h4>
+<p>Durante la obra, el precommissioning y las subsystem tests, el personal suele trabajar sin reglas de acceso de alta tensión, porque las conexiones finales a las fuentes no están hechas: la instalación está "fuera de servicio". Eso cambia en el momento en que la estación puede ser energizada: desde ahí aplican las reglas de seguridad y acceso de alta tensión [1, sección 14.6]. El TB 697 enumera lo que conviene preparar para esa transición:</p>
+<ul>
+<li>los cálculos de arco eléctrico, las distancias de aproximación seguras y el equipo de protección personal;</li>
+<li>la capacitación del personal para trabajar cerca de equipos con tensión;</li>
+<li>operadores de maniobra capacitados y habilitados disponibles durante el commissioning;</li>
+<li>puntos de puesta a tierra adecuados y conformes con las reglas locales;</li>
+<li>el equipo de seguridad y operación identificado, comprado y probado (puestas a tierra portátiles, pértigas de la longitud y el nivel adecuados);</li>
+<li>la comunicación a todo el personal del cambio de estado: desde ese momento, todo conductor de alta tensión se trata como si tuviera tensión.</li>
+</ul>
+<figure>{{fig:f8_8}}<figcaption><b>Figura 8.8.</b> La transición de la estación de obra a instalación con tensión. Antes de la primera energización rigen las reglas de obra; después, el acceso a los equipos de alta tensión exige permiso de trabajo, aislamiento, puesta a tierra y una persona responsable. Elaboración propia a partir de [1].</figcaption></figure>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>La primera energización no es solo una prueba técnica; es un cambio de régimen para cientos de personas. En una estación conviven montadores que terminan trabajos, técnicos que prueban y operadores que maniobran. Conviene que el cambio se anuncie con fecha, que se señalicen las zonas con tensión, que se revisen los accesos y que la oficina de permisos esté funcionando antes, no el mismo día. Un permiso emitido a las apuradas es un riesgo.</p>
+</div>
+
+<h3>8.10 Seguridad en pruebas de alta tensión y alta potencia</h3>
+<p>Las pruebas de un enlace HVDC combinan dos fuentes de riesgo que en una subestación AC rara vez aparecen juntas: tensiones de prueba muy altas, a veces aplicadas con equipos de prueba temporales, y energía almacenada que permanece después de desconectar. Un cable DC o un convertidor desconectado pueden seguir cargados.</p>
+
+<h4>La energía que queda</h4>
+<p>Un cable DC es un condensador largo. Después de una prueba o de un disparo puede conservar una carga peligrosa durante mucho tiempo si no se descarga de forma controlada. Los submódulos del MMC también tienen condensadores; tienen resistencias de descarga, pero la descarga lleva su tiempo. Por eso, antes de tocar un equipo DC, el procedimiento exige descargarlo, verificar la ausencia de tensión y ponerlo a tierra, en ese orden y con los medios previstos por el proveedor.</p>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>Supongamos un cable de 200 km con una capacidad de 0,25 µF/km (valor ilustrativo): en total, 50 µF. Cargado a 525 kV, almacena E = ½ C V² = 0,5 × 50 × 10<sup>−6</sup> × (525 × 10<sup>3</sup>)² ≈ 6,9 MJ. Es la energía de un auto de una tonelada a unos 420 km/h. Aunque la tensión baje a la décima parte, quedan 69 kJ: mucho más de lo que una persona puede soportar.</p>
+</div>
+
+<h4>Los principios</h4>
+<p>Las prácticas de seguridad en pruebas de alta tensión se organizan alrededor de unos pocos principios, que cada empresa y cada jurisdicción concretan en sus reglas:</p>
+<ul>
+<li><b>Zona de prueba delimitada.</b> Barreras físicas, señalización y control de acceso alrededor de todo lo que puede quedar con tensión durante la prueba, incluidos los extremos remotos de cables y conductores.</li>
+<li><b>Una sola persona a cargo.</b> Un responsable de la prueba que autoriza la aplicación de tensión y verifica que la zona está despejada.</li>
+<li><b>Aislamiento y puesta a tierra.</b> Separar el equipo de toda fuente, con corte visible cuando se pueda, y ponerlo a tierra antes de trabajar; retirar las tierras solo para la prueba y reponerlas al terminar.</li>
+<li><b>Descarga verificada.</b> Descargar la energía almacenada y comprobar la ausencia de tensión con un medio adecuado.</li>
+<li><b>Bloqueo y etiquetado.</b> Impedir que alguien cierre por error un seccionador o energice un equipo que otro está tocando.</li>
+<li><b>Comunicación.</b> Avisos claros antes de energizar y al terminar, sobre todo cuando la prueba involucra las dos estaciones a cientos de kilómetros.</li>
+</ul>
+<p>La referencia clásica del IEEE para estos temas fue IEEE 510-1983, <i>Recommended Practices for Safety in High-Voltage and High-Power Testing</i>, que trataba las pruebas en laboratorio, en campo, en subestaciones y en líneas, y en particular la prueba de cargas de gran capacidad y de alta corriente. Esa norma fue retirada en 2005, y hay un proyecto activo de revisión (P510) como guía de seguridad eléctrica en pruebas de alta tensión [4]. En la práctica, mandan las reglas de seguridad de la jurisdicción y las del dueño, el proveedor y el operador [1, sección 14.6].</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Las pruebas que involucran las dos estaciones (energización del cable, primera transmisión) son las más delicadas desde la seguridad, porque el que maniobra en A no ve lo que pasa en B. Conviene que el procedimiento incluya, para cada paso, una confirmación explícita desde la otra estación, por un canal acordado, y que nadie aplique tensión al cable sin la confirmación de que el otro extremo está despejado.</p>
+</div>
+
+<h3>8.11 Capacitación del personal del dueño</h3>
+<p>El commissioning es la mejor escuela que tendrá el personal del dueño. Durante esos meses, los especialistas del proveedor están en el sitio, los problemas aparecen y se resuelven a la vista, y los equipos pueden manipularse fuera de servicio. El objetivo es transferir conocimiento para que el dueño pueda operar y mantener el enlace según la especificación y las recomendaciones del proveedor: funciones, diseño, operación, herramientas y equipos de prueba especiales, mantenimiento rutinario y correctivo, búsqueda de fallas, documentación y prácticas de seguridad [1, sección 14.7].</p>
+<p>El TB 697 identifica cuatro oportunidades [1, sección 14.7]:</p>
+<ul>
+<li>la <b>capacitación formal</b> de operación y mantenimiento que la especificación exige al proveedor, preferentemente en el sitio;</li>
+<li>la <b>participación en la prueba de fábrica</b> del control y la protección, con práctica directa en los gabinetes y en la HMI;</li>
+<li>la <b>preparación de la primera energización</b>, donde los operadores aprenden las maniobras, el aislamiento, la puesta a tierra y los permisos que usarán toda la vida del enlace;</li>
+<li>la <b>participación en las pruebas en sitio</b>: maniobrar, operar la HMI durante las pruebas y aprender a buscar fallas a medida que aparecen.</li>
+</ul>
+<p>Estas oportunidades hay que preverlas en la especificación y en la planificación, con cierta flexibilidad: cuando la capacitación coincide con las pruebas, compite con ellas por los equipos y por las personas [1, sección 14.7].</p>
+
+<h3>8.12 Documentación</h3>
+<p>Si una prueba no está registrada, para el contrato no se hizo. La documentación del commissioning es lo que convierte las pruebas en evidencia. Se pide con mucha anticipación, a veces hasta doce meses antes del commissioning en sitio, y es un conjunto de documentos vivos: parte de documentos base del proveedor y se va refinando con el diseño final, los requisitos y las condiciones externas [1, cap. 15]. La figura 8.9 muestra el conjunto típico.</p>
+<figure>{{fig:f8_9}}<figcaption><b>Figura 8.9.</b> Documentos típicos del commissioning en sitio, del más general al más detallado. Cada uno se apoya en el anterior; el reporte final remite a todos. Elaboración propia a partir de [1, figura 15-1].</figcaption></figure>
+
+<h4>Del esquema al reporte</h4>
+<ul>
+<li><b>Esquema de pruebas en sitio</b> <i>(site test outline)</i>. Uno de los primeros documentos: una representación preliminar del programa, basada en la documentación estándar del proveedor, la especificación y los códigos y regulaciones. Puede ser una lista o un gráfico con las pruebas, su secuencia aproximada y las potencias esperadas, que es lo que más interesa a los operadores de red [1, sección 15.1].</li>
+<li><b>Plan de pruebas</b> <i>(test plan)</i>. El documento rector: lista todas las inspecciones y pruebas, remite a sus procedimientos y criterios generales, identifica los puntos de espera y de presencia acordados <i>(hold and witness points)</i> e incluye perfiles de potencia activa y reactiva por prueba. Lo prepara el proveedor y lo aprueba el dueño [1, sección 15.2]. En muchos proyectos se lo llama ITP <i>(inspection and test plan)</i>.</li>
+<li><b>Cronograma de pruebas</b> <i>(test schedule)</i>. Fija el momento, la secuencia, la duración y los prerrequisitos de cada prueba. Es flexible y se actualiza constantemente, acompañado de perfiles de potencia con fechas y horas [1, sección 15.3].</li>
+<li><b>Procedimientos de prueba</b>. Uno por prueba o por grupo de pruebas, con al menos: propósito, límites de potencia y de rampa, precondiciones, requisitos de seguridad, configuración de la red AC, partes involucradas, criterios de aceptación e instrucciones paso a paso [1, sección 15.4].</li>
+<li><b>Registros de prueba</b> <i>(test records, protocolos)</i>. La prueba de que la prueba se hizo bien y cumplió. Hasta la energización suelen usarse formularios generales; en las pruebas de sistema, registros específicos con mediciones, capturas de la HMI y de la lista de eventos, registros de perturbografía (TFR), fechas y horas, participantes y testigos, números de serie y calibración de los instrumentos, y la comparación con los criterios. Los firman el proveedor, el dueño y los testigos [1, sección 15.5].</li>
+<li><b>Reporte final</b>. Resume las pruebas de sistema, demuestra que cada una cumplió su criterio y que el enlace cumple la especificación, con una tabla que cruza cada requisito con la prueba que lo demostró. No repite todo: remite a los procedimientos, registros y datos crudos [1, sección 15.6 y anexo D].</li>
+</ul>
+
+<h4>La matriz de pruebas</h4>
+<p>La <b>matriz de pruebas</b> es una tabla con una fila por prueba y columnas para las condiciones: sentido de la potencia, nivel de potencia, modo del sistema, estaciones involucradas, configuración de cada red, si se hizo en fábrica, si se repite en sitio. El TB 697 incluye un ejemplo [1, anexo C]. La figura 8.10 muestra un extracto ilustrativo para el bipolo de ejemplo. Es la herramienta para responder rápido preguntas como "¿qué pruebas necesitan la red B a plena potencia?" o "¿qué se probó solo en fábrica?".</p>
+<figure>{{fig:f8_10}}<figcaption><b>Figura 8.10.</b> Extracto ilustrativo de una matriz de pruebas del bipolo de ejemplo. Cada fila es una prueba; las columnas indican dónde se hace, en qué condiciones y con qué estación. Elaboración propia a partir de [1, anexo C].</figcaption></figure>
+
+<h4>Los documentos que cambian</h4>
+<p>Además de los documentos de prueba, el commissioning mantiene vivos otros:</p>
+<ul>
+<li><b>Listas de ajustes</b> de protecciones y controles, y <b>listas de señales</b>: la versión vigente tiene que coincidir con lo cargado en los equipos. Cada cambio se registra con su motivo y su aprobación.</li>
+<li><b>Planos red-line</b>: los planos de obra corregidos a mano en sitio con cada modificación. Al final se convierten en los planos <b>as-built</b> (conforme a obra), que son los que usará el mantenimiento durante décadas.</li>
+<li><b>No conformidades y lista de pendientes</b> <i>(punch list)</i>: todo lo que no cumple o falta terminar.</li>
+</ul>
+
+<h4>No conformidades y pendientes</h4>
+<p>Una prueba que no cumple su criterio genera una <b>no conformidad</b>: se registra, se analiza la causa, se corrige y se repite la prueba, total o parcialmente. Los defectos menores que no impiden seguir van a la <b>lista de pendientes</b>. Es práctica habitual clasificarlos por gravedad, por ejemplo: A, impide energizar o seguir con las pruebas; B, debe cerrarse antes de la aceptación; C, puede cerrarse después, durante la garantía. Cada contrato define sus categorías. La figura 8.11 muestra el ciclo.</p>
+<figure>{{fig:f8_11}}<figcaption><b>Figura 8.11.</b> Ciclo de un hallazgo durante el commissioning: registro, clasificación, análisis, corrección, verificación y cierre. Las categorías A, B y C son un ejemplo de práctica habitual; cada contrato define las suyas. Elaboración propia.</figcaption></figure>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>La lista de pendientes es el termómetro del proyecto en su etapa final. Una lista que crece semana a semana, o con muchos ítems A abiertos, dice más sobre la fecha real de entrega que cualquier cronograma. Conviene revisarla en la reunión diaria, con un responsable y una fecha por ítem, y acordar con el dueño, antes de la aceptación, qué ítems B y C pueden quedar abiertos y con qué plazo.</p>
+</div>
+
+<h3>8.13 Desafíos y lecciones aprendidas</h3>
+<p>El TB 697 dedica un capítulo a los problemas que aparecen una y otra vez, o que van a aparecer con las aplicaciones más recientes [1, cap. 16]. Algunos ya los vimos: la energía de prueba (sección 8.8) y la división entre fábrica y sitio (sección 8.5). Otros merecen un comentario.</p>
+
+<h4>Las pérdidas no se miden bien en sitio</h4>
+<p>Las pérdidas totales del enlace son un número que vale mucho dinero, y el proveedor las garantiza. Pero medirlas en sitio con precisión suficiente es difícil: hay que restar dos valores muy grandes, la potencia que entra y la que sale, y la diferencia puede quedar dentro del error de los medidores [1, sección 16.2.2]. Por eso las pérdidas se demuestran por cálculo, con los resultados de las pruebas de fábrica de cada componente y una metodología acordada al inicio del proyecto. Lo que sí se mide bien en sitio son las pérdidas de los servicios auxiliares. Para las válvulas, el TB 697 recomienda además verificar la frecuencia de conmutación promedio durante las pruebas de transmisión, porque determina en parte sus pérdidas.</p>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>El enlace transmite 2000 MW y en el otro extremo llegan 1960 MW: 40 MW de pérdidas. Si cada medidor tiene un error de ±0,2 % (valor ilustrativo), el de entrada puede equivocarse en ±4 MW y el de salida en ±3,9 MW. En el peor caso, las pérdidas medidas pueden estar entre unos 32 y 48 MW: una incertidumbre de ±20 %. Con ese margen no se puede decidir si se cumple una garantía que difiere en pocos megavatios.</p>
+</div>
+
+<h4>Aplicaciones especiales</h4>
+<ul>
+<li><b>Eólica marina.</b> La estación de tierra puede estar lista mucho antes que la marina y los aerogeneradores; eso permite adelantar las pruebas de terminal en modo STATCOM, e incluso pruebas de calentamiento solo con reactiva. La plataforma marina hace buena parte del precommissioning y de las subsystem tests en el astillero, pero el resto exige personal con certificaciones especiales (traslado en helicóptero o en barco, supervivencia en el agua) y turnos de días en la plataforma. La transmisión depende de la puesta en servicio progresiva de los aerogeneradores y del viento [1, sección 16.3.1].</li>
+<li><b>Multiterminal.</b> Un controlador adicional coordina las estaciones: es la interfaz con el operador de red, gobierna los arranques y paradas y ordena aislar un tramo con falla. Probarlo en fábrica con todos los gabinetes puede ser difícil, sobre todo si las estaciones son de distintos proveedores y sus modelos son confidenciales [1, sección 16.3.2].</li>
+<li><b>Redes aisladas.</b> El control de frecuencia, el límite de potencia y la resincronización de una red pasiva o en isla requieren pruebas propias [1, sección 16.3.3].</li>
+</ul>
+
+<h4>Lo que se repite</h4>
+<p>Más allá de cada aplicación, las lecciones que el TB 697 resume en su capítulo 3 se repiten en casi todos los proyectos [1, sección 3.7]:</p>
+<ul>
+<li>las partes externas tienen que estar en la planificación desde el principio, porque pueden limitar la potencia disponible, los horarios y las pruebas que se permiten;</li>
+<li>la etapa de transmisión es la de mayor riesgo para la red, y conviene limitar y elegir con cuidado las pruebas que se hacen en sitio;</li>
+<li>en un mercado eléctrico, conseguir la energía para una prueba larga es tan difícil como la prueba misma, y movilizar equipos a varias estaciones para una prueba que finalmente no se puede hacer tiene un costo.</li>
+</ul>
+<p>Y una lección práctica que vale para cualquier proyecto: el plan para el caso en que la potencia no esté disponible tiene que existir antes de que falte [1, sección 16.2.1].</p>
+
+<h3>8.14 Cómo se organiza en la práctica</h3>
+<p>Juntemos todo en el bipolo de ejemplo. Las dos estaciones terminaron el precommissioning y las subsystem tests. El programa de pruebas de sistema, simplificado, se ve como en la figura 8.12: energización y pruebas de terminal en A y en B en paralelo, energización del cable, transmisión monopolar y bipolar, alta potencia y calentamiento, operación e integración, y operación de prueba.</p>
+<figure>{{fig:f8_12}}<figcaption><b>Figura 8.12.</b> Programa simplificado de pruebas de sistema del bipolo de ejemplo, con la ruta crítica resaltada. La barra sombreada marca la ventana de energía acordada para la prueba de calentamiento. Duraciones ilustrativas. Elaboración propia.</figcaption></figure>
+
+<h4>Un día de pruebas</h4>
+<p>Un día típico en la etapa de transmisión podría verse así (horarios ilustrativos):</p>
+<ul>
+<li><b>07:00.</b> Reunión diaria en cada estación, con la otra por videoconferencia: resultados de ayer, pendientes abiertos, pruebas de hoy, permisos y configuraciones de red, riesgos.</li>
+<li><b>08:00.</b> Confirmación con los centros de control de las dos redes: la configuración AC está lista y la ventana de energía sigue en pie.</li>
+<li><b>08:30.</b> Revisión de precondiciones del procedimiento: ajustes cargados y verificados, registradores de perturbografía armados, testigos presentes.</li>
+<li><b>09:00–15:00.</b> Ejecución, paso a paso, con confirmación entre estaciones en cada maniobra. Cada paso se registra con su hora; cada evento inesperado se anota.</li>
+<li><b>15:00.</b> Análisis rápido de resultados contra los criterios. Si algo no cumple, se abre una no conformidad y se decide si se repite hoy, mañana o después de una corrección.</li>
+<li><b>17:00.</b> Informe del día, actualización del cronograma y de los perfiles de potencia, y aviso a los operadores de red de los cambios para mañana.</li>
+</ul>
+
+<h4>Cuando algo se atrasa</h4>
+<p>Supongamos que el primer desbloqueo de B falla por un error en una señal de medición. La corrección lleva dos días. ¿Importa? Depende de si B está en la ruta crítica. Si lo está, la primera transmisión se corre dos días, la ventana de calentamiento quizás se pierde y hay que negociar otra. Si no lo está, el equipo de B usa su holgura y el final no cambia. Esta es la pregunta que el commissioning manager se hace cada vez que algo sale mal, y la que el simulador de este capítulo permite practicar.</p>
+
+<h3>8.15 Resumen</h3>
+<ul>
+<li>El commissioning verifica, en un orden que controla el riesgo, que el enlace está bien instalado, que sus partes funcionan juntas y que cumple la especificación conectado a la red. Tiene tres objetivos: demostrar, encontrar y corregir, y no dañar.</li>
+<li>El TB 697 divide las pruebas en cuatro partes: fábrica, precommissioning, subsystem tests y system tests, seguidas de aceptación, código de red y operación de prueba.</li>
+<li>Los tipos de pruebas se distinguen por qué prueban, dónde y para qué; cada nivel confía en el anterior, como los escalones de una escalera.</li>
+<li>Las pruebas de sistema van de lo local a lo global: energización, terminal, transmisión, operación e integración, calidad de energía y operación de prueba.</li>
+<li>El commissioning se decide en la especificación, la revisión de diseño y la división entre fábrica y sitio; el resultado es la matriz de pruebas.</li>
+<li>Intervienen el dueño, el proveedor, el proveedor del cable, los operadores de red y de mercado, el desarrollador eólico y los certificadores; un comité y una matriz RACI ordenan la relación.</li>
+<li>La planificación empieza al menos un año antes, identifica restricciones y dependencias, y deja lugar a los cambios; la ruta crítica decide qué atrasos importan.</li>
+<li>Conseguir la energía de prueba es uno de los problemas más serios; round power, modo STATCOM, cálculo desde menor potencia y demostración en la operación de prueba son estrategias posibles.</li>
+<li>En sitio, los commissioning managers del proveedor y del dueño conducen el día a día, en general con un responsable por estación; la estación pasa del civil al montaje y del montaje al commissioning por sistemas, y la primera energización cambia el régimen de seguridad de toda la estación.</li>
+<li>La seguridad en pruebas de AT se apoya en zonas delimitadas, un responsable único, aislamiento, puesta a tierra, descarga verificada, bloqueo y comunicación; los cables DC conservan energía peligrosa.</li>
+<li>El commissioning es la mejor oportunidad de capacitación del personal del dueño, y hay que preverla.</li>
+<li>La documentación va del esquema de pruebas al reporte final, pasando por el plan, el cronograma, los procedimientos y los registros; se completa con la matriz de pruebas, las listas de ajustes y señales, los planos red-line y as-built y la lista de pendientes.</li>
+<li>Las pérdidas se demuestran por cálculo; la eólica marina, las redes multiterminal y las redes aisladas tienen desafíos propios.</li>
+<li>En la práctica, cada día combina reunión, coordinación con las redes, ejecución con confirmaciones, análisis e informe; cuando algo se atrasa, la pregunta es si está en la ruta crítica.</li>
+</ul>
+
+<h3>8.16 Preguntas</h3>
+<ol class="ex">
+<li>¿Cuáles son los tres objetivos del commissioning y por qué pueden chocar entre sí?</li>
+<li>¿Qué diferencia hay entre el alcance amplio del commissioning y el que usa el TB 697?</li>
+<li>¿Qué condición tiene que cumplirse para empezar la subsystem test de un grupo funcional?</li>
+<li>¿Qué diferencia hay entre una prueba de tipo y una de rutina?</li>
+<li>¿Por qué el primer desbloqueo se hace con la estación desconectada del cable?</li>
+<li>¿Por qué la potencia de la primera transmisión se sube por escalones?</li>
+<li>Nombre cuatro tipos de pruebas que, según el TB 697, conviene hacer en sitio aunque el control se haya probado en fábrica.</li>
+<li>¿Qué es la matriz de pruebas y quién la prepara?</li>
+<li>¿Qué es la ruta crítica de un programa de commissioning y para qué sirve conocerla?</li>
+<li>Nombre tres causas por las que puede no conseguirse la energía de prueba.</li>
+<li>En round power con 1000 MW por polo y 30 MW de pérdidas por polo, ¿cuánto intercambia cada red? ¿Qué no se prueba así?</li>
+<li>¿Qué cambia en la estación en el momento en que puede ser energizada por primera vez?</li>
+<li>¿Por qué el traspaso de montaje a commissioning se hace por sistemas y no de toda la estación de una vez?</li>
+<li>Calcule la energía almacenada en un cable de 50 µF cargado a 525 kV.</li>
+<li>¿Qué cuatro oportunidades de capacitación identifica el TB 697?</li>
+<li>¿Qué información mínima debe contener un procedimiento de prueba?</li>
+<li>¿Por qué las pérdidas del enlace se demuestran por cálculo y no por medición directa?</li>
+<li>¿Qué ventaja ofrece, en un enlace de eólica marina, que la estación de tierra esté lista antes?</li>
+</ol>
+
+<h4>Respuestas breves</h4>
+<ol class="ex small">
+<li>Demostrar, encontrar y corregir, y no dañar. Chocan porque una prueba más exigente demuestra más pero aumenta el riesgo para la red.</li>
+<li>El amplio abarca desde la fábrica hasta la operación de prueba; el TB 697 empieza en las subsystem tests y deja afuera el precommissioning.</li>
+<li>Que todos los equipos del grupo hayan terminado el precommissioning.</li>
+<li>La de tipo se hace sobre un ejemplar para calificar un diseño; la de rutina, sobre cada unidad fabricada para controlar su fabricación.</li>
+<li>Para que, si algo sale mal, solo se vean afectadas una estación y su red.</li>
+<li>Para que un disparo en cada nivel le quite a la red una potencia que pueda absorber, y verificar el control y las protecciones en cada nivel.</li>
+<li>Interfaces con otros sistemas, capacidad térmica, efecto sobre la red (armónicos, ruido, interferencia), pruebas pedidas por terceros, capacidad P–Q, validación de modelos y modos especiales.</li>
+<li>La lista de todas las pruebas de sistema que se harán en sitio, con sus condiciones; la prepara el proveedor junto con el dueño.</li>
+<li>La cadena de pruebas que fija la fecha final; sirve para saber qué atrasos mueven la entrega y cuáles se absorben con holgura.</li>
+<li>El despacho del mercado, restricciones o salidas de la red, esquemas especiales no disponibles, refuerzos atrasados, seguridad del sistema, generación remota que no está.</li>
+<li>Unos 30 MW cada una. No se prueba el bipolo transmitiendo 2000 MW en un sentido ni el efecto de ese flujo en las redes.</li>
+<li>Pasa de reglas de obra a reglas de seguridad y acceso de alta tensión; todo conductor de AT se trata como si tuviera tensión.</li>
+<li>Porque así se pueden empezar las pruebas de los sistemas que están listos, en el orden que pide el programa, sin esperar a que termine todo el montaje; y queda claro quién controla cada equipo.</li>
+<li>E = ½ × 50 × 10<sup>−6</sup> × (525 × 10<sup>3</sup>)² ≈ 6,9 MJ.</li>
+<li>La capacitación formal, la participación en la prueba de fábrica, la preparación de la primera energización y la participación en las pruebas en sitio.</li>
+<li>Propósito, límites de potencia y de rampa, precondiciones, seguridad, configuración de la red, partes involucradas, criterios de aceptación e instrucciones paso a paso.</li>
+<li>Porque son la diferencia entre dos valores muy grandes y quedan dentro del error de los medidores.</li>
+<li>Permite adelantar pruebas de terminal en modo STATCOM, incluso calentamiento con reactiva, y resolver problemas antes de que llegue la estación marina.</li>
+</ol>
+
+<h3>8.17 Fuentes</h3>
+<ol class="ex small">
+<li>CIGRE WG B4.63, Testing and Commissioning of VSC HVDC Systems, Technical Brochure 697, 2017, caps. 3, 14, 15 y 16, anexos C y D.</li>
+<li>IEEE Std 1378-2022, IEEE Guide for Commissioning Line-Commutated Converter (LCC) High-Voltage Direct-Current (HVDC) Converter Stations and Associated Transmission Systems. Reemplaza a la edición de 1997; se aplica a LCC y se cita por analogía.</li>
+<li>IEC 61975:2010+AMD1:2016+AMD2:2022, High-voltage direct current (HVDC) installations – System tests. No incluye VSC ni sistemas multiterminal; se cita por analogía.</li>
+<li>IEEE Std 510-1983, IEEE Recommended Practices for Safety in High-Voltage and High-Power Testing. Retirada en 2005; proyecto de revisión P510, Guide for Electrical Safety in High-Voltage Testing, en curso al cerrar esta edición.</li>
+<li>IEC TS 63336:2024, Commissioning of VSC HVDC systems. Especificación técnica, edición 1.0.</li>
+</ol>
+</section>

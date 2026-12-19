@@ -1,0 +1,157 @@
+
+<h3>9.1 Para qué sirven las pruebas de fábrica de equipos</h3>
+<p>Un transformador de interfaz de 1100 MVA no se puede probar a fondo en el sitio. Para aplicarle un impulso de rayo o una tensión DC de cientos de kilovoltios durante horas hacen falta generadores, divisores y salas apantalladas que solo existen en un laboratorio de alta tensión. Lo mismo pasa con las válvulas, los reactores o los pasamuros. Por eso la mayor parte de la evidencia de que un equipo de potencia cumple su especificación se produce en fábrica, antes del envío.</p>
+<p>Las pruebas de fábrica responden tres preguntas distintas:</p>
+<ul>
+<li><b>¿El diseño sirve?</b> Un ejemplar representativo soporta los esfuerzos que la norma y la especificación definen: tensiones, corrientes de cortocircuito, calentamiento, esfuerzos mecánicos.</li>
+<li><b>¿Esta unidad se fabricó bien?</b> Cada unidad que sale de la línea cumple, con pruebas más rápidas que no la dañan.</li>
+<li><b>¿Cumple lo que se garantizó?</b> Las pérdidas, la impedancia, los errores de medición o los tiempos de operación están dentro de los valores garantizados y sus tolerancias. Esta pregunta tiene consecuencias económicas: muchos contratos penalizan las pérdidas medidas por encima de lo garantizado.</li>
+</ul>
+<p>Para el commissioning, las pruebas de fábrica tienen además un cuarto valor, menos obvio: dejan <b>valores de referencia</b>. La relación de un transformador medida en fábrica, la resistencia de sus devanados, la curva de excitación de un TC o los tiempos de un interruptor son la base contra la que se comparan las mediciones en sitio. Una diferencia grande indica daño en el transporte, un montaje equivocado o un equipo cambiado (sección 9.15).</p>
+<figure>{{fig:f9_1}}<figcaption><b>Figura 9.1.</b> Los equipos principales de una estación VSC y las normas con que se prueban en fábrica. Elaboración propia a partir de las normas citadas en este capítulo.</figcaption></figure>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>El ingeniero de commissioning rara vez presencia las pruebas de fábrica de los equipos de potencia, pero vive de sus resultados. Conviene pedir los protocolos con tiempo, antes de que llegue el equipo, y armar con ellos una planilla de valores esperados para cada prueba de precommissioning. Encontrar en sitio que "la relación da distinto" sin tener a mano el valor de fábrica es perder un día.</p>
+</div>
+
+<h3>9.2 Tipos de pruebas</h3>
+<p>Las normas de equipos de alta tensión usan, con pequeñas diferencias de nombre, las mismas categorías. La figura 9.2 las ubica en la vida de un diseño.</p>
+<figure>{{fig:f9_2}}<figcaption><b>Figura 9.2.</b> Las categorías de pruebas en la vida de un diseño. Las de tipo se hacen una vez sobre un ejemplar; las de rutina, sobre cada unidad; las especiales, cuando se acuerdan; la FAT es la presentación al cliente de las de rutina y especiales. Elaboración propia.</figcaption></figure>
+<ul>
+<li><b>Pruebas de tipo</b> <i>(type tests)</i>, también llamadas de diseño. Se hacen sobre un ejemplar representativo y demuestran que el diseño cumple. Pueden ser destructivas o envejecer al ejemplar, por eso no se repiten en cada unidad. En las válvulas VSC, por ejemplo, pueden hacerse sobre una válvula completa o, en ciertos casos, sobre secciones de válvula o partes de ellas [2].</li>
+<li><b>Pruebas de rutina</b> <i>(routine tests)</i>, llamadas de producción en algunas normas. Se hacen sobre cada unidad y verifican que se fabricó bien. No deben dañarla.</li>
+<li><b>Pruebas especiales</b> <i>(special tests)</i>. No son obligatorias por norma; se hacen si el comprador las pide. Algunas pruebas que en un transformador común son especiales, en uno para HVDC son de rutina o de tipo.</li>
+<li><b>Pruebas de muestra</b> <i>(sample tests)</i>. Se hacen sobre algunas unidades de un lote, por ejemplo submódulos o componentes que se fabrican por cientos.</li>
+</ul>
+
+<h4>¿Hay que repetir las pruebas de tipo?</h4>
+<p>Repetir las pruebas de tipo en cada proyecto sería caro y lento. Las normas permiten aceptar resultados de un diseño anterior si es igual o si las diferencias no afectan lo que la prueba demuestra. IEC 62501 lo llama "evidencia en lugar de prueba" <i>(evidence in lieu)</i> [2], e IEC 62271-102 incluye un anexo sobre la extensión de la validez de las pruebas de tipo [9]. La decisión es del comprador, y conviene tomarla en la etapa de oferta: aceptar un certificado de tipo de otro proyecto ahorra meses, pero solo si el diseño es realmente el mismo.</p>
+
+<h4>La FAT y el plan del fabricante</h4>
+<p>La <b>prueba de aceptación en fábrica</b> <i>(factory acceptance test, FAT)</i> es la ejecución de las pruebas de rutina, y de las especiales que correspondan, con el cliente presente o informado. El fabricante tiene su propio plan de inspección y pruebas, con <b>puntos de espera</b> <i>(hold points)</i>, en los que no puede seguir sin el cliente o su autorización, y <b>puntos de presencia</b> <i>(witness points)</i>, en los que se avisa al cliente para que asista si quiere. Es la misma lógica del plan de pruebas del commissioning (capítulo 8, sección 8.12), aplicada a un equipo.</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Un protocolo de FAT firmado no garantiza que el equipo llegue sano. Los golpes del transporte, la humedad en un almacenamiento largo o un montaje mal hecho aparecen después. Por eso los equipos grandes viajan con registradores de impacto, y su lectura forma parte de la recepción en sitio. La FAT demuestra que el equipo salió bien de fábrica; el precommissioning, que sigue bien.</p>
+</div>
+
+<h3>9.3 Válvulas VSC</h3>
+<p>Las válvulas son el equipo más propio de una estación VSC y el que tiene una norma más específica: IEC 62501, cuya segunda edición es de 2024. Se limita a las pruebas eléctricas de tipo y de producción [2]. La figura 9.3 muestra su estructura.</p>
+<figure>{{fig:f9_3}}<figcaption><b>Figura 9.3.</b> Pruebas eléctricas de las válvulas VSC según IEC 62501. Las de tipo se hacen sobre una válvula, una sección de válvula o la estructura que las soporta; las de producción, sobre cada válvula fabricada. Elaboración propia a partir de [2].</figcaption></figure>
+
+<h4>Pruebas de tipo</h4>
+<ul>
+<li><b>Operacionales</b>: servicio continuo máximo, sobrecarga temporal máxima y tensión DC mínima. Verifican que la válvula funciona bien en esas condiciones de corriente, tensión y temperatura.</li>
+<li><b>Dieléctricas sobre la estructura de soporte</b> y <b>sobre la unidad de válvulas múltiples</b> <i>(multiple valve unit, MVU)</i>: tensión DC, tensión AC, impulso de maniobra e impulso de rayo, para verificar la aislación contra tierra.</li>
+<li><b>Dieléctricas entre terminales de la válvula</b>: con una tensión combinada AC y DC y con impulsos, para verificar la aislación a través de la válvula.</li>
+<li><b>Apagado del IGBT con sobrecorriente</b> y <b>corriente de cortocircuito</b>.</li>
+<li><b>Insensibilidad a perturbaciones electromagnéticas</b>: que la electrónica de la válvula no se perturbe con los transitorios propios de la conmutación y de las fallas.</li>
+</ul>
+<p>Las pruebas operacionales se hacen sobre secciones de válvula con un número mínimo de niveles que depende del total: todos si la válvula tiene hasta 50, cincuenta si tiene entre 51 y 250, y el 20 % si tiene más [2]. En un MMC con cientos de submódulos por brazo, las pruebas operacionales se hacen sobre una fracción representativa.</p>
+
+<h4>Pruebas de producción</h4>
+<p>Cada válvula fabricada pasa por inspección visual, verificación de conexiones, verificación del circuito de reparto de tensión, verificación de los circuitos de control, protección y supervisión, verificación de la tensión soportada, verificación de encendido y apagado, y prueba de presión del circuito de refrigeración [2]. La segunda edición quitó la medición de descargas parciales del programa de rutina.</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>De las válvulas, el sitio recibe sobre todo dos cosas: el registro de producción de cada torre (qué submódulos, con qué números de serie, en qué posición) y el resultado de la prueba de presión. En el montaje se repiten pruebas más simples: la atenuación de las fibras ópticas, una prueba de los submódulos con baja tensión y la estanqueidad de la refrigeración (capítulo 8, tabla 8.1). Si un submódulo falla en sitio, el registro de producción dice cuál es y de qué lote viene.</p>
+</div>
+
+<h3>9.4 Transformador de interfaz</h3>
+<p>Los transformadores para HVDC tienen su norma propia: IEC/IEEE 60076-57-129, publicada en 2017. Se aplica a transformadores de conversión sumergidos en líquido, trifásicos o monofásicos, para transmisión HVDC y estaciones back-to-back [3]. Reemplazó a la primera edición de IEC 61378-2 y a IEEE C57.129 [3], y tiene un proyecto de revisión en curso. Se apoya en la serie IEC 60076 para todo lo que no es específico de HVDC.</p>
+
+<h4>Por qué ve tensión DC</h4>
+<p>En un enlace en monopolo simétrico, el lado de válvulas del transformador no ve tensión DC respecto de tierra: el convertidor queda centrado entre +U<sub>d</sub>/2 y −U<sub>d</sub>/2. En nuestro bipolo es distinto. Cada polo tiene su convertidor entre el polo y el neutro, que está a tierra; los terminales AC del convertidor quedan, en promedio, a la mitad de la tensión del polo. El devanado del lado de válvulas del polo positivo ve una tensión AC montada sobre una componente DC de unos +262,5 kV, como muestra la figura 9.4. Su aislación tiene que soportarla durante décadas, y eso se prueba en fábrica con tensión DC.</p>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>Con U<sub>d</sub> = 525 kV, la componente DC en el lado de válvulas del polo positivo es de unos 525 / 2 ≈ 262,5 kV. Si la tensión AC del lado de válvulas es de unos 273 kV entre fases, como en la estación de ejemplo (capítulo 4, sección 4.3), el valor de cresta fase-tierra es 273 × √2 / √3 ≈ 223 kV. El devanado ve entonces una tensión que oscila entre unos 40 kV y unos 485 kV respecto de tierra, siempre positiva. Un transformador de distribución común nunca ve algo así.</p>
+</div>
+<figure>{{fig:f9_4}}<figcaption><b>Figura 9.4.</b> Tensión respecto de tierra en el devanado del lado de válvulas de un transformador del polo positivo del bipolo de ejemplo: una componente AC montada sobre una componente DC de la mitad de la tensión del polo. Valores ilustrativos. Elaboración propia.</figcaption></figure>
+
+<h4>Qué se prueba</h4>
+<p>La figura 9.5 muestra una secuencia típica de pruebas. Las de rutina de la serie IEC 60076 incluyen la medición de la resistencia de los devanados, de la relación de transformación y del desplazamiento de fase, de la impedancia de cortocircuito y las pérdidas en carga, de las pérdidas y la corriente en vacío, las pruebas del cambiador de tomas y las pruebas dieléctricas [4]. IEC/IEEE 60076-57-129 agrega, para el devanado del lado de válvulas, la prueba con tensión DC, la prueba de inversión de polaridad y una prueba con tensión AC aplicada, y distingue pruebas de rutina, de tipo, especiales y de commissioning [3].</p>
+<figure>{{fig:f9_5}}<figcaption><b>Figura 9.5.</b> Secuencia típica de pruebas de fábrica de un transformador de interfaz. El orden real lo fija el plan del fabricante; las pruebas dieléctricas suelen ir antes de la medición final de pérdidas y del análisis de gases para detectar cualquier daño. Elaboración propia a partir de [3, 4].</figcaption></figure>
+
+<h4>Cómo se arman las pruebas</h4>
+<p>La medición de impedancia y pérdidas en carga se hace alimentando el lado de alta tensión con el lado de baja tensión en cortocircuito (figura 9.6). Como el transformador en cortocircuito es casi una reactancia pura, la fuente tiene que entregar una potencia reactiva enorme; se usa un convertidor de frecuencia con un transformador elevador de prueba y un banco de capacitores que compensa la mayor parte de la reactiva. Un analizador de potencia mide tensión, corriente y potencia a través de TC y TT de laboratorio. La tensión necesaria para hacer circular la corriente da la impedancia; la potencia activa, las pérdidas en carga. Los factores de potencia son muy bajos, del orden de 0,01, y por eso el error de fase de los transformadores de medida del laboratorio pesa mucho en el resultado.</p>
+<figure>{{fig:f9_6}}<figcaption><b>Figura 9.6.</b> Circuito de medición de impedancia y pérdidas en carga: fuente de frecuencia variable, transformador elevador, compensación capacitiva, transformadores de medida y analizador de potencia; el lado de baja tensión del transformador bajo prueba está en cortocircuito. Elaboración propia.</figcaption></figure>
+
+<h4>La prueba con tensión DC</h4>
+<p>Se aplica una tensión DC al devanado del lado de válvulas durante un tiempo largo, típicamente dos horas, mientras se miden las descargas parciales según IEC 60270 [16]. Con tensión DC las descargas son esporádicas, no se repiten en cada ciclo como con AC, y el criterio se expresa como el número de pulsos que superan una magnitud, por ejemplo 2000 pC, dentro de los últimos 30 minutos de la prueba [17]. El número admitido lo fijan la norma y la especificación, y en general se permite una única extensión de 30 minutos si el criterio no se cumple al terminar el tiempo base [17]. La prueba de inversión de polaridad nació para los transformadores de LCC, donde la tensión DC del enlace se invierte para invertir la potencia; en un VSC la potencia se invierte con la corriente y la tensión mantiene su polaridad, así que su aplicación se acuerda en la especificación.</p>
+<p>La figura 9.7 muestra el montaje: un generador DC de tipo multiplicador, una resistencia de protección que limita la corriente si hay una descarga disruptiva, un divisor para medir la tensión y el transformador con los terminales del devanado del lado de válvulas unidos entre sí y el resto a tierra. Las descargas se miden con una impedancia de medida, por ejemplo en la derivación de prueba del pasatapas, y el instrumento se calibra antes con una carga conocida. Todo dentro de una sala apantallada, porque con DC las descargas son pocas y cualquier ruido externo podría contarse como una. La figura 9.8 muestra cómo se ven los pulsos registrados y cuáles cuentan.</p>
+<figure>{{fig:f9_7}}<figcaption><b>Figura 9.7.</b> Montaje de la prueba con tensión DC del devanado del lado de válvulas con medición de descargas parciales. Elaboración propia a partir de [3, 16].</figcaption></figure>
+<figure>{{fig:f9_8}}<figcaption><b>Figura 9.8.</b> Prueba con tensión DC del devanado del lado de válvulas con medición de descargas parciales. Arriba, la tensión aplicada; abajo, los pulsos registrados. Solo cuentan los que superan el umbral dentro de la ventana final. Valores ilustrativos. Elaboración propia a partir de [3, 16, 17].</figcaption></figure>
+
+<h4>Garantías y tolerancias</h4>
+<p>Las pérdidas, la impedancia y la relación se comparan con los valores declarados usando las tolerancias de IEC 60076-1 (tabla 9.1). Antes de comparar hay que llevar las mediciones a las condiciones de referencia: las pérdidas en carga se miden con corriente reducida y a la temperatura del ensayo, y se corrigen a la corriente nominal y a la temperatura de referencia.</p>
+<table style="font-size:9.0pt;line-height:1.3">
+<tr><th>Magnitud</th><th>Tolerancia</th></tr>
+<tr><td>Pérdidas totales</td><td>+10 % de las pérdidas totales</td></tr>
+<tr><td>Cada componente de las pérdidas (en vacío, en carga)</td><td>+15 % de cada componente, siempre que no se supere la tolerancia de las totales</td></tr>
+<tr><td>Relación en vacío, toma principal, primer par de devanados</td><td>el menor entre ±0,5 % de la relación declarada y ±1/10 de la impedancia porcentual real en la toma principal</td></tr>
+<tr><td>Impedancia de cortocircuito, toma principal, transformador de dos devanados</td><td>±7,5 % del valor declarado si es igual o mayor que 10 %; ±10 % si es menor</td></tr>
+</table>
+<p class="small" style="margin-top:-4pt">Tabla 9.1. Tolerancias principales de IEC 60076-1 para un transformador de dos devanados. La norma tiene más casos (otras tomas, otros pares de devanados, corriente en vacío). Elaboración propia a partir de [4].</p>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>Un transformador tiene garantizadas 300 kW de pérdidas en vacío y 2400 kW en carga: 2700 kW totales (valores ilustrativos). Se miden 330 kW y 2700 kW. Las pérdidas en vacío están un 10 % arriba (dentro del 15 %); las de carga, un 12,5 % arriba (dentro del 15 %); pero las totales, 3030 kW, están un 12,2 % arriba y superan el 10 %. El transformador no cumple, aunque cada componente por separado sí. En la impedancia, con 18 % declarado, la tolerancia es ±7,5 % del valor: entre 16,65 % y 19,35 %.</p>
+</div>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Del transformador, el sitio necesita: la relación por toma y por fase, la resistencia de cada devanado con su temperatura, la capacidad y el factor de disipación de devanados y pasamuros, la corriente de excitación con baja tensión, el análisis de gases disueltos de fábrica y la respuesta en frecuencia (FRA) de referencia. La FRA es especialmente valiosa: comparar la curva de sitio con la de fábrica es la forma más directa de detectar un devanado deformado en el transporte. Y hay que pedir explícitamente las pruebas de commissioning que la propia IEC/IEEE 60076-57-129 prevé [3].</p>
+</div>
+
+<h3>9.5 Reactores de rama y reactores DC</h3>
+<p>Un MMC tiene un reactor en cada brazo, que limita la corriente circulante entre brazos y la velocidad de subida de la corriente de falla; muchos enlaces tienen además reactores en el lado DC. Son, en general, reactores de núcleo de aire secos. Su norma de referencia es IEEE 1277, cuya edición de 2020 cubre los reactores de alisado secos y en aceite y, como novedad, los reactores secos de los brazos del convertidor [5]. La serie IEC tiene IEC 60076-6, que trata los reactores en general, incluidos los de alisado para HVDC [6].</p>
+<p>Las pruebas típicas son la medición de la resistencia y de la inductancia, la medición de pérdidas, la prueba de calentamiento, las pruebas dieléctricas entre espiras y contra tierra, y, para los que trabajan con DC, la verificación del comportamiento con la corriente DC más las armónicas que circularán en servicio. En un reactor de rama, la corriente tiene una componente DC, una de frecuencia fundamental y armónicas, y las pérdidas y el calentamiento deben verificarse con ese espectro, no con una corriente pura [5].</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Un reactor de núcleo de aire tiene un campo magnético intenso alrededor: las estructuras metálicas cercanas, las mallas de tierra y las cercas forman lazos donde se inducen corrientes. Eso se resuelve en el diseño de la instalación, no en la fábrica. En sitio se mide la resistencia y la inductancia, y se compara con fábrica. Una diferencia en la inductancia puede indicar un daño o una conexión equivocada entre módulos.</p>
+</div>
+
+<h3>9.6 Pasamuros DC</h3>
+<p>Los pasamuros que atraviesan la pared de la sala de válvulas o salen de un transformador hacia el lado DC trabajan con tensión DC y con campos eléctricos que, en DC, dependen de la resistividad de los materiales y no solo de su permitividad. Su norma es IEC/IEEE 65700-19-03, cuya segunda edición, de 2025, reemplaza a la de 2014 e incorpora la tecnología VSC [7]. Cubre pasamuros de transformadores de conversión y de reactores de alisado en aceite, y pasamuros aire-aire.</p>
+<p>Las pruebas de rutina incluyen la medición de capacidad y factor de disipación, la tensión AC soportada con medición de descargas parciales, la tensión DC soportada con medición de descargas parciales y la prueba de estanqueidad. Las de tipo agregan impulsos, calentamiento y esfuerzos mecánicos. La edición de 2025 sacó del texto principal la prueba de humectación irregular, porque los aisladores compuestos de silicona actuales no tienen el problema de contorneo que tenían los de porcelana [7].</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>La capacidad y el factor de disipación de fábrica, medidos en la derivación de prueba del pasatapas, son la referencia para la medición en sitio y para el seguimiento durante toda la vida del equipo. Un aumento del factor de disipación suele ser la primera señal de humedad o de degradación de la aislación.</p>
+</div>
+
+<h3>9.7 Equipos de maniobra AC</h3>
+<p>El patio AC de una estación VSC tiene los mismos equipos que una subestación: interruptores, seccionadores y cuchillas de tierra. Tiene además uno propio: el interruptor o seccionador que pone en cortocircuito la resistencia de preinserción después de la precarga del convertidor (capítulo 4). Las normas son las de la serie IEC 62271:</p>
+<ul>
+<li>interruptores: IEC 62271-100, edición 3.1 de 2024 (la edición de 2021 con su enmienda 1) [8];</li>
+<li>seccionadores y cuchillas de tierra: IEC 62271-102, edición de 2018 con la enmienda 1 de 2022 [9];</li>
+<li>aparamenta en envolvente metálica aislada en gas (GIS), si la estación la usa: IEC 62271-203:2022 [10];</li>
+<li>los requisitos comunes, incluidas las pruebas de rutina generales, están en IEC 62271-1.</li>
+</ul>
+<p>Las pruebas de tipo de un interruptor (de corte de cortocircuito, de maniobra de corrientes capacitivas e inductivas, de resistencia mecánica) se hacen en laboratorios de potencia y se aceptan normalmente por certificado. Las de rutina se hacen sobre cada unidad. La tabla 9.2 resume las más comunes, junto con las de los transformadores de medida.</p>
+
+<h4>Cómo se miden los tiempos y la resistencia</h4>
+<p>Los tiempos se miden con un analizador de interruptores (figura 9.9). El analizador manda las órdenes a las bobinas de cierre y de apertura, registra el instante en que se cierra o se abre el contacto principal de cada polo, el de los contactos auxiliares y, con un transductor de movimiento en el mecanismo, la curva de recorrido de los contactos. De ahí salen los tiempos de cierre y de apertura, la discrepancia entre polos y la velocidad. La resistencia del circuito principal se mide con un micro-ohmímetro a cuatro hilos: se hace circular una corriente DC alta, de decenas a cientos de amperios, por los terminales exteriores y se mide la caída de tensión con un segundo par de puntas más adentro, para que la resistencia de los cables y de las pinzas no entre en la medición.</p>
+<figure>{{fig:f9_9}}<figcaption><b>Figura 9.9.</b> Izquierda: medición de tiempos con un analizador de interruptores conectado a los contactos de cada polo, a las bobinas y a un transductor de movimiento. Derecha: medición de la resistencia del circuito principal a cuatro hilos. Elaboración propia.</figcaption></figure>
+<table style="font-size:9.0pt;line-height:1.3">
+<tr><th>Equipo</th><th>Pruebas de rutina típicas</th><th>Valor de referencia para el sitio</th></tr>
+<tr><td>Interruptor</td><td>pruebas dieléctricas del circuito principal y de los circuitos auxiliares, resistencia del circuito principal, operación mecánica y medición de tiempos, estanqueidad del gas, inspección de diseño y visual</td><td>resistencia de contactos por polo, tiempos de cierre y apertura y discrepancia entre polos, tiempos de las bobinas</td></tr>
+<tr><td>Seccionador y cuchilla de tierra</td><td>pruebas dieléctricas, resistencia del circuito principal, operación mecánica, enclavamientos mecánicos, indicación de posición</td><td>resistencia de contactos, operación de los contactos auxiliares</td></tr>
+<tr><td>Transformador de corriente</td><td>marcado de terminales, tensión aplicada en primario y secundarios, descargas parciales, sobretensión entre espiras, errores de relación y de fase, resistencia de los secundarios, curva de excitación en las clases que la piden</td><td>relación y polaridad, resistencia de cada secundario, curva de excitación y punto de codo</td></tr>
+<tr><td>Transformador de tensión inductivo o capacitivo</td><td>marcado de terminales, tensión aplicada, descargas parciales, errores de relación y de fase, en los capacitivos capacidad y factor de disipación</td><td>relación y polaridad, capacidad y factor de disipación de la columna capacitiva</td></tr>
+</table>
+<p class="small" style="margin-top:-4pt">Tabla 9.2. Pruebas de rutina típicas de equipos de maniobra y transformadores de medida AC, y los valores que conviene llevar al sitio. La lista exacta la fija cada norma. Elaboración propia a partir de [8, 9, 11].</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Los tiempos del interruptor medidos en fábrica se usan dos veces en sitio: al comparar la medición de precommissioning y al verificar el sincronismo y los esquemas de falla de interruptor, que dependen de esos tiempos. En el interruptor de la resistencia de preinserción, además, el tiempo de cierre después de la precarga forma parte de la secuencia de arranque del convertidor y conviene tenerlo a mano al probarla.</p>
+</div>
+
+<h3>9.8 Transformadores de medida AC</h3>
+<p>Los transformadores de corriente (TC) y de tensión (TT) alimentan las protecciones y los controles; un error en ellos es un error en todo lo que viene detrás. La serie IEC 61869 los cubre: la parte 1 tiene los requisitos generales, en su edición de 2023; la parte 2, los TC inductivos; la parte 3, los TT inductivos; la parte 5, los TT capacitivos [11]. IEC 61869-2 es de 2012 y reemplazó a IEC 60044-1 y a IEC 60044-6, la que trataba el desempeño transitorio de los TC de protección [11]; hay un proyecto de revisión en curso.</p>
+
+<h4>Clases de exactitud y de protección</h4>
+<p>Un TC de medición tiene que ser exacto con corrientes normales; uno de protección, con corrientes de falla muchas veces mayores y con componente DC. Por eso las normas definen clases distintas: de medición (0,2, 0,5…), de protección (P, PR), de protección con baja dispersión y características definidas por el punto de codo (PX, PXR), y de protección con desempeño transitorio especificado (TPX, TPY, TPZ) [11]. La clase decide qué se prueba: en un TC de medición importa el error a corriente nominal; en uno de clase PX, la curva de excitación y la resistencia del secundario.</p>
+
+<h4>La curva de excitación</h4>
+<p>Se aplica una tensión creciente al secundario, con el primario abierto, y se mide la corriente. Mientras el núcleo no se satura, la corriente es pequeña; al acercarse a la saturación, crece rápido. El <b>punto de codo</b> es, en la definición de IEC para las clases PX, el punto de la curva donde un aumento del 10 % en la tensión produce un aumento del 50 % en la corriente [11]. La figura 9.10 muestra una curva típica. En fábrica se verifica que el punto de codo supera el valor especificado; en sitio se repite la medición y se compara.</p>
+<figure>{{fig:f9_10}}<figcaption><b>Figura 9.10.</b> Curva de excitación de un TC de protección y su punto de codo, donde un 10 % más de tensión produce un 50 % más de corriente. La curva de sitio debe coincidir con la de fábrica; una curva mucho más baja indica, por ejemplo, que se conectó otro núcleo o otra toma. Valores ilustrativos. Elaboración propia a partir de [11].</figcaption></figure>
+
+<h4>Cómo se arman las pruebas</h4>
+<p>La curva de excitación se levanta aplicando una tensión AC variable entre S1 y S2 con el primario abierto, y midiendo tensión y corriente (figura 9.11, izquierda). La relación y la polaridad se verifican con una fuente de corriente alta en el primario, comparando la corriente secundaria con la de un TC patrón (derecha). En sitio se usan los mismos principios con equipos portátiles; muchas valijas modernas estiman la relación y la curva de excitación desde el secundario, sin inyectar corriente alta en el primario.</p>
+<figure>{{fig:f9_11}}<figcaption><b>Figura 9.11.</b> Pruebas de un TC: curva de excitación desde el secundario con el primario abierto, y relación y polaridad por inyección primaria comparando con un TC patrón. Elaboración propia.</figcaption></figure>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Un TC de alta tensión tiene varios núcleos en la misma columna, y cada uno va a una protección o a un medidor distinto. El error más común en sitio no es un TC defectuoso sino un núcleo cableado al equipo equivocado: el de medición conectado a la protección diferencial, o al revés. La curva de excitación lo detecta enseguida, porque cada núcleo tiene un punto de codo muy diferente. Por eso los valores de fábrica deben venir por núcleo y por toma, no solo por TC.</p>
+</div>
+
+<h3>9.9 Pararrayos</h3>
+<p>Los pararrayos del lado AC de la estación se prueban como los de cualquier subestación, según IEC 60099-4. Para los del lado del convertidor y del lado DC existe IEC 60099-9, específica para estaciones convertidoras HVDC; pero esa norma excluye de forma explícita los pararrayos para convertidores VSC [12]. En la práctica, los pararrayos de una estación VSC se especifican con IEC 60099-4 como base, más los requisitos propios del proyecto: la tensión de operación continua con su componente DC y sus armónicas, la energía que deben absorber según los estudios de coordinación de aislación, y las pruebas adicionales que se acuerden con el fabricante.</p>
+<p>Las pruebas de rutina típicas de un pararrayos incluyen la medición de la tensión de referencia, la tensión residual, la verificación de descargas parciales y la estanqueidad. Las de tipo, la estabilidad térmica, la absorción de energía y la tensión residual con distintas formas de onda.</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>De los pararrayos, el sitio necesita los números de serie y la posición de cada uno, y los valores de referencia del fabricante para la corriente de fuga, si se va a medir en servicio. Los contadores de descargas se registran en cero al energizar; su lectura posterior dice si el pararrayos actuó durante las pruebas.</p>
+</div>

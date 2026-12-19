@@ -1,0 +1,41 @@
+<section class="cover">
+  <div class="top">
+    <div class="k">Capítulo 6 · Transmisión HVDC</div>
+    <h1>Funciones de control y modos de operación del VSC</h1>
+    <div class="f" style="font-size:15.0pt">consigna → modo → límite → respuesta</div>
+    <p class="sub">Qué ordena el operador y qué hace el enlace: los modos de control y sus combinaciones, las rampas de potencia, el control de la tensión DC, la potencia reactiva y la tensión AC, los límites P–Q, las redes débiles, el soporte de frecuencia, el amortiguamiento de oscilaciones, la formación de red y lo que piden los códigos de red. Y cómo se prueba cada función en el commissioning.</p>
+  </div>
+  <div class="au">ing. Angel Rojas<span>Diciembre de 2026</span></div>
+</section>
+
+<section class="chap" style="break-before:page">
+<h2 class="ct" style="font-size:16pt">Contenido</h2>
+<ul class="toc">
+<li class="s">6.1 &nbsp;&nbsp;Del lazo a la función</li>
+<li class="s">6.2 &nbsp;&nbsp;Modos de control y sus combinaciones</li>
+<li class="s">6.3 &nbsp;&nbsp;Control de potencia activa</li>
+<li class="s">6.4 &nbsp;&nbsp;Control de la tensión DC</li>
+<li class="s">6.5 &nbsp;&nbsp;Potencia reactiva y tensión AC</li>
+<li class="s">6.6 &nbsp;&nbsp;Los límites P–Q</li>
+<li class="s">6.7 &nbsp;&nbsp;Redes débiles</li>
+<li class="s">6.8 &nbsp;&nbsp;El control durante fallas asimétricas</li>
+<li class="s">6.9 &nbsp;&nbsp;Soporte de frecuencia</li>
+<li class="s">6.10 Amortiguamiento de oscilaciones</li>
+<li class="s">6.11 Formar la red: red pasiva, isla y arranque en negro</li>
+<li class="s">6.12 Funciones especiales</li>
+<li class="s">6.13 Códigos de red y el operador del sistema</li>
+<li class="s">6.14 Qué se prueba de todo esto</li>
+<li class="s">6.15 Resumen</li>
+<li class="s">6.16 Preguntas</li>
+<li class="s">6.17 Fuentes</li>
+</ul>
+<div class="box sim"><span class="t">Simulador de este capítulo</span>
+<p>Propio de este capítulo: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/pq.html">Modos y límites P–Q</a>. Permite elegir el modo de control de cada estación, mover P, Q y la tensión con rampas sobre el diagrama de capacidad, ver cómo el diagrama se achica cuando cambian la tensión AC, la tensión DC o la fortaleza de la red, y correr pruebas de respuesta al escalón y de soporte de frecuencia con sus criterios de aceptación. Escenarios directos: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/pq.html#base">operación normal</a>, <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/pq.html#red-debil">red débil</a>, <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/pq.html#escalon">respuesta al escalón</a>, <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/pq.html#frecuencia">soporte de frecuencia</a>.</p>
+<p>Se citan como apoyo: <a href="https://ajrcjf-web.github.io/hvdc-control-roles-simulator/">roles de control en un enlace HVDC</a> (capítulos 1 a 3), <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/hmi.html">HMI de un enlace bipolar</a> (capítulo 5) y <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/multiterminal.html">redes multiterminal</a> (capítulo 2).</p>
+</div>
+<div class="box key2"><span class="t">Hilo conductor</span>
+<p>Seguimos con el <b>bipolo de ±525 kV y 2000 MW con retorno metálico</b> de los capítulos 4 y 5: dos estaciones, A y B, unidas por un cable y conectadas a redes de 400 kV. Cada polo es un MMC de 1000 MW. En el capítulo 5 vimos que la estación que controla la potencia es la "maestra" y la otra controla la tensión DC; ahora vemos qué significan esos modos, qué otras funciones se montan sobre ellos y hasta dónde puede llegar el convertidor.</p>
+</div>
+<div class="box key2"><span class="t">Qué hay y qué no hay en este capítulo</span>
+<p>Los lazos internos del convertidor (PLL, lazo de corriente, control de energía y de corriente circulante) están en el capítulo 3 (sección 3.9), y la diferencia entre seguir a la red y formarla, en la sección 3.10. Los estados de operación, la isla con su verificación de sincronismo y la jerarquía multiterminal están en el capítulo 5. Aquí miramos las funciones desde afuera: qué ordena el operador, cómo responde el enlace y cómo se prueba. Las fallas y las protecciones quedan para el capítulo 7, y los detalles de cómo se prueban en el simulador las funciones de soporte a la red, para los capítulos 10 y 11.</p>
+</div>

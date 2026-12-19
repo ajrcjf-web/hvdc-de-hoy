@@ -1,0 +1,38 @@
+<section class="cover">
+  <div class="top">
+    <div class="k">Capítulo 2 · Transmisión HVDC</div>
+    <h1>Tecnologías y topologías actuales</h1>
+    <div class="f" style="font-size:26.0pt">LCC · VSC · MMC</div>
+    <p class="sub">Dos tecnologías, muchos nombres comerciales y media docena de formas de conectar las estaciones: qué tienen en común los fabricantes, dónde están las diferencias reales, cómo se comportan el monopolo y el bipolo ante una falla y qué hace falta para que tres o más estaciones compartan una red DC. Con dos simuladores interactivos.</p>
+  </div>
+  <div class="au">ing. Angel Rojas<span>Noviembre de 2026</span></div>
+</section>
+
+<section class="chap" style="break-before:page">
+<h2 class="ct" style="font-size:16pt">Contenido</h2>
+<ul class="toc">
+<li class="s">2.1 &nbsp;&nbsp;Dos tecnologías, muchos nombres</li>
+<li class="s">2.2 &nbsp;&nbsp;Fuente de corriente y fuente de tensión</li>
+<li class="s">2.3 &nbsp;&nbsp;La evolución del VSC: de dos niveles al MMC</li>
+<li class="s">2.4 &nbsp;&nbsp;Medio puente y puente completo</li>
+<li class="s">2.5 &nbsp;&nbsp;Fabricantes y nombres comerciales</li>
+<li class="s">2.6 &nbsp;&nbsp;Dónde están las diferencias reales</li>
+<li class="s">2.7 &nbsp;&nbsp;Topologías punto a punto</li>
+<li class="s">2.8 &nbsp;&nbsp;Tipos de enlace según su aplicación</li>
+<li class="s">2.9 &nbsp;&nbsp;Maniobras: operación monopolar y retorno metálico</li>
+<li class="s">2.10 Sistemas multiterminales</li>
+<li class="s">2.11 Resumen</li>
+<li class="s">2.12 Preguntas</li>
+<li class="s">2.13 Fuentes</li>
+</ul>
+<div class="box sim"><span class="t">Simuladores de este capítulo</span>
+<p>Propios de este capítulo: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/topologias.html">Topologías HVDC: monopolo, bipolo y sus fallas</a> y <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/multiterminal.html">Redes HVDC multiterminal: estación maestra y droop</a>. Cada escenario se abre con un enlace directo, por ejemplo<a href="https://ajrcjf-web.github.io/hvdc-de-hoy/topologias.html#mrtb"> #mrtb</a>.</p>
+<p>Otros simuladores que se citan como apoyo: <a href="https://ajrcjf-web.github.io/hvdc-lcc-vs-vsc-simulator/">LCC frente a VSC</a>, <a href="https://ajrcjf-web.github.io/hvdc-control-roles-simulator/">roles de control HVDC</a> y <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/">HVAC frente a HVDC</a> (capítulo 1).</p>
+</div>
+<div class="box key2"><span class="t">Sobre las marcas y las figuras</span>
+<p>Este capítulo nombra productos y proyectos de distintos fabricantes usando solo información que ellos mismos u otras fuentes públicas han publicado; cada dato lleva su número de fuente entre corchetes, que remite a la sección 2.13. No es una comparación comercial: el objetivo es que el lector reconozca que, detrás de los nombres, la física es la misma. Todas las figuras son de elaboración propia; cuando un esquema se basa en una publicación, el pie lo indica.</p>
+</div>
+<div class="n">Capítulo 2</div>
+<h2 class="ct">Tecnologías y topologías actuales</h2>
+<p>Quien empieza a trabajar en HVDC se encuentra enseguida con una sopa de siglas y marcas: HVDC Classic, HVDC Light, HVDC PLUS, MaxSine, HVDC-Diamond, "flexible HVDC", MMC, CTL, medio puente, puente completo. Parece que cada fabricante inventó una tecnología distinta. La buena noticia es que no es así: <b>todos usan las mismas dos tecnologías</b>, y casi todos los proyectos nuevos usan la misma topología de convertidor. Lo que cambia es el nombre comercial y una serie de decisiones de implementación que, eso sí, importan mucho en la obra y en el commissioning.</p>
+<p>Este capítulo tiene dos mitades. La primera ordena las tecnologías: qué tienen en común, cómo evolucionaron y dónde están las diferencias reales. La segunda trata de algo que no depende del fabricante sino del proyecto: <b>cómo se conectan las estaciones</b>, desde el monopolo más simple hasta las redes de varias estaciones. El funcionamiento interno del VSC, submódulo por submódulo y lazo de control por lazo de control, queda para el capítulo 3.</p>

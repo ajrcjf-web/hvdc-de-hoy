@@ -1,0 +1,39 @@
+<section class="cover">
+  <div class="top">
+    <div class="k">Capítulo 10 · Transmisión HVDC</div>
+    <h1>Pruebas off-site: FPT y DPT</h1>
+    <div class="f" style="font-size:15.0pt">modelo → software → gabinete → simulador → sitio</div>
+    <p class="sub">Cómo se prueba el sistema de control y protección de un enlace VSC antes de llevarlo al sitio: las fases que van del modelo de simulación al hardware del proyecto, el laboratorio con el simulador en tiempo real, las pruebas funcionales y dinámicas, los hallazgos y las versiones de software, y el uso de esos resultados en sitio y durante la operación.</p>
+  </div>
+  <div class="au">ing. Angel Rojas<span>Diciembre de 2026</span></div>
+</section>
+
+<section class="chap" style="break-before:page">
+<h2 class="ct" style="font-size:16pt">Contenido</h2>
+<ul class="toc">
+<li class="s">10.1 &nbsp;Por qué se prueba el control fuera del sitio</li>
+<li class="s">10.2 &nbsp;Los nombres</li>
+<li class="s">10.3 &nbsp;Del modelo al hardware: las fases</li>
+<li class="s">10.4 &nbsp;El laboratorio</li>
+<li class="s">10.5 &nbsp;Preparación</li>
+<li class="s">10.6 &nbsp;Pruebas funcionales (FPT)</li>
+<li class="s">10.7 &nbsp;Pruebas dinámicas (DPT)</li>
+<li class="s">10.8 &nbsp;Fallas y protecciones en el simulador</li>
+<li class="s">10.9 &nbsp;Estudios de interacción y el caso offshore</li>
+<li class="s">10.10 Hallazgos, versiones y pruebas de regresión</li>
+<li class="s">10.11 Qué queda para el sitio y el benchmark</li>
+<li class="s">10.12 La réplica para la operación</li>
+<li class="s">10.13 Resumen</li>
+<li class="s">10.14 Preguntas</li>
+<li class="s">10.15 Fuentes</li>
+</ul>
+<div class="box sim"><span class="t">Simulador de este capítulo</span>
+<p>Propio de este capítulo: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/fpt.html">Banco FPT/DPT</a>, con tres pestañas. En <b>Secuencias</b> se recorre el arranque de una estación paso a paso y se prueba que cada enclavamiento impide lo que debe impedir. En <b>Dinámica</b> se aplican escalones de potencia y huecos de tensión con una red de potencia de cortocircuito ajustable, y la respuesta se compara con la envolvente del estudio de desempeño dinámico. En <b>Software</b> se abre una no conformidad, se recibe una versión corregida y se decide el alcance de la prueba de regresión. Escenarios directos: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/fpt.html#base">todo en orden</a>, <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/fpt.html#interbloqueo">enclavamiento con error</a>, <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/fpt.html#red-debil">red débil</a>, <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/fpt.html#hueco">hueco de tensión</a>,<a href="https://ajrcjf-web.github.io/hvdc-de-hoy/fpt.html#regresion"> prueba de regresión</a>.</p>
+<p>Se citan como apoyo: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/pq.html">modos y límites P–Q</a> (capítulo 6) y <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/fallas.html">fallas y protecciones</a> (capítulo 7).</p>
+</div>
+<div class="box key2"><span class="t">Hilo conductor</span>
+<p>Seguimos con el <b>bipolo de ±525 kV y 2000 MW con retorno metálico</b>. Sus estaciones tienen, cada una, controles de estación y de polo, controles de válvula y protecciones, todo duplicado. En el capítulo 5 vimos esa arquitectura, en el 6 sus funciones y en el 7 sus protecciones. Aquí vemos cómo se prueba todo eso, con el software del proyecto en el hardware del proyecto, antes de que exista una red real a la que conectarlo.</p>
+</div>
+<div class="box key2"><span class="t">Qué hay y qué no hay en este capítulo</span>
+<p>Hay un recorrido por las pruebas off-site del control y la protección: fases, laboratorio, preparación, pruebas funcionales y dinámicas, fallas, interacción, hallazgos y uso posterior de los resultados. El panorama general de los estudios y de los equipos de simulación está en el capítulo 5 (sección 5.16), y no se repite. Las pruebas de fábrica de los equipos de potencia y de los gabinetes que no van a estas pruebas están en el capítulo 9. Las pruebas en sitio, en el capítulo 11.</p>
+</div>

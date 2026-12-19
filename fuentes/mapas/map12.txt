@@ -1,0 +1,11 @@
+camino figuras/fig12/12.1.svg.gz 98.3%
+calor figuras/fig12/12.2.svg.gz 86.3%
+armonicos figuras/fig12/12.3.svg.gz 93.2%
+ruido figuras/fig12/12.4.svg.gz 80.7%
+incertidumbre figuras/fig12/12.5.svg.gz 71.5%
+perdidas figuras/fig12/12.6.svg.gz 75.2%
+notificacion figuras/fig12/12.7.svg.gz 94.4%
+calendario figuras/fig12/12.8.svg.gz 90.0%
+cierre figuras/fig12/12.9.svg.gz 97.3%
+medarmonicos figuras/fig/medarmonicos.svg.gz 96%
+medruido figuras/fig/medruido.svg.gz 92%

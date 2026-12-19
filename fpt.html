@@ -157,7 +157,7 @@ table.res td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
         <div class="conds" id="conds"></div>
         <div class="btns"><button type="button" id="adv" class="primary">Pedir el paso siguiente</button><button type="button" id="rst">Volver a Parado</button></div>
         <div class="status" id="seqmsg">Pida el paso siguiente o ejecute los casos de prueba.</div>
-        <h3 style="margin:4px 0 0">Casos de prueba de interbloqueos</h3>
+        <h3 style="margin:4px 0 0">Casos de prueba de enclavamientos</h3>
         <div class="btns"><button type="button" id="runall" class="primary">Ejecutar todos los casos</button></div>
         <div style="overflow:auto"><table class="res" id="rseq"></table></div>
       </section>
@@ -187,8 +187,8 @@ table.res td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
     </div>
   </div>
   <section class="notes">
-    <div class="panel"><h2>Cómo usarlo</h2><p>En Secuencias, avance el arranque paso a paso cambiando las señales y ejecute los casos de interbloqueo: cada uno verifica que un paso se impide cuando falta una condición. En Dinámica, cambie la SCR y el ajuste y aplique un escalón o un hueco. En Software, gestione las no conformidades: reciba la versión corregida, elija el alcance de la regresión y congele la versión solo cuando todo cumpla.</p></div>
-    <div class="panel"><h2>Qué simula</h2><p>Una máquina de estados de arranque con sus interbloqueos; una respuesta de segundo orden cuyo amortiguamiento baja con la SCR si el ajuste es para red fuerte; una recuperación de potencia después de un hueco; y el ciclo no conformidad → versión → regresión, con un efecto lateral que solo detecta el conjunto básico.</p></div>
+    <div class="panel"><h2>Cómo usarlo</h2><p>En Secuencias, avance el arranque paso a paso cambiando las señales y ejecute los casos de enclavamiento: cada uno verifica que un paso se impide cuando falta una condición. En Dinámica, cambie la SCR y el ajuste y aplique un escalón o un hueco. En Software, gestione las no conformidades: reciba la versión corregida, elija el alcance de la regresión y congele la versión solo cuando todo cumpla.</p></div>
+    <div class="panel"><h2>Qué simula</h2><p>Una máquina de estados de arranque con sus enclavamientos; una respuesta de segundo orden cuyo amortiguamiento baja con la SCR si el ajuste es para red fuerte; una recuperación de potencia después de un hueco; y el ciclo no conformidad → versión → regresión, con un efecto lateral que solo detecta el conjunto básico.</p></div>
     <div class="panel"><h2>Qué deja fuera</h2><p>El modelo EMT del convertidor y de la red, los tiempos de ciclo del control, las protecciones y la mayoría de las funciones. Las cifras y los criterios son ilustrativos y no representan ningún proveedor ni proyecto.</p></div>
   </section>
 </div>
@@ -206,11 +206,11 @@ const CASES=[
  {id:'F-27.7',d:'Conectar al lado DC sin los seccionadores en posición',from:5,off:'dcsec'},
  {id:'F-27.8',d:'Transmitir sin telecomunicación (modo de dos extremos)',from:6,off:'telecom'}];
 const SC={
- base:{t:'Todo en orden',tab:'seq',desc:'Software sin errores. Ejecute los casos de interbloqueo, pruebe la dinámica con red fuerte y débil y congele la versión.',bug:false,scr:10,tune:'fuerte'},
- interbloqueo:{t:'Interbloqueo con error',tab:'seq',desc:'La versión instalada permite desbloquear aunque la refrigeración de válvulas esté en falla. Encuentre el caso que falla y siga la no conformidad en la pestaña de software.',bug:true,scr:10,tune:'fuerte'},
+ base:{t:'Todo en orden',tab:'seq',desc:'Software sin errores. Ejecute los casos de enclavamiento, pruebe la dinámica con red fuerte y débil y congele la versión.',bug:false,scr:10,tune:'fuerte'},
+ interbloqueo:{t:'Enclavamiento con error',tab:'seq',desc:'La versión instalada permite desbloquear aunque la refrigeración de válvulas esté en falla. Encuentre el caso que falla y siga la no conformidad en la pestaña de software.',bug:true,scr:10,tune:'fuerte'},
  'red-debil':{t:'Red débil',tab:'dyn',desc:'Con SCR 2, el escalón con el ajuste para red fuerte sobrepasa el criterio. Compare con el ajuste del DPS para red débil.',bug:false,scr:2,tune:'fuerte'},
  hueco:{t:'Hueco de tensión',tab:'dyn',desc:'Aplique un hueco al 20 % durante 150 ms con distintas SCR y ajustes. Mire la corriente reactiva y el tiempo de recuperación.',bug:false,scr:3,tune:'fuerte'},
- regresion:{t:'Prueba de regresión',tab:'sw',desc:'Hay una no conformidad abierta por el interbloqueo del desbloqueo. Reciba la versión corregida y elija el alcance de la regresión. La versión nueva tiene un efecto lateral.',bug:true,scr:10,tune:'fuerte',pre:true}};
+ regresion:{t:'Prueba de regresión',tab:'sw',desc:'Hay una no conformidad abierta por el enclavamiento del desbloqueo. Reciba la versión corregida y elija el alcance de la regresión. La versión nueva tiene un efecto lateral.',bug:true,scr:10,tune:'fuerte',pre:true}};
 let S={};
 function load(k){const sc=SC[k]||SC.base;S={key:SC[k]?k:'base',sc,st:0,sig:Object.fromEntries(Object.keys(SIG).map(x=>[x,true])),cases:{},dyn:[],last:null,ver:[{v:'2.3',d:'versión de las FPT',bug:sc.bug,side:false,st:'en prueba'}],nc:[],scope:3,reg:null,frozen:false,log:[],n:0,scr:sc.scr,tune:sc.tune,tab:sc.tab};
  document.getElementById('scr').value=sc.scr;document.getElementById('scrv').textContent=sc.scr;
@@ -224,12 +224,12 @@ function setTab(t){S.tab=t;document.querySelectorAll('#tabs button').forEach(b=>
 function allowed(from,sig,ver){let req=REQ[from].slice();if(ver.bug&&from===4)req=req.filter(r=>r!=='cwc');return req.every(r=>sig[r]);}
 function advance(){if(S.st>=7){msg('La estación ya está transmitiendo.');return;}const ok=allowed(S.st,S.sig,cur());
  if(ok){S.st++;logE('Secuencia: pasa a '+STATES[S.st]+'.');msg('Paso permitido: '+STATES[S.st]+'.','ok');}
- else{const miss=REQ[S.st].filter(r=>!S.sig[r]).map(r=>SIG[r]);logE('Secuencia: paso a '+STATES[S.st+1]+' bloqueado por interbloqueo.');msg('Bloqueado por interbloqueo: falta '+miss.join(', ')+'.','warn');}render();}
+ else{const miss=REQ[S.st].filter(r=>!S.sig[r]).map(r=>SIG[r]);logE('Secuencia: paso a '+STATES[S.st+1]+' bloqueado por enclavamiento.');msg('Bloqueado por enclavamiento: falta '+miss.join(', ')+'.','warn');}render();}
 function msg(t,c=''){const m=document.getElementById('seqmsg');m.textContent=t;m.className='status '+c;}
 function runCase(c,silent){const sig=Object.fromEntries(Object.keys(SIG).map(x=>[x,true]));sig[c.off]=false;const got=allowed(c.from,sig,cur());const ok=!got;S.cases[c.id]={ok,got,ver:cur().v};
  if(!ok&&!S.nc.find(n=>n.case===c.id&&n.open)){S.nc.push({n:S.nc.length+1,case:c.id,d:'El control permite "'+c.d.toLowerCase()+'". Debe impedirlo.',open:true,ver:cur().v});logE('No conformidad '+S.nc.length+': '+c.id+' falla con la versión '+cur().v+'.');}
  if(!silent)logE('Caso '+c.id+': '+(ok?'cumple':'NO cumple')+'.');}
-function runAll(silent){CASES.forEach(c=>runCase(c,true));const bad=CASES.filter(c=>!S.cases[c.id].ok).length;if(!silent)logE('Casos de interbloqueo con la versión '+cur().v+': '+(8-bad)+' de 8 cumplen.');render();}
+function runAll(silent){CASES.forEach(c=>runCase(c,true));const bad=CASES.filter(c=>!S.cases[c.id].ok).length;if(!silent)logE('Casos de enclavamiento con la versión '+cur().v+': '+(8-bad)+' de 8 cumplen.');render();}
 // ---- dinámica
 function params(){const s=S.scr;let z,wn;if(S.tune==='fuerte'){z=0.41+(0.67-0.41)*Math.min(1,Math.max(0,(s-2)/3));if(s<2)z=0.41-(2-s)*0.22;wn=52+8*Math.min(1,Math.max(0,(5-s)/3));}else{z=0.66+0.03*Math.min(1,Math.max(0,(s-2)/3));wn=40+6*Math.min(1,Math.max(0,(s-2)/3));}return {z,wn};}
 function step2(t,z,wn){if(t<0)return 0;if(z>=1)z=0.999;const wd=wn*Math.sqrt(1-z*z);return 1-Math.exp(-z*wn*t)*(Math.cos(wd*t)+z/Math.sqrt(1-z*z)*Math.sin(wd*t));}
@@ -251,7 +251,7 @@ function runDip(){const {z}=params();const s=S.scr;const unstable=(S.tune==='fue
 // ---- software
 const BASIC=['Conmutación del sistema activo con carga','Parada de emergencia desde Transmitiendo','Escalón de P con red fuerte'];
 function newVersion(){const open=S.nc.filter(n=>n.open);if(!open.length){logE('No hay no conformidades abiertas: no hace falta una versión nueva.');render();return;}
- const prev=cur();if(prev.v==='2.3'){S.ver.push({v:'2.4',d:'corrige el interbloqueo del desbloqueo (refrigeración de válvulas)',bug:false,side:true,st:'en regresión'});}
+ const prev=cur();if(prev.v==='2.3'){S.ver.push({v:'2.4',d:'corrige el enclavamiento del desbloqueo (refrigeración de válvulas)',bug:false,side:true,st:'en regresión'});}
  else if(prev.v==='2.4'){S.ver.push({v:'2.5',d:'corrige la conmutación del sistema activo',bug:false,side:false,st:'en regresión'});}
  prev.st='reemplazada';S.reg=null;logE('Se recibe la versión '+cur().v+': '+cur().d+'.');render();}
 function runReg(){const v=cur();if(v.v==='2.3'){logE('Primero hay que recibir una versión corregida.');render();return;}
@@ -260,7 +260,7 @@ function runReg(){const v=cur();if(v.v==='2.3'){logE('Primero hay que recibir un
  if(S.scope>=2)CASES.forEach(c=>{if(!tests.find(x=>x.t==='Caso '+c.id))tests.push({t:'Caso '+c.id,ok:true});});
  if(S.scope>=3)BASIC.forEach(b=>tests.push({t:b,ok:!(v.side&&b.startsWith('Conmutación'))}));
  S.reg={v:v.v,tests,scope:S.scope};
- // cerrar NC de interbloqueo si pasan
+ // cerrar NC de enclavamiento si pasan
  nc.forEach(n=>{if(n.case&&n.case.startsWith('F-27')){n.open=false;n.closed=v.v;}});
  CASES.forEach(c=>runCase(c,true));
  const bad=tests.filter(t=>!t.ok);
@@ -305,7 +305,7 @@ function render(){
  if(S.tab==='dyn')drawDyn();
  const nok=CASES.filter(c=>S.cases[c.id]&&S.cases[c.id].ok).length,nrun=Object.keys(S.cases).length,open=S.nc.filter(n=>n.open).length,ld=S.dyn[0];
  const tiles=[['Estado de la estación',STATES[S.st],'máquina de estados del arranque',S.st===7?'ok':'ac'],
-  ['Casos de interbloqueo',nrun?nok+' de 8':'—','con la versión '+cur().v,!nrun?'ac':nok===8?'ok':'crit'],
+  ['Casos de enclavamiento',nrun?nok+' de 8':'—','con la versión '+cur().v,!nrun?'ac':nok===8?'ok':'crit'],
   ['Última prueba dinámica',ld?(ld.ok?'cumple':'no cumple'):'—',ld?ld.k+', SCR '+f(ld.scr,1):'sin pruebas',!ld?'ac':ld.ok?'ok':'crit'],
   ['No conformidades abiertas',String(open),S.nc.length+' registradas',open?'crit':'ok'],
   ['Versión instalada',cur().v,cur().st,cur().st.includes('aprobada')||cur().st.includes('congelada')?'ok':'ac'],

@@ -1,0 +1,57 @@
+@page{size:A4;margin:22mm 20.8mm 19mm 20.8mm;
+  @top-right{content:"HEADER";font:8pt "Liberation Sans",Arial,sans-serif;color:#9aa5b0;vertical-align:bottom;padding-bottom:6mm}
+  @bottom-right{content:counter(page);font:8.5pt "Liberation Sans",Arial,sans-serif;color:#5b6876;vertical-align:top;padding-top:5mm}}
+@page:first{@top-right{content:""}@bottom-right{content:""}}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;font-family:"Liberation Serif","Times New Roman",serif;font-size:11pt;line-height:1.45;color:#18222d;hyphens:auto;-webkit-hyphens:auto}
+a{color:#0b6a8f;text-decoration:none;border-bottom:0.6pt solid #9cc3d3}
+p{margin:0 0 7pt;text-align:justify}
+b{font-weight:700}
+.cover{height:252mm;display:flex;flex-direction:column;justify-content:space-between;break-after:page;font-family:"Liberation Sans",Arial,sans-serif}
+.cover .top{margin-top:30mm}
+.cover .k{font-size:11pt;font-weight:700;letter-spacing:2.2pt;color:#0b6a8f;text-transform:uppercase;margin-bottom:9pt}
+.cover h1{font-size:34pt;line-height:1.1;margin:0 0 18pt;max-width:165mm;hyphens:auto}
+.cover .f{font-family:"DejaVu Serif",serif;font-size:15pt;color:#0b6a8f;line-height:1.45;margin-bottom:22pt;max-width:165mm}
+.cover .sub{font-family:"Liberation Serif",serif;font-size:13pt;color:#5b6876;line-height:1.45;max-width:140mm;text-align:left}
+.cover .au{font-size:14pt;font-weight:700;margin-bottom:4mm}
+.cover .au span{display:block;font-size:10.5pt;font-weight:400;color:#5b6876;margin-top:3pt}
+h2,h3,h4{font-family:"Liberation Sans",Arial,sans-serif;break-after:avoid;hyphens:manual}
+h2.ct{margin:0 0 14pt;padding-bottom:6pt;border-bottom:1pt solid #0b6a8f;font-size:21pt;line-height:1.2}
+.n{break-before:page;font-family:"Liberation Sans",Arial,sans-serif;font-size:10pt;font-weight:700;letter-spacing:2pt;text-transform:uppercase;color:#0b6a8f;margin-bottom:3pt}
+h3{font-size:13pt;color:#0b6a8f;margin:20pt 0 8pt;line-height:1.25}
+h4{font-size:11pt;margin:13pt 0 5pt;line-height:1.3}
+ul.toc li{margin:0}
+ul.toc{list-style:none;margin:0 0 14pt;padding:0 0 0 14pt;font-family:"Liberation Sans",Arial,sans-serif;font-size:10.5pt;line-height:1.72}
+ul,ol{margin:0 0 8pt;padding-left:18pt}
+li{margin:0 0 3pt;text-align:justify}
+.box{background:#eef4f7;border-left:2pt solid #0b6a8f;padding:9pt 13pt 6pt;margin:10pt 0 12pt;break-inside:avoid;border-radius:0 3pt 3pt 0}
+.box .t{display:block;font-family:"Liberation Sans",Arial,sans-serif;font-size:9.5pt;font-weight:700;letter-spacing:0.5pt;text-transform:uppercase;color:#0b6a8f;margin-bottom:4pt}
+.box.sim{background:#eef6f2;border-left-color:#2c7a4b}.box.sim .t{color:#2c7a4b}
+.box.ej{background:#f6f8fa;border-left-color:#5b6876}.box.ej .t{color:#3b4754}
+.box p{margin-bottom:6pt}
+figure{margin:14pt 0 12pt;break-inside:avoid}
+figure svg{display:block;margin:0 auto;height:auto}
+figcaption{font-family:"Liberation Sans",Arial,sans-serif;font-size:9pt;line-height:1.45;color:#5b6876;margin:10pt 26pt 0}
+figcaption b{color:#18222d}
+table{width:100%;border-collapse:collapse;margin:10pt 0 8pt;font-family:"Liberation Sans",Arial,sans-serif}
+th{font-size:8.6pt;color:#5b6876;text-align:left;font-weight:700;padding:5pt 6pt;border-bottom:0.75pt solid #d5dbe1;vertical-align:bottom}
+td{padding:5pt 6pt;border-bottom:0.75pt solid #d5dbe1;vertical-align:top}
+tr{break-inside:avoid}
+thead{display:table-header-group}
+p.small{font-size:9.5pt;color:#5b6876;line-height:1.5}
+ol.ex li{margin-bottom:6pt;text-align:left}
+ol.ex.small{font-size:9.5pt;line-height:1.45}
+ol.ex.small li{margin-bottom:3pt}
+sup{font-size:0.72em;line-height:0}
+code{font-family:"DejaVu Sans Mono",monospace;font-size:0.85em}
+.eq{display:flex;align-items:baseline;margin:10pt 0 12pt;font-family:"DejaVu Serif",serif;font-size:12pt;break-inside:avoid}
+.eq .m{flex:1;text-align:center}
+.eq .k{width:45pt;text-align:right;font-family:"Liberation Sans",Arial,sans-serif;font-size:9.5pt;color:#5b6876}
+.eq.key{font-size:14pt;align-items:center}
+.eq.key .m{background:#eef4f7;border:0.8pt solid #0b6a8f;padding:11pt 0;border-radius:3pt}
+p.sol{font-family:"DejaVu Serif",serif;font-size:10.5pt;line-height:1.5;margin:3pt 0 6pt;text-align:left}
+li p{margin:0 0 4pt}
+ol.steps{list-style:none;counter-reset:st;padding-left:22pt}
+ol.steps li{counter-increment:st;position:relative;margin-bottom:5pt}
+ol.steps li::before{content:counter(st);position:absolute;left:-22pt;top:0.5pt;width:15pt;height:15pt;border-radius:50%;background:#0b6a8f;color:#fff;font:700 7.5pt "Liberation Sans",Arial,sans-serif;text-align:center;line-height:15pt}
+h2:not(.ct){font-size:16.5pt;margin:18pt 0 8pt;line-height:1.2}

@@ -1,0 +1,99 @@
+
+<h3>2.1 Dos tecnologías, muchos nombres</h3>
+<p>En el capítulo 1 vimos cómo llegamos hasta aquí: válvulas de mercurio, tiristores, IGBT. Hoy quedan en uso dos familias de convertidores, y la figura 2.1 las ordena.</p>
+<figure>{{fig:f2_1}}<figcaption><b>Figura 2.1.</b> Las dos familias de convertidores HVDC y sus variantes. Todos los fabricantes ofrecen las dos ramas principales; las diferencias están en las hojas del árbol.</figcaption></figure>
+<ul>
+<li><b>LCC</b> (<i>Line Commutated Converter</i>), también llamado convertidor de fuente de corriente (CSC). Usa tiristores que conmuta la red AC. Es la tecnología de los enlaces de mayor potencia y tensión del mundo.</li>
+<li><b>VSC</b> (<i>Voltage Source Converter</i>). Usa IGBT, que se encienden y apagan por compuerta. Desde alrededor de 2010 casi todos los VSC nuevos son <b>MMC</b> (<i>Modular Multilevel Converter</i>), que en lugar de un gran interruptor usa una cadena de submódulos.</li>
+</ul>
+<p>Los nombres comerciales se superponen sobre esas dos familias. Un mismo enlace puede describirse como "VSC", "MMC", "HVDC PLUS" o "flexible HVDC" sin contradicción: son capas distintas de la misma descripción, como decir "vehículo", "automóvil con motor de combustión" o un modelo concreto.</p>
+
+<h3>2.2 Fuente de corriente y fuente de tensión</h3>
+<p>¿Por qué se habla de "fuente de corriente" y de "fuente de tensión"? Porque cada familia tiene, del lado DC, un elemento que almacena energía e impone qué magnitud no puede cambiar de golpe.</p>
+<figure>{{fig:f2_2}}<figcaption><b>Figura 2.2.</b> El LCC tiene un reactor de alisado en serie: la corriente DC es rígida y tiene un solo sentido. El VSC tiene condensadores: la tensión DC es rígida y tiene una sola polaridad.</figcaption></figure>
+<p>En el LCC, un reactor de alisado <i>(smoothing reactor)</i> de varios cientos de milihenrios mantiene la corriente casi constante; como el tiristor solo conduce en un sentido, la corriente DC <b>nunca cambia de sentido</b>. Para invertir el flujo de potencia hay que invertir la polaridad de la tensión, como vimos con la ecuación V<sub>d</sub> = 1,35·V<sub>LL</sub>·cos α del capítulo 1.</p>
+<p>En el VSC ocurre lo contrario: los condensadores (en el MMC, los de cada submódulo) mantienen la tensión DC; esa tensión <b>nunca cambia de polaridad</b>, y la potencia se invierte cambiando el sentido de la corriente. Esta diferencia, que parece un detalle de libro, tiene tres consecuencias prácticas enormes:</p>
+<ol>
+<li><b>Cables.</b> Los cables de aislamiento extruido (XLPE) sufren con las inversiones de polaridad, porque acumulan carga espacial <i>(space charge)</i> en el aislante. Con VSC nunca se invierte la polaridad, y por eso casi todos los cables HVDC nuevos son XLPE. Con LCC se usan cables de papel impregnado, o XLPE diseñados especialmente para inversión.</li>
+<li><b>Redes de varias estaciones.</b> En una red DC todas las estaciones comparten la misma tensión. Con VSC, cada estación puede rectificar o invertir sin tocar la polaridad común: basta con cambiar su corriente. Con LCC, invertir una estación obliga a maniobrar.</li>
+<li><b>Fallas DC.</b> El reactor del LCC limita la subida de la corriente y el control puede llevar el rectificador a inversión para extinguir una falla. En el VSC, los condensadores descargan sobre la falla en milisegundos: es el gran problema que motivó el puente completo y los interruptores DC (secciones 2.4 y 2.10).</li>
+</ol>
+<div class="box sim"><span class="t">Con el simulador</span>
+<p>En el <a href="https://ajrcjf-web.github.io/hvdc-lcc-vs-vsc-simulator/">simulador LCC frente a VSC</a>, pulse "Invertir el flujo" y observe las barras de V<sub>DC</sub> e I<sub>DC</sub> de los dos enlaces. En el LCC cambia el signo de la tensión; en el VSC, el de la corriente.</p>
+</div>
+<figure>{{fig:f2_3}}<figcaption><b>Figura 2.3.</b> El simulador LCC frente a VSC (ya publicado) con los dos enlaces lado a lado: la misma consigna, dos formas de lograrla.</figcaption></figure>
+
+<h3>2.3 La evolución del VSC: de dos niveles al MMC</h3>
+<p>El VSC no nació como MMC. Pasó por tres generaciones, y conviene conocerlas porque todavía hay en servicio enlaces de las tres, y porque mucha documentación antigua describe la primera como si fuera la actual.</p>
+<figure>{{fig:f2_4}}<figcaption><b>Figura 2.4.</b> Tensión de una fase (azul) y senoide deseada (naranja) en las tres generaciones del VSC. Cuantos más niveles, menos armónicos y menos filtros.</figcaption></figure>
+
+<h4>Dos niveles con PWM <i>(two-level)</i> (1997–2010 aprox.)</h4>
+<p>El primer VSC para HVDC, la instalación de prueba de Hällsjön en Suecia (1997, 3 MW, ±10 kV), usaba convertidores de dos niveles con una frecuencia de conmutación cercana a 2 kHz [1]. Cada fase saltaba entre +V<sub>DC</sub>/2 y −V<sub>DC</sub>/2 y la modulación por ancho de pulso (PWM) acomodaba el promedio. Funcionaba, pero cada salto de cientos de kilovoltios en microsegundos generaba armónicos de alta frecuencia que había que filtrar, y las pérdidas por conmutación llevaban la estación a 2–3 %. Para lograr cientos de kilovoltios había que conectar en serie muchos IGBT que conmutaran <i>exactamente</i> al mismo tiempo, un desafío de ingeniería notable.</p>
+
+<h4>Tres niveles (NPC)</h4>
+<p>Una variante intermedia agregó un tercer nivel, el punto medio del condensador, con diodos de enclavamiento (<i>Neutral Point Clamped</i>). Redujo los armónicos y las pérdidas, pero no resolvía el problema de fondo: seguía siendo PWM con IGBT en serie.</p>
+
+<h4>Multinivel modular <i>(modular multilevel)</i> (desde 2010)</h4>
+<p>El MMC, propuesto por Lesnicar y Marquardt en 2003 [18], reemplaza los grandes interruptores en serie por cadenas de submódulos que se insertan de a uno, como se vio en el capítulo 1. Siemens lo introdujo en HVDC con el Trans Bay Cable en 2010 [6]. Hitachi Energy (entonces ABB) llegó a una solución equivalente, el convertidor en cascada de dos niveles (<b>CTL</b>, <i>Cascaded Two-Level</i>): celdas de medio puente en las que cada interruptor está formado por varios IGBT en serie, de modo que cada escalón es más alto y hay menos celdas [5]. Visto desde la red, CTL y MMC hacen lo mismo: una tensión en escalones casi senoidal.</p>
+<div class="box key2"><span class="t">PRIMERA generación FRENTE a MMC</span>
+<p>El VSC de primera generación, de dos o tres niveles con conmutación PWM, necesitaba un patio de filtros de armónicos. Con MMC los filtros prácticamente desaparecen y las pérdidas bajan a cerca de 1 % por estación. Hoy todos los fabricantes ofrecen VSC multinivel.</p>
+</div>
+
+<h3>2.4 Medio puente y puente completo</h3>
+<p>El submódulo es el ladrillo del MMC, y existen dos tipos principales (figura 2.5).</p>
+<figure>{{fig:f2_5}}<figcaption><b>Figura 2.5.</b> Submódulos de medio puente y de puente completo. Elaboración propia a partir de [6] y [18].</figcaption></figure>
+<table style="font-size:9.6pt;line-height:1.3">
+<tr><th>Estado</th><th>Medio puente</th><th>Puente completo</th></tr>
+<tr><td>Insertado positivo</td><td>+VSM</td><td>+VSM</td></tr>
+<tr><td>Puenteado <i>(bypassed)</i></td><td>0</td><td>0</td></tr>
+<tr><td>Insertado negativo</td><td>no existe</td><td>−VSM</td></tr>
+<tr><td>Bloqueado <i>(blocked)</i></td><td>los diodos conducen en un sentido</td><td>opone la tensión del condensador en ambos sentidos</td></tr>
+<tr><td>Semiconductores en el camino de la corriente</td><td>1</td><td>2</td></tr>
+</table>
+<p>La última fila explica la diferencia de pérdidas: en el puente completo la corriente atraviesa siempre dos semiconductores en lugar de uno, así que las pérdidas de conducción casi se duplican. ¿Por qué pagar ese precio? Por lo que dice la penúltima fila. Ante un cortocircuito en la línea DC, un MMC de medio puente con sus IGBT bloqueados se comporta como un puente de diodos: la red AC sigue alimentando la falla a través de los diodos, y la única forma de cortarla es abrir el interruptor AC o un interruptor DC. Un MMC de puente completo, en cambio, puede insertar sus condensadores "al revés", oponer una tensión que lleva la corriente a cero y desionizar el arco en pocas decenas de milisegundos, sin abrir nada [6].</p>
+<p>La regla práctica que se deriva es clara:</p>
+<ul>
+<li><b>Enlaces en cable</b> (submarinos o soterrados): las fallas son raras y casi siempre permanentes. El medio puente es la opción natural.</li>
+<li><b>Enlaces con líneas aéreas</b>: los rayos provocan fallas frecuentes y transitorias. El puente completo permite despejarlas y volver a transmitir en fracciones de segundo. El primer enlace con MMC de puente completo es Ultranet, en Alemania: unos 2 GW a ±380 kV por 340 km de línea aérea sobre torres que ya llevaban circuitos AC [7][23].</li>
+<li>Existen también diseños <b>híbridos</b>, con una mezcla de submódulos de ambos tipos en cada rama, y la alternativa de usar medio puente con <b>interruptores DC</b>, que es lo que hizo la red de Zhangbei en China [14].</li>
+</ul>
+<p>Hay un segundo beneficio del puente completo, menos conocido: como puede generar tensiones negativas, la tensión DC deja de estar atada a la tensión AC. Puede operar con tensión DC reducida, o incluso invertir la polaridad, lo que da flexibilidad en redes con líneas aéreas y en la integración con enlaces LCC.</p>
+
+<h3>2.5 Fabricantes y nombres comerciales</h3>
+<p>La tabla 2.1 resume los nombres con los que los principales fabricantes de estaciones conversoras presentan las dos tecnologías. Los fabricantes de cables (Prysmian, NKT, Nexans, LS Cable, entre otros) son igualmente importantes en un proyecto, pero no fabrican convertidores y no aparecen aquí.</p>
+<table style="font-size:9.6pt;line-height:1.3">
+<tr><th>Fabricante</th><th>LCC</th><th>VSC</th><th>Datos públicos destacados</th></tr>
+<tr><td>Hitachi Energy (antes ABB Power Grids)</td><td>HVDC Classic</td><td>HVDC Light®</td><td>Primer VSC para HVDC (Hällsjön, 1997) [1]; topología CTL [5]; NordLink, primer bipolo HVDC Light a 525 kV [2]</td></tr>
+<tr><td>Siemens Energy</td><td>HVDC Classic</td><td>HVDC PLUS</td><td>Primer MMC en servicio comercial (Trans Bay Cable, 2010); medio puente y puente completo [6][7]</td></tr>
+<tr><td>GE Vernova (antes Alstom Grid / GE Grid Solutions)</td><td>LCC</td><td>MaxSine™</td><td>MMC de submódulos en serie en "cadena"; plataforma de control eLumina™ basada en IEC 61850 [8][9]</td></tr>
+<tr><td>Mitsubishi Electric</td><td>LCC (proyectos en Japón)</td><td>HVDC-Diamond®</td><td>MMC con IGBT propios de 6,5 kV; instalación de verificación de 50 MW en Amagasaki desde 2018 [10][11]</td></tr>
+<tr><td>Fabricantes chinos (NR Electric, XD Group, TBEA, XJ Electric, entre otros)</td><td>LCC y UHVDC</td><td>"VSC flexible" (柔性直流)</td><td>Red troncal UHVDC china; redes multiterminal Zhoushan y Zhangbei; válvula VSC de ±800 kV / 8 GW con ensayos de tipo en 2026 [12] [14]</td></tr>
+</table>
+<p class="small" style="margin-top:-4pt">Tabla 2.1. Nombres comerciales de las dos tecnologías. Las marcas son de sus respectivos titulares.</p>
+
+<h4>Hitachi Energy</h4>
+<p>Es la heredera del negocio de redes de ABB y, antes, de ASEA, que construyó Gotland 1 en 1954. Mantiene las marcas <b>HVDC Classic</b> para LCC y <b>HVDC Light</b> para VSC. La instalación de Hällsjön (1997, 3 MW, ±10 kV, monopolo simétrico) fue la primera transmisión VSC del mundo [1]. Su convertidor multinivel se describe en la literatura técnica como CTL, celdas de medio puente con IGBT conectados en serie dentro de cada celda [5]. Entre sus proyectos públicos están NordLink (Noruega–Alemania, 2020, bipolo de 1400 MW, 623 km) [2] y el sistema Caithness–Moray–Shetland en Escocia, primera red VSC multiterminal de Europa (sección 2.10) [3].</p>
+
+<h4>Siemens Energy</h4>
+<p>Llama <b>HVDC PLUS</b> (<i>Power Link Universal System</i>) a su VSC y afirma haber introducido el MMC en HVDC, hoy el estándar para VSC de alta tensión y alta potencia [6]. El Trans Bay Cable (2010, 400 MW, ±200 kV, 85 km) fue el primer MMC en servicio comercial; en 2018 se le agregó capacidad de arranque en negro para la ciudad de San Francisco [6]. Ofrece submódulos de medio puente y de puente completo; este último se usa en Ultranet y en la extensión A-Nord, que juntos forman el "Corredor A" alemán, de tres estaciones [7].</p>
+
+<h4>GE Vernova</h4>
+<p>Heredó la línea de Alstom Grid. Ofrece LCC y VSC; su válvula VSC se llama <b>MaxSine</b> y se describe como un MMC de múltiples submódulos conectados en serie formando un "chain-circuit" [8]. Su plataforma de control y protección, <b>eLumina</b>, presentada en 2018, se anunció como la primera solución HVDC con un sistema de medición digital basado completamente en IEC 61850 [9]. Proyectos públicos de VSC: DolWin3 (mar del Norte, 900 MW) y Sofia (Reino Unido).</p>
+
+<h4>Mitsubishi Electric</h4>
+<p>Es el ingreso más reciente al mercado VSC. Su sistema <b>HVDC-Diamond</b> usa topología MMC con IGBT de alta tensión de fabricación propia (6,5 kV), diseñados para reducir el número de submódulos [10]. En noviembre de 2018 puso en marcha en Amagasaki, Japón, una instalación de verificación: un sistema espalda con espalda de 50 MW con el mismo convertidor, control y protección que los equipos de producción [10] [11].</p>
+
+<h4>Fabricantes chinos</h4>
+<p>China es el mayor mercado HVDC del mundo y lo abastece en gran parte con fabricantes propios. En China, el VSC se llama "transmisión DC flexible". Los nombres que aparecen con más frecuencia en los informes de mercado y en los proyectos son NR Electric, XD Group, TBEA y XJ Electric (del grupo Xuji). El LCC sigue dominando la red troncal de ultra alta tensión (±800 y ±1100 kV), mientras que el VSC se usa en redes multiterminal (Nan'ao, Zhoushan, Zhangbei) y empieza a escalar: en 2026 XJ Electric informó haber completado los ensayos de tipo de una válvula VSC de ±800 kV y 8 GW [12]. También se exploran soluciones intermedias, como enlaces híbridos con rectificador LCC e inversores VSC, o la válvula de conmutación híbrida basada en IGCT puesta en servicio en Lingbao a fines de 2025 para evitar fallas de conmutación [13].</p>
+
+<h3>2.6 Dónde están las diferencias reales</h3>
+<p>Si todos usan LCC y MMC, ¿qué distingue a un fabricante de otro? Cuatro cosas, que conviene conocer porque determinan cómo se diseña, se prueba y se pone en marcha una estación:</p>
+<ol>
+<li><b>El tipo de submódulo y su tamaño.</b> Medio puente, puente completo o mezcla; un IGBT por interruptor o varios en serie (CTL); submódulos de 1,6 a 2,5 kV o más. Esto define cuántos submódulos hay por rama, cuántos redundantes y cómo se comporta la válvula ante una falla DC.</li>
+<li><b>El semiconductor y su encapsulado.</b> Hay dos grandes familias: módulos IGBT de tipo industrial (con soldaduras e hilos de conexión) y dispositivos <i>press-pack</i>, apretados mecánicamente. La diferencia clave es <b>cómo fallan</b>: un press-pack bien diseñado falla en cortocircuito estable <i>(short-circuit failure mode, SCFM)</i>, de modo que la corriente sigue pasando y la válvula sigue funcionando con un dispositivo menos; un módulo industrial puede fallar abierto, y entonces el submódulo necesita un interruptor de bypass (mecánico o pirotécnico) que lo cortocircuite.</li>
+<li><b>La construcción de la válvula.</b> Refrigeración por agua desionizada, aislamiento, disposición mecánica (colgada o apoyada, importante en zonas sísmicas), comunicaciones por fibra con cada submódulo.</li>
+<li><b>El sistema de control y protección.</b> Cada fabricante tiene su propia plataforma de hardware y software, sus lazos de control, sus secuencias de arranque y su filosofía de protección. Aquí está buena parte de la diferencia práctica en el commissioning: las pruebas de subsistemas, las secuencias de energización y los ensayos de sistema dependen mucho de la plataforma.</li>
+</ol>
+<div class="box key2"><span class="t">Idea clave</span>
+<p>Desde la red, un MMC de cualquier fabricante se ve igual: una fuente de tensión controlable con P y Q independientes. Las diferencias están adentro: en cómo se arma y protege la válvula, y en cómo se controla. Esa es la razón por la que conectar en la misma red DC estaciones de fabricantes distintos todavía es un desafío (sección 2.10).</p>
+</div>

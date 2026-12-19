@@ -1,0 +1,135 @@
+
+<h3>7.1 Por qué la protección HVDC es distinta</h3>
+<p>Un ingeniero de protecciones AC que llega a una estación HVDC reconoce muchas cosas: diferenciales, sobrecorrientes, interruptores, transformadores de corriente. Pero cinco diferencias cambian el juego.</p>
+<ul>
+<li><b>Los tiempos.</b> En una red AC, una protección rápida dispara en 20 a 40 ms y el interruptor abre en 40 a 60 ms más. En el lado DC de un MMC, la corriente de falla sube varios kiloamperios por milisegundo: la protección que salva a los IGBT tiene que decidir en fracciones de milisegundo [2].</li>
+<li><b>La corriente continua no pasa por cero.</b> Un interruptor AC apaga el arco aprovechando el cero natural de la corriente. En DC no hay cero: o se crea uno (con un interruptor DC o un convertidor de puente completo), o se corta la alimentación desde el lado AC (capítulo 4, sección 4.8).</li>
+<li><b>Los semiconductores no aguantan.</b> Un transformador tolera varias veces su corriente nominal durante segundos; un IGBT se destruye en microsegundos si la corriente supera su capacidad de corte. La primera protección del convertidor está en el propio control de válvula, y bloquea antes que cualquier relé [2].</li>
+<li><b>El aporte del convertidor a las fallas AC es limitado.</b> Un generador entrega varias veces su corriente nominal en un cortocircuito; un VSC entrega, como mucho, poco más de su corriente nominal, porque su control la limita. Las protecciones de la red que esperan ver mucha corriente desde la estación pueden no verla (sección 7.3).</li>
+<li><b>Todo depende de la topología.</b> Lo que pasa en una falla DC cambia por completo según el submódulo (medio puente o puente completo), la configuración (bipolo o monopolo simétrico) y el enlace (cable o línea aérea). Las protecciones se diseñan para cada caso.</li>
+</ul>
+<p>Por eso la protección de una estación VSC es una mezcla: protecciones AC clásicas para la barra y el transformador, protecciones propias del convertidor que viven dentro del sistema de control y protección, y una coordinación muy cuidadosa entre las dos. El TB 697 resume las pruebas de esa mezcla en la etapa de energización, que empiezan con las pruebas finales de disparo antes de llevar tensión a la estación [1].</p>
+
+<h3>7.2 Zonas de protección del bipolo</h3>
+<p>Como en una subestación AC, la estación se divide en <b>zonas</b>, cada una con sus protecciones, y las zonas se solapan para que no quede ninguna parte sin proteger (capítulo 5, sección 5.15). En nuestro bipolo, por polo, las zonas son seis (figura 7.1):</p>
+<ul>
+<li><b>Barra AC y campo del polo:</b> desde la barra de 400 kV hasta el interruptor del polo.</li>
+<li><b>Transformador de interfaz:</b> desde el interruptor hasta los pasatapas del lado válvula.</li>
+<li><b>Convertidor:</b> las seis ramas con sus reactores, desde los pasatapas del transformador hasta los terminales DC del polo y del neutro.</li>
+<li><b>Polo DC:</b> el patio DC del polo, desde el terminal del convertidor hasta la salida del cable.</li>
+<li><b>Bus de neutro y retorno metálico:</b> el neutro de los dos polos, la puesta a tierra de la estación y el conductor de retorno.</li>
+<li><b>Cable DC:</b> desde la salida de la estación A hasta la de la estación B.</li>
+</ul>
+<figure>{{fig:f7_1}}<figcaption><b>Figura 7.1.</b> Zonas de protección de un polo del bipolo. Cada zona está delimitada por los transformadores de medida (TC AC, transductores de corriente DC) que la rodean, y las zonas vecinas se solapan en el punto de unión. El cable tiene su propia zona, que necesita las mediciones de las dos estaciones. Elaboración propia a partir de [1, 2].</figcaption></figure>
+<p>Las zonas las delimitan los <b>transformadores de medida</b>. Del lado AC son los TC de protección del capítulo 4 (sección 4.10); del lado DC, los transductores de corriente de flujo cero u ópticos y los divisores de tensión. La posición de cada medición define dónde termina una zona y empieza la otra, y el solapamiento tiene que quedar del lado correcto: si un TC estuviera mal ubicado, una falla justo entre dos zonas podría quedar fuera de las dos.</p>
+<p>La zona del cable tiene una particularidad: sus dos extremos están en estaciones distintas, a cientos de kilómetros. Una protección diferencial del cable necesita las mediciones de las dos estaciones y, por lo tanto, la telecomunicación (capítulo 5, sección 5.9). Por eso el cable tiene también protecciones que funcionan solo con mediciones locales (sección 7.6).</p>
+
+<h3>7.3 Fallas en la red AC</h3>
+<p>La mayoría de las fallas que ve una estación HVDC no son suyas: son cortocircuitos en la red AC, cerca o lejos, despejados por las protecciones de la red en unas décimas de segundo. Para el enlace, la regla es <b>seguir conectado</b>: el código de red pide pasar a través de la falla <i>(fault ride-through)</i> con un perfil de tensión en función del tiempo, inyectar corriente reactiva y recuperar la potencia después del despeje [6]. El capítulo 6 (sección 6.8) explicó cómo lo hace el control; aquí interesa qué ven las protecciones.</p>
+
+<h4>Lo que ve la red</h4>
+<p>Durante una falla AC cercana, la estación entrega poco más de su corriente nominal, casi toda reactiva. Para un relé de distancia de una línea vecina, eso es muy distinto de lo que vería frente a un generador: la corriente es menor, su ángulo lo decide el control y, si el control inyecta o anula la secuencia negativa, los elementos de secuencia negativa del relé ven algo que no esperan. Por eso las protecciones de las líneas cercanas se revisan con los datos del convertidor en los estudios, y a veces se ajustan [2]. Es una de las razones por las que el operador de red puede especificar cómo debe aportar corriente el convertidor durante las fallas [6].</p>
+
+<h4>Lo que ve la estación</h4>
+<p>Las protecciones AC propias de la estación son las de cualquier subestación de transmisión, adaptadas a sus equipos:</p>
+<ul>
+<li><b>Diferencial de barra</b> (87B en la nomenclatura de IEEE C37.2 [5]) para la barra de 400 kV.</li>
+<li><b>Diferencial de transformador</b> (87T), sobrecorriente (50/51), protección térmica (49) y las protecciones mecánicas del transformador: relé Buchholz y dispositivos de presión (63) [5].</li>
+<li><b>Protección de falla de interruptor</b> <i>(breaker failure)</i>, que dispara los interruptores vecinos si el del polo no abre.</li>
+</ul>
+<p>El diferencial del transformador de interfaz tiene que ser estable con las corrientes que el convertidor produce, incluso durante una falla externa en la red. Y la falla a tierra del lado válvula del transformador necesita una protección propia, porque ese lado no está conectado a tierra como el lado de red (sección 7.5).</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Las fallas en la red AC no se pueden provocar a voluntad. El TB 697 considera muy valiosas las fallas provocadas en la red <i>(staged faults)</i>, porque validan el control y la protección reales en el ambiente real y descubren problemas que los modelos no muestran, como errores humanos, fallas de lógica o de señales; pero exigen acuerdos previos con el dueño de la red, el operador del mercado y las autoridades [1]. Cuando no son posibles, la respuesta del enlace a una falla AC se demuestra con el simulador en las pruebas off-site.</p>
+</div>
+
+<h3>7.4 Fallas en el lado DC</h3>
+<p>Las fallas en el lado DC son las que definen la protección de una estación VSC. Pueden ser de un polo a tierra o entre polos; en un enlace en cable como el nuestro, la más común es la de <b>polo a tierra</b>, por una falla del aislamiento del cable, y casi siempre es <b>permanente</b>: el cable dañado hay que repararlo. En una línea aérea, en cambio, la mayoría de las fallas son transitorias (una descarga atmosférica que contornea una cadena de aisladores) y el enlace puede volver a arrancar en cuanto el arco se apaga [2].</p>
+
+<h4>Las fases de la corriente de falla</h4>
+<p>En un MMC de medio puente, una falla de polo a tierra cerca de la estación pasa por cuatro fases (figura 7.2):</p>
+<ol>
+<li><b>Descarga de los condensadores.</b> En el instante de la falla, las ramas siguen insertando submódulos, y sus condensadores descargan sobre la falla a través de los reactores de rama y del reactor DC, si lo hay. La corriente sube con una pendiente que limitan esas inductancias: varios kiloamperios por milisegundo [2].</li>
+<li><b>Bloqueo.</b> En cuanto la corriente de rama supera su umbral, el control de válvula bloquea los IGBT, típicamente en menos de un milisegundo desde el inicio de la falla. Los condensadores dejan de descargarse y conservan su carga [2].</li>
+<li><b>Alimentación desde la red AC.</b> Con los IGBT bloqueados, los diodos de los submódulos forman un rectificador trifásico no controlado, y la red AC sigue alimentando la falla a través del transformador y de los reactores de rama. Esta corriente ya no la controla nadie: la limitan solo las reactancias [2].</li>
+<li><b>Apertura del interruptor AC.</b> La protección ordena abrir el interruptor del polo; con unos tres ciclos de apertura, la corriente desde la red se corta a los 50 a 70 ms y la corriente DC se extingue en el circuito de la falla.</li>
+</ol>
+<figure>{{fig:f7_2}}<figcaption><b>Figura 7.2.</b> Corriente DC durante una falla de polo a tierra cerca de un MMC de medio puente (valores ilustrativos para un polo de 1,9 kA nominales). 1: descarga de los condensadores; 2: bloqueo de los IGBT; 3: alimentación desde la red AC a través de los diodos; 4: apertura del interruptor AC y extinción. Elaboración propia a partir de [2].</figcaption></figure>
+<p>Durante la tercera fase, los diodos llevan toda la corriente de falla. Muchos submódulos de medio puente tienen un <b>tiristor de protección</b> en paralelo con el diodo inferior, que se dispara durante la falla para aliviarlo (capítulo 3, sección 3.12). Y la red AC ve, durante esas décimas de segundo, un cortocircuito trifásico detrás del transformador: lo que para el enlace es una falla DC, para la red es una falla AC.</p>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>Supongamos que cada rama tiene un reactor de 50 mH y que el polo tiene un reactor DC de 100 mH. Las tres fases del convertidor quedan en paralelo, y cada una tiene dos ramas en serie: la inductancia equivalente del convertidor es 2 × 50/3 ≈ 33 mH, y con el reactor DC, unos 133 mH. Con 525 kV sobre esa inductancia, la corriente sube a razón de 525 kV / 0,133 H ≈ 3,9 kA/ms. Si el umbral de bloqueo es el doble de la corriente nominal, unos 3,8 kA, y la corriente de partida es 1,9 kA, el umbral se alcanza en medio milisegundo. Sin el reactor DC, la pendiente sería de 16 kA/ms y el umbral se alcanzaría en 0,12 ms. Estos valores son ilustrativos: cada proyecto define los suyos en los estudios.</p>
+</div>
+
+<h4>Medio puente y puente completo</h4>
+<p>Con submódulos de <b>puente completo</b>, la historia cambia en la fase 2: al bloquear, cada submódulo opone la tensión de su condensador a la corriente, y la suma de esas tensiones lleva la corriente de falla a cero en pocos milisegundos, sin que la red AC alimente la falla (figura 7.3). El convertidor puede incluso seguir funcionando con tensión DC reducida o invertida y seguir entregando reactiva a la red [2]. Es la razón por la que el puente completo, o los diseños híbridos, se usan en líneas aéreas largas: permiten despejar y recerrar una falla transitoria sin abrir los interruptores AC. El precio es casi el doble de semiconductores y más pérdidas (capítulo 2, sección 2.4).</p>
+<figure>{{fig:f7_3}}<figcaption><b>Figura 7.3.</b> Corriente DC ante la misma falla con submódulos de medio puente (la red sigue alimentando la falla hasta que abre el interruptor AC) y de puente completo (los condensadores llevan la corriente a cero en milisegundos). Valores ilustrativos. Elaboración propia a partir de [2].</figcaption></figure>
+
+<h4>Una falla en un polo del bipolo</h4>
+<p>En nuestro bipolo con retorno metálico, una falla de polo a tierra en el cable del polo 1 afecta solo a ese polo (figura 7.4). Las protecciones bloquean el polo 1 en las dos estaciones, abren sus interruptores AC y, una vez extinguida la corriente, abren sus seccionadores DC para aislar el cable fallado. Mientras tanto, el polo 2 sigue transmitiendo y, por la compensación por pérdida de polo, toma toda la potencia que puede, hasta 1000 MW (capítulo 2, sección 2.9). Es la ventaja principal del bipolo frente al monopolo simétrico, donde una falla de polo a tierra saca de servicio todo el enlace [1].</p>
+<figure>{{fig:f7_4}}<figcaption><b>Figura 7.4.</b> Falla de polo a tierra en el cable del polo 1. El polo 1 se bloquea y se aísla en las dos estaciones; el polo 2 sigue transmitiendo con el retorno metálico. Elaboración propia a partir de [1].</figcaption></figure>
+
+<h3>7.5 Fallas internas</h3>
+<p>Las fallas dentro de la estación son menos frecuentes que las de la red o del cable, pero pueden dañar equipos caros. Las principales son estas:</p>
+<ul>
+<li><b>Falla de un submódulo.</b> Un IGBT que no conmuta, un condensador con sobretensión, una fuente de alimentación que falla. El control de válvula lo detecta en microsegundos y cierra el <b>interruptor de bypass</b> del submódulo, que queda puenteado en forma permanente. Como cada rama tiene submódulos redundantes, el convertidor sigue funcionando sin que la red lo note, y el submódulo se reemplaza en el siguiente mantenimiento (capítulo 3, sección 3.13).</li>
+<li><b>Cortocircuito de rama.</b> Una descarga en la sala de válvulas o una falla de aislamiento de una torre pone en cortocircuito una rama o la une con otra. La corriente de rama sube muy rápido, y actúan la sobrecorriente de rama y el diferencial del convertidor; la acción es bloqueo y disparo del interruptor AC.</li>
+<li><b>Falla a tierra del lado válvula del transformador.</b> En el bipolo, el lado válvula del transformador está referido a tierra a través del convertidor y del neutro, no en forma directa. Una falla a tierra en ese lado, o en los pasatapas, produce una componente de tensión de secuencia cero que no aparece en operación normal, y una protección específica la detecta [2].</li>
+<li><b>Fallas del bus de neutro y del retorno metálico.</b> Una falla a tierra en el bus de neutro desvía corriente hacia la tierra de la estación; en el retorno metálico, hacia tierra en algún punto del recorrido. Las detecta un diferencial del bus de neutro o la medición de la corriente que circula por la puesta a tierra de la estación.</li>
+<li><b>Fallas del transformador.</b> Las detectan el diferencial, el Buchholz y los dispositivos de presión, como en cualquier transformador de potencia (sección 7.3).</li>
+<li><b>Arco en la sala de válvulas.</b> Sensores ópticos detectan la luz de un arco y ordenan un disparo inmediato, para limitar el daño y el riesgo de incendio (capítulo 4, sección 4.13).</li>
+</ul>
+<p>Hay una última categoría que no es una falla eléctrica: la <b>falla del propio sistema de control o de una medición</b>. Una medición que se congela o da un valor absurdo puede hacer actuar una protección sin falla, o impedir que actúe con una. Por eso las mediciones se supervisan, las protecciones de cada sistema usan sus propias mediciones, y la votación 2 de 3 descarta la que no coincide con las otras dos (sección 7.8).</p>
+
+<h3>7.6 Funciones de protección por zona</h3>
+<p>Cada zona tiene un juego de funciones. Muchas protecciones HVDC no tienen un número normalizado en IEEE C37.2, que nació para la protección AC; en la tabla 7.1 se usa el número cuando existe y, si no, un nombre descriptivo. Los fabricantes usan sus propias siglas, que conviene mapear a estos principios al leer la documentación de un proyecto.</p>
+<table style="font-size:9.6pt;line-height:1.3">
+<tr><th>Zona</th><th>Función</th><th>Principio</th><th>Tiempo típico</th><th>Acción</th></tr>
+<tr><td>Barra AC</td><td>Diferencial de barra (87B)</td><td>suma de corrientes de la barra</td><td>&lt; 30 ms</td><td>disparo de la barra</td></tr>
+<tr><td>Transformador</td><td>Diferencial (87T)</td><td>corriente de entrada frente a salida, con restricción</td><td>&lt; 40 ms</td><td>disparo AC, bloqueo de cierre</td></tr>
+<tr><td>Buchholz y presión (63), térmica (49)</td><td>gas, presión, temperatura</td><td>ms a minutos</td><td>alarma o disparo</td></tr>
+<tr><td>Falla a tierra lado válvula</td><td>tensión de secuencia cero en el lado válvula</td><td>decenas de ms</td><td>bloqueo, disparo AC</td></tr>
+<tr><td>Convertidor</td><td>Protecciones del submódulo</td><td>sobretensión del condensador, falla del IGBT (en el control de válvula)</td><td>µs</td><td>bypass del submódulo</td></tr>
+<tr><td>Sobrecorriente de rama (50)</td><td>valor instantáneo de cada corriente de rama</td><td>&lt; 1 ms</td><td>bloqueo</td></tr>
+<tr><td>Diferencial del convertidor (87C)</td><td>corrientes AC de entrada frente a corrientes DC de salida</td><td>ms</td><td>bloqueo, disparo AC</td></tr>
+<tr><td>Arco en la sala</td><td>detección óptica de luz</td><td>ms</td><td>bloqueo, disparo AC</td></tr>
+<tr><td>Polo DC</td><td>Diferencial de polo (87DC)</td><td>corriente DC del convertidor frente a la de salida del polo</td><td>ms</td><td>bloqueo, disparo AC</td></tr>
+<tr><td>Sobretensión DC (59)</td><td>tensión polo–tierra</td><td>ms</td><td>bloqueo</td></tr>
+<tr><td>Subtensión DC (27)</td><td>caída de la tensión polo–tierra</td><td>ms</td><td>bloqueo, disparo AC</td></tr>
+<tr><td>Neutro y retorno</td><td>Diferencial del bus de neutro</td><td>corrientes que entran y salen del bus</td><td>ms a s</td><td>alarma o disparo del polo</td></tr>
+<tr><td>Corriente por la puesta a tierra</td><td>corriente por el electrodo o la tierra de la estación</td><td>s</td><td>alarma, reducción, disparo</td></tr>
+<tr><td>Cable DC</td><td>Diferencial de cable (87L)</td><td>corrientes de los dos extremos, por telecomunicación</td><td>decenas de ms</td><td>bloqueo y aislamiento del polo</td></tr>
+<tr><td>Por mediciones locales</td><td>caída de tensión, derivada de tensión o corriente, ondas viajeras</td><td>ms</td><td>bloqueo y aislamiento del polo</td></tr>
+</table>
+<p class="small" style="margin-top:-4pt">Tabla 7.1. Funciones de protección típicas de un polo de un bipolo VSC con cable. Los números son los de IEEE C37.2 cuando existen; los tiempos son órdenes de magnitud ilustrativos. Elaboración propia a partir de [2, 3, 5].</p>
+
+<h4>El diferencial de polo</h4>
+<p>La protección diferencial es la herramienta preferida cuando una zona tiene mediciones en todos sus bordes: si la corriente que entra no es igual a la que sale, algo se escapa por una falla. El <b>diferencial de polo</b> compara la corriente DC en el terminal del convertidor con la corriente en la salida del polo hacia el cable (figura 7.5). En operación normal, y ante una falla fuera de la zona (en el cable, por ejemplo), las dos corrientes son iguales y el diferencial no actúa; ante una falla en el patio DC del polo, se separan.</p>
+<figure>{{fig:f7_5}}<figcaption><b>Figura 7.5.</b> Diferencial de polo. Arriba, las dos mediciones que delimitan la zona. Abajo, la característica con restricción: la corriente diferencial tiene que superar un mínimo y, además, una fracción de la corriente que atraviesa la zona, para que los errores de medición durante una falla externa no provoquen un disparo. Elaboración propia a partir de [2, 3].</figcaption></figure>
+<p>Como en el diferencial de un transformador AC, la característica tiene <b>restricción</b>: durante una falla externa, las corrientes son muy grandes y los dos transductores pueden diferir un poco; exigir que la diferencia supere una fracción de la corriente pasante evita disparos indeseados. Los transductores DC de las dos puntas tienen que ser del mismo tipo y tener respuestas parecidas en los primeros milisegundos, cuando la corriente cambia más rápido.</p>
+
+<h4>El cable: mediciones locales y remotas</h4>
+<p>El diferencial del cable compara las corrientes de las dos estaciones, y para eso necesita la telecomunicación; además, la corriente tarda en propagarse por cientos de kilómetros de cable, así que el diferencial es relativamente lento. Por eso el cable tiene también protecciones que usan solo mediciones locales: una caída brusca de la tensión DC, una derivada de tensión o de corriente muy grande, o la detección de las <b>ondas viajeras</b> que la falla lanza en las dos direcciones [2, 3]. En un enlace punto a punto, cualquier falla en el cable termina en el bloqueo del polo en las dos estaciones, así que la selectividad no es crítica; en una red multiterminal sí lo es (sección 7.12).</p>
+
+<h3>7.7 La escalera de acciones</h3>
+<p>No todas las protecciones ordenan lo mismo. Cada una tiene asignada la acción más suave que resuelve el problema, en una escalera que va de avisar a sacar el polo de servicio (figura 7.6):</p>
+<ul>
+<li><b>Alarma.</b> Una condición anormal que no exige actuar ya: una temperatura alta, una medición sospechosa, una bomba de refrigeración de reserva no disponible.</li>
+<li><b>Reducción de potencia</b> <i>(run-back)</i>. La condición se resuelve con menos corriente: por ejemplo, falta de refrigeración o sobrecarga térmica (capítulo 5, sección 5.13).</li>
+<li><b>Bloqueo temporal.</b> El convertidor deja de conmutar durante una perturbación y vuelve a desbloquearse solo si la condición desaparece en un tiempo corto; por ejemplo, ante una sobrecorriente de rama causada por una falla AC cercana.</li>
+<li><b>Bloqueo con disparo del interruptor AC.</b> La falla es interna o DC; el convertidor se bloquea y la red deja de alimentarlo. Si la falla es grave, el disparo actúa sobre un relé de bloqueo de cierre (86) que impide volver a cerrar el interruptor hasta que alguien lo reponga [5].</li>
+<li><b>Aislamiento del polo.</b> Con la corriente extinguida, se abren los seccionadores DC del polo en las dos estaciones y el resto del bipolo sigue en servicio.</li>
+<li><b>Reconfiguración y rearranque.</b> El polo sano pasa a operar solo, con retorno metálico (capítulo 2, sección 2.9); si la falla era transitoria, el polo puede volver a arrancar con la secuencia normal del capítulo 5 (sección 5.6).</li>
+</ul>
+<figure>{{fig:f7_6}}<figcaption><b>Figura 7.6.</b> Escalera de acciones de protección, de la más suave a la más severa, con ejemplos de las causas que llevan a cada una. Cada acción incluye las anteriores que correspondan: un disparo AC siempre va precedido del bloqueo. Elaboración propia.</figcaption></figure>
+<p>La escalera tiene un detalle importante: el <b>orden</b> de las acciones. El bloqueo de los IGBT es lo primero, en microsegundos o milisegundos; el disparo del interruptor AC llega después; los seccionadores DC solo se abren con la corriente ya extinguida, porque no pueden interrumpir corriente. Una secuencia de disparo que se ejecuta en otro orden puede dañar un seccionador o dejar una falla alimentada. Por eso la lista de eventos de un disparo (capítulo 5, sección 5.7) se lee siempre con el orden esperado en la mano.</p>
+
+<h3>7.8 Confiabilidad y seguridad</h3>
+<p>Una protección puede fallar de dos maneras: no actuar cuando debe o actuar cuando no debe. La primera es un problema de <b>confiabilidad</b> <i>(dependability)</i>; la segunda, de <b>seguridad</b> <i>(security)</i>. En HVDC las dos son caras: una falla no despejada puede destruir válvulas, y un disparo indeseado saca de servicio 1000 MW de golpe.</p>
+<p>La arquitectura del capítulo 5 responde a las dos a la vez:</p>
+<ul>
+<li><b>Dos sistemas en paralelo</b>, cada uno con sus mediciones, alimentaciones y salidas, mejoran la confiabilidad: si uno falla, el otro dispara. Pero empeoran la seguridad: si uno dispara por error, el polo sale igual.</li>
+<li><b>Tres sistemas con votación 2 de 3</b> mejoran las dos: hace falta que dos coincidan para disparar, así que una falla en un sistema no provoca un disparo indeseado ni impide uno necesario (capítulo 5, sección 5.12).</li>
+<li><b>La supervisión de las mediciones</b> detecta transductores con falla y bloquea solo las funciones que dependen de ellos, en lugar de disparar o de dejar todo sin protección.</li>
+</ul>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>Supongamos que cada sistema de protección tiene una probabilidad de 1 en 1000 de dar un disparo falso en un año. Con dos sistemas en paralelo (basta uno para disparar), la probabilidad de un disparo falso es casi el doble: unos 2 en 1000. Con tres sistemas y votación 2 de 3, hace falta que dos fallen a la vez: unos 3 × (1/1000)² = 3 en un millón. Del lado de la confiabilidad, si cada sistema tiene 1 en 1000 de no actuar, con dos en paralelo la probabilidad de que no actúe ninguno es 1 en un millón, y con 2 de 3, unos 3 en un millón. La votación da casi la misma confiabilidad que dos sistemas en paralelo y una seguridad mucho mayor.</p>
+</div>

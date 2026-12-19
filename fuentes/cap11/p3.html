@@ -1,0 +1,140 @@
+
+<h3>11.8 Pruebas de transmisión</h3>
+<p>Las pruebas de transmisión, o de extremo a extremo, empiezan cuando todas las estaciones terminaron sus pruebas de terminal. Verifican la transmisión de potencia activa entre las estaciones conectadas por el cable [1, cap. 9]. La mayoría se puede hacer a <b>baja potencia</b>, que el TB 697 toma como menos de 0,2 pu de la potencia nominal: el dueño verifica gran parte del sistema con menos energía de prueba y menos riesgo de perturbar la red si un polo dispara [1, sección 9.1]. En el bipolo de ejemplo, 0,2 pu de un polo son 200 MW.</p>
+<h4>Energización del cable</h4>
+<p>La energización del cable DC no es una prueba de transmisión en sí, sino el último paso antes de transmitir. El seccionador DC se cierra en la estación que energiza y se deja abierto en la otra. Con la consigna de tensión DC en su valor mínimo, se energiza y desbloquea la estación; después se sube la consigna <b>en escalones</b>, observando la operación entre uno y otro, hasta la tensión nominal, donde se mantiene un tiempo. Se inspeccionan el patio DC y los terminales del cable. Los criterios: tensiones DC estables y las esperadas, sin corona ni ruidos anormales [1, sección 9.2]. Subir en escalones permite detener la prueba antes de llegar a la tensión nominal si algo no se ve bien (figura 11.8).</p>
+<figure>{{fig:cable}}<figcaption><b>Figura 11.8.</b> Energización escalonada del cable DC: la tensión sube por escalones con una espera en cada uno. Si en un escalón aparece algo anormal, como una corriente de fuga que crece más que la tensión, se detiene la subida antes de llegar a la tensión nominal. Valores ilustrativos. Elaboración propia a partir de [1].</figcaption></figure>
+<h4>Primera transmisión de potencia</h4>
+<p>Con los seccionadores DC cerrados en las dos estaciones, se desbloquean ambas: la que controla la tensión DC y la que controla la potencia activa. En esta última se da una consigna de potencia baja con la rampa acordada, y se observa que la potencia sube con esa rampa, de forma estable, y llega a la consigna. Si el enlace es bidireccional, se invierte el sentido pasando por cero. Se repite a varios niveles hasta el umbral de baja potencia [1, sección 9.3]. Los criterios: operación lineal y estable, potencia igual a la consigna, secuencias correctas y temperatura de las válvulas dentro de los límites (figura 11.9).</p>
+<figure>{{fig:rampa}}<figcaption><b>Figura 11.9.</b> Primera transmisión de un polo: rampa de 0 a 100 MW, espera, rampa a 200 MW e inversión de sentido hasta −200 MW pasando por cero, siempre a 25 MW/min. La potencia medida sigue a la consigna con la rampa acordada. Valores ilustrativos. Elaboración propia a partir de [1].</figcaption></figure>
+<h4>Control de potencia, reactiva y escalones</h4>
+<p>A baja potencia se prueban: las rampas de potencia activa con su arranque y detención desde la HMI; combinaciones de activa y reactiva para verificar que el control respeta la característica P–Q; las inversiones de sentido; los cambios de modo y de consignas de reactiva y tensión AC con potencia activa circulando; y acciones de protección durante la transmisión [1, secciones 9.4 y 9.5].</p>
+<p>Los escalones de potencia activa, reactiva y tensión AC se comparan con los del estudio de desempeño y con los de las pruebas off-site: es el <i>benchmark</i> del capítulo 10, sección 10.11. Las diferencias pueden existir, pero hay que explicarlas. El TB 697 recuerda que la respuesta del control de tensión AC depende de la potencia de cortocircuito de la red, que hay que tener en cuenta al evaluar los resultados, y que estos registros sirven como referencia para toda la vida del enlace [1, sección 9.6].</p>
+<h4>Alta potencia y cambios de configuración DC</h4>
+<p>Las pruebas de alta potencia verifican la estabilidad y la exactitud del control en los límites de la característica P–Q, hasta donde la red lo permite [1, sección 9.7]. En un bipolo se prueban además los <b>cambios de configuración DC</b>: con los dos polos transmitiendo, se dispara un convertidor de un polo y se verifica que el polo sano sigue transmitiendo, que la corriente de retorno pasa al retorno metálico con la secuencia correcta, y que después el polo disparado se puede volver a conectar y desbloquear. Se repite para los cuatro convertidores y, si corresponde, con y sin telecomunicación y desde el mando local y el remoto [1, sección 9.8].</p>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>En el bipolo de ejemplo, los dos polos transmiten 800 MW cada uno, 1600 MW en total. Se dispara el polo 1 en la estación A. Si el polo 2 puede sostener su potencia, el enlace pasa a transmitir 800 MW en monopolo con retorno metálico: la red B pierde de golpe 800 MW, no 1600 MW. Si el diseño permite una sobrecarga temporal del polo sano, por ejemplo hasta 1000 MW, la pérdida se reduce a 600 MW mientras dure la sobrecarga. Esa diferencia es la razón de ser del bipolo, y es lo que la prueba demuestra. Valores ilustrativos.</p>
+</div>
+
+<h3>11.9 Operación e integración</h3>
+<p>Estas pruebas demuestran cómo responde el enlace a cambios en la configuración de sus sistemas de control y auxiliares. Salvo el arranque en negro, la mayoría se puede hacer durante las pruebas de terminal o las de transmisión, y conviene hacerlas primero donde un disparo cuesta menos: en terminal o a baja potencia [1, cap. 10].</p>
+<ul>
+<li><b>Conmutación de sistemas redundantes</b>: según una tabla acordada, se apaga cada componente activo, se verifica la conmutación al de reserva sin disparo ni perturbación, y se vuelve a encender. Se repite empezando con cada sistema como activo [1, sección 10.1] (figura 11.10).</li>
+<li><b>Cambio de lugar de mando</b>: entre las estaciones y los centros de control, con el procedimiento de pedido y cesión del mando, en todas las combinaciones [1, sección 10.2].</li>
+<li><b>Pérdida de telecomunicaciones</b>: entre las estaciones y con el centro de control remoto, verificando que el enlace sigue operando de forma estable [1, secciones 10.4 a 10.6].</li>
+<li><b>Pérdida de servicios auxiliares</b>: la pérdida de una alimentación con reserva no debe disparar el enlace; la pérdida de todas tiene que llevar a una parada segura y controlada. Antes de cortar todas las fuentes por primera vez hay que tener previsto cómo disparar a mano si la parada no ocurre en el tiempo esperado [1, sección 10.7].</li>
+<li><b>Arranque en negro</b>, si el enlace lo tiene: energizar una barra sin tensión y alimentar una red desde el otro lado del enlace, con el convertidor controlando tensión y frecuencia como una fuente de tensión rígida. Lo más básico es energizar el convertidor y su barra desde el lado DC hasta el interruptor AC; más allá, energizar una parte de la red con cargas locales, si los involucrados lo aprueban. Como el VSC es la única fuente, su corriente de cortocircuito puede quedar fuera de lo que necesitan las protecciones de la red, que quizás haya que ajustar para la prueba [1, sección 10.8] (figura 11.11).</li>
+</ul>
+<figure>{{fig:redundancia}}<figcaption><b>Figura 11.10.</b> Conmutación del sistema de control activo al de reserva durante la transmisión. Se apaga la fuente del sistema activo; el de reserva toma el control sin que la potencia transmitida cambie de forma apreciable. Valores ilustrativos. Elaboración propia a partir de [1].</figcaption></figure>
+<figure>{{fig:isla}}<figcaption><b>Figura 11.11.</b> Arranque en negro de una red aislada: el convertidor energiza la barra y forma la tensión; después se conectan cargas por escalones y la frecuencia cae y se recupera con la característica de estatismo del control. Valores ilustrativos. Elaboración propia a partir de [1].</figcaption></figure>
+
+<h3>11.10 Interacción con la red AC</h3>
+<p>Cada enlace se conecta a una red con características propias, y estas pruebas se diseñan para cada proyecto, con acuerdos entre el dueño, el proveedor, el operador de la red y el del mercado [1, cap. 12]. Las más comunes son:</p>
+<ul>
+<li><b>Maniobras de la red</b>: conectar y desconectar bancos de condensadores, reactores, líneas importantes o generación cercana. Cambian el ángulo y la tensión de la red, y el convertidor tiene que atravesarlos con la respuesta exigida.</li>
+<li><b>Fallas provocadas</b> <i>(staged faults)</i>: una falla real aplicada a propósito en la red. El TB 697 las valora mucho, porque validan el control y la protección en el entorno real, que los modelos no siempre reproducen: un modelo no detecta un error humano, un mal funcionamiento aleatorio de la lógica o una señal mal cableada. Cuando no son posibles, se puede simular desde el control la operación de una protección para mostrar parte de la respuesta del enlace con menos perturbación [1, sección 12.2] (figura 11.12).</li>
+<li><b>Esquemas especiales de protección</b>: las reducciones rápidas de potencia <i>(runback)</i>, los aumentos y las inversiones que ordena un esquema ante eventos de la red. Se empieza con valores mínimos y potencias bajas, y después se prueban los valores máximos [1, sección 12.3].</li>
+<li><b>Amortiguamiento</b>: de oscilaciones de potencia (POD) y de interacciones torsionales subsíncronas (SSTI), si el enlace tiene esas funciones. Para el amortiguamiento torsional, se suele empezar con la función desactivada y activarla cuando la oscilación empieza a crecer, para ver claramente su efecto [1, secciones 12.4 a 12.6].</li>
+<li><b>Interacción con otros enlaces HVDC y dispositivos FACTS</b> cercanos [1, sección 12.8].</li>
+</ul>
+<figure>{{fig:falla}}<figcaption><b>Figura 11.12.</b> Falla provocada en la red AC cerca de la estación: la tensión cae durante la falla, el convertidor inyecta corriente reactiva y recupera la potencia después del despeje. El registro se compara con la simulación de la misma falla. Valores ilustrativos. Elaboración propia a partir de [1].</figcaption></figure>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Una falla provocada se planifica con meses de anticipación: estudios, permisos, aviso a los clientes, operadores en sus puestos, todos los registradores armados en las estaciones y en la red. El día de la prueba, el ingeniero de commissioning tiene que tener a mano el registro de la misma falla en el simulador para hacer el <i>benchmark</i> en minutos y decidir si se sigue.</p>
+</div>
+
+<h3>11.11 Caso de estudio: un arranque en negro real</h3>
+<p>Un arranque en negro real con carga es raro. Una ponencia de CIGRÉ Canadá 2015 describe la preparación, la ejecución y las lecciones de la prueba en vivo que se hizo con el enlace VSC Skagerrak 4, de 700 MW, entre Noruega y Dinamarca [6]. La prueba se hizo el <b>19 de noviembre de 2014, durante el commissioning del enlace</b>. Desde la red danesa, el enlace energizó una pequeña red AC aislada en Noruega y <b>tres hornos de silicio de una planta industrial, de unos 30 MW cada uno</b>, independientes de la generación local [6].</p>
+<p>La prueba se preparó en detalle, con estudios en PSCAD y un ajuste temporal de las protecciones. Los convertidores se desbloquearon en modo isla, controlando la tensión y la frecuencia de la red de prueba, que se fue ampliando por pasos: primero la barra de 300 kV de la estación, una línea aérea y la barra de la subestación vecina. Después se conectó un horno y se llevó a plena carga y, con la operación estable, se conectaron los otros dos, hasta unos 90 MW, que la isla alimentó durante los 75 minutos planificados. Al final se conectaron por pasos tres bancos de condensadores de 12 Mvar [6].</p>
+<p>La vuelta a la operación normal tiene una lección propia: en ese momento el enlace no tenía instalado un control de frecuencia con estatismo y no podía ajustar la frecuencia de la isla, así que no se la pudo sincronizar con la red nórdica. Hubo que pasar los hornos y las líneas uno por uno a la red normal, bloquear el enlace y volver a desbloquearlo conectado a la red [6]. Es exactamente la verificación de sincronismo de la sección 11.4 vista desde el otro lado. Entre los desafíos que la ponencia destaca están [6]:</p>
+<ul>
+<li>la baja corriente de falla que entrega un VSC, que obliga a revisar si las protecciones de la red aislada van a operar;</li>
+<li>la coordinación entre todas las partes involucradas: el operador de la red, la planta industrial y el proveedor;</li>
+<li>la vuelta a la operación normal después de la prueba, que no se pudo hacer por resincronización.</li>
+</ul>
+<p>La ponencia concluye que la prueba demostró que los enlaces VSC de gran potencia no solo pueden apoyar la recuperación después de un apagón, sino también energizar y alimentar redes aisladas con cargas importantes [6]. Para el commissioning, el caso muestra lo que pide el TB 697: escenarios de energización preparados por el dueño, protecciones de la red adaptadas a la fuente, y acuerdos con todos los operadores y dueños de cargas [1, sección 10.8].</p>
+
+<h3>11.12 Casos particulares y límites de las pruebas en sitio</h3>
+<h4>Eólica marina</h4>
+<p>La mayor parte del proceso es igual que en tierra, más la energización desde el lado DC y la prueba de los equipos que disipan la energía sobrante, como los <i>choppers</i> (capítulo 7, sección 7.11). La diferencia principal es el calendario: la estación en tierra puede hacer sus pruebas de terminal mucho antes que la plataforma, y la transmisión depende de la puesta en marcha de los aerogeneradores y del viento. En la plataforma, buena parte de las pruebas de equipos y subsistemas se hace en el astillero, antes de llevarla al mar. Y el trabajo en el mar exige formación especial, turnos y logística propia [1, sección 16.3.1].</p>
+<h4>Multiterminal</h4>
+<p>Un enlace multiterminal tiene un control adicional que coordina las estaciones: recibe las consignas del operador, gobierna el arranque y la parada del conjunto y ordena aislar un tramo con falla. Las pruebas de subsistema y de sistema se amplían para demostrar esas tareas. A menudo las estaciones no se ponen en servicio a la vez, o son de proveedores distintos, lo que complica tanto las pruebas off-site como las de sitio [1, sección 16.3.2].</p>
+<h4>Operación en isla</h4>
+<p>Si el enlace puede alimentar una red aislada, en sitio conviene probar, si las condiciones lo permiten, la detección de la isla y el paso a control de frecuencia, los limitadores de potencia y la <b>resincronización</b> de la isla con la red, que usa la verificación de sincronismo de la sección 11.4 [1, sección 16.3.3].</p>
+<h4>Lo que no se puede demostrar en sitio</h4>
+<p>Muchas pruebas necesitan que las redes de los dos lados puedan entregar y recibir la potencia nominal. A menudo no pueden, por el mercado, por restricciones de la red, por refuerzos que no están terminados, por la seguridad del sistema o porque la generación remota todavía no está completa [1, sección 16.2.1]. En esos casos, el dueño y el proveedor acuerdan cómo demostrar el cumplimiento con lo que sí se puede medir, completado con cálculos y simulaciones. Es uno de los temas del capítulo 12.</p>
+
+<h3>11.13 Resumen</h3>
+<ul>
+<li>Las pruebas en sitio van de lo local a lo global: equipos, subsistemas, energización, terminal, transmisión, integración e interacción con la red.</li>
+<li>La recepción busca saber si el equipo llegó como salió de fábrica: registradores de impacto, FRA, aceite y gases.</li>
+<li>Las pruebas de equipos en sitio repiten, a menudo a nivel reducido, las de fábrica, y sus resultados se comparan con los de fábrica en las mismas condiciones.</li>
+<li>Las pruebas de subsistemas verifican el cableado, los enclavamientos con los equipos reales, la matriz de disparo completa, las protecciones AC con inyección y de extremo a extremo, la verificación de sincronismo, la refrigeración de válvulas, el control, la HMI y los auxiliares.</li>
+<li>Antes de energizar, la estación pasa a estar con tensión: cambian las reglas de acceso y aumenta el riesgo.</li>
+<li>La energización se hace por etapas, con el interruptor y no con seccionadores; la corriente de energización del transformador depende del ángulo de cierre y del flujo remanente, y se limita con preinserción o cierre controlado.</li>
+<li>En la precarga se verifica que las tensiones de los submódulos sean las esperadas y estén equilibradas.</li>
+<li>Las pruebas de terminal prueban cada estación como STATCOM: primer desbloqueo, acciones de protección, modos y escalones.</li>
+<li>Las pruebas de transmisión empiezan con la energización escalonada del cable y la primera transmisión a baja potencia, y siguen con el control de potencia, los escalones, la alta potencia y los cambios de configuración DC.</li>
+<li>Las pruebas de integración verifican la redundancia, el mando, las telecomunicaciones, los auxiliares y el arranque en negro; las de interacción, la respuesta a maniobras y fallas reales de la red.</li>
+<li>Muchas pruebas no se pueden hacer a plena potencia en sitio; el cumplimiento se demuestra combinando mediciones con cálculos y simulaciones.</li>
+</ul>
+
+<h3>11.14 Preguntas</h3>
+<ol class="ex">
+<li>¿Qué tres cosas cambian entre las pruebas off-site y las pruebas en sitio?</li>
+<li>¿Para qué sirven los registradores de impacto y qué se hace si uno muestra un impacto mayor que el límite?</li>
+<li>¿Por qué el FRA se llama una huella, y qué condiciones hay que repetir para que la comparación con fábrica valga?</li>
+<li>¿Por qué la corriente de excitación se mide antes que la resistencia de devanados?</li>
+<li>¿Qué se verifica en sitio en un interruptor, y con qué valores de fábrica se compara?</li>
+<li>¿Qué es la matriz de disparo y cómo se verifica en sitio?</li>
+<li>¿Por qué un enclavamiento se prueba en las dos direcciones?</li>
+<li>¿Qué es una prueba de extremo a extremo y por qué necesita GPS?</li>
+<li>¿Qué tres diferencias limita la verificación de sincronismo, y en qué situación de una estación VSC es importante?</li>
+<li>Nombre cuatro pruebas del subsistema de refrigeración de válvulas.</li>
+<li>¿Por qué el TB 697 dice que el momento previo a la primera energización es de mayor riesgo?</li>
+<li>¿Por qué la primera energización de cada sección del patio se hace con el interruptor y no con un seccionador?</li>
+<li>¿De qué dependen la corriente de energización del transformador y el hueco de tensión que produce?</li>
+<li>Calcule la corriente nominal del transformador de 1100 MVA en el lado de 400 kV.</li>
+<li>¿Qué se verifica durante la precarga del convertidor bloqueado?</li>
+<li>¿Qué es la potencia circulante y para qué sirve en las pruebas de terminal?</li>
+<li>¿Por qué el cable DC se energiza subiendo la tensión en escalones?</li>
+<li>¿Por qué la mayoría de las pruebas de transmisión se hacen por debajo de 0,2 pu?</li>
+<li>En el bipolo de ejemplo, con 800 MW por polo, ¿cuánta potencia pierde la red B si dispara un polo y el otro sigue transmitiendo?</li>
+<li>¿Qué valor tienen las fallas provocadas que no tiene una simulación?</li>
+<li>¿Qué carga alimentó la isla en la prueba de Skagerrak 4 y qué desafíos destacó la ponencia?</li>
+</ol>
+<h4>Respuestas breves</h4>
+<ol class="ex small">
+<li>El equipo es el real, después del transporte y el montaje; la red es la real, sin libertad para elegir sus condiciones; y la energía de prueba cuesta y se negocia.</li>
+<li>Registran las aceleraciones del transporte. Si uno supera el límite, se investiga antes de seguir: inspección interna, FRA y otras pruebas.</li>
+<li>Porque la respuesta depende de la geometría interna y cambia si el devanado se mueve. Hay que repetir la conexión, la toma, el instrumento y los cables de medición.</li>
+<li>Porque la corriente continua de la medición de resistencia deja flujo remanente en el núcleo, que altera la corriente de excitación.</li>
+<li>Operación, tiempos y simultaneidad, movimiento, resistencia de contactos, bobinas, aislamiento y gas. Se comparan con los tiempos y la resistencia de las pruebas de rutina.</li>
+<li>Es la tabla de qué acciones produce cada protección. Se provoca cada protección y se verifica que operan todas las salidas marcadas y ninguna otra, con sus eventos.</li>
+<li>Porque hay que demostrar que la maniobra se permite cuando se cumplen las condiciones y que se impide cuando falta una.</li>
+<li>Una prueba en la que una maleta en cada extremo inyecta a la vez la falla tal como la vería cada relé. Necesita GPS para que las dos inyecciones sean simultáneas.</li>
+<li>Módulo, ángulo y frecuencia. Al volver a conectar una isla a la red.</li>
+<li>Transductores de caudal, conductividad, presión y temperatura; bombas y su conmutación; ventiladores; protecciones de la refrigeración desde el control.</li>
+<li>Porque es la transición entre trabajar sin tensión y trabajar con reglas de alta tensión, y ahí es más fácil cometer errores de acceso.</li>
+<li>Porque el interruptor puede despejar una falla si el equipo energizado la tiene; un seccionador no.</li>
+<li>Del ángulo de cierre, del flujo remanente y de la resistencia de preinserción o el cierre controlado; el hueco, además, de la potencia de cortocircuito de la red.</li>
+<li>1100 / (√3 · 400) = 1,59 kA.</li>
+<li>La secuencia, la tensión DC, los informes de las válvulas al control y que las tensiones de los submódulos sean las esperadas y estén equilibradas.</li>
+<li>Usar el otro polo para absorber la reactiva del polo en prueba, de modo que la red vea un intercambio casi nulo y se puedan probar niveles altos.</li>
+<li>Para poder detenerse antes de la tensión nominal si aparece algo anormal en un escalón.</li>
+<li>Para verificar mucho con poca energía de prueba y poco riesgo para la red si un polo dispara.</li>
+<li>800 MW, en lugar de los 1600 MW que perdería si dispararan los dos polos.</li>
+<li>Prueban el control y la protección en el entorno real, incluidos errores humanos, de lógica y de cableado que los modelos no reproducen.</li>
+<li>Tres hornos de unos 30 MW, unos 90 MW en total, durante 75 minutos. Desafíos: la baja corriente de falla del VSC, la coordinación entre las partes y la vuelta a la operación normal.</li>
+</ol>
+
+<h3>11.15 Fuentes</h3>
+<ol class="ex small">
+<li>CIGRE WG B4.63, Testing and Commissioning of VSC HVDC Systems, Technical Brochure 697, 2017, caps. 5 a 12 y 16.</li>
+<li>IEEE Std 1861-2014, IEEE Guide for On-Site Acceptance Tests of Electrical Equipment and System Commissioning of 1000 kV AC and Above.</li>
+<li>U.S. Bureau of Reclamation, Maintenance of Power Circuit Breakers, FIST Volume 3-16, 2024.</li>
+<li>IEEE Std C37.233-2009, IEEE Guide for Power System Protection Testing.</li>
+<li>CIGRE WG B1.32, Recommendations for Testing DC Extruded Cable Systems for Power Transmission at a Rated Voltage up to 500 kV, Technical Brochure 496, 2012, cap. 7; ampliado hasta 800 kV por CIGRE WG B1.62, Technical Brochure 852, 2021.</li>
+<li>T. Midtsund, A. Becker, J. Karlsson y K. A. Egeland, A Live Black-start Capability Test of a Voltage Source HVDC Converter, CIGRÉ Canada Conference, Winnipeg, 2015, ponencia CIGRÉ-676; también publicada en CIGRE Science &amp; Engineering, CSE 004.</li>
+<li>Guías IEEE citadas por tema: C57.150 (transporte de transformadores y reactores), C57.149 (interpretación del FRA), C57.104 (interpretación de gases disueltos), 81 (medición de puestas a tierra), 450 y 1188 (baterías de plomo-ácido); e IEC 60076-18 (medición del FRA).</li>
+</ol>
+</section>

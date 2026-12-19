@@ -1,0 +1,244 @@
+
+<h3>4.9 El enlace: cable, línea y localizador de fallas</h3>
+
+<h4>Cable XLPE</h4>
+<p>La mayoría de los enlaces VSC usan <b>cable extruido de polietileno reticulado</b> <i>(XLPE)</i>. Hay una razón técnica para que el VSC y el XLPE vayan juntos. En un LCC, la corriente siempre circula en el mismo sentido, y para invertir el flujo de potencia hay que <b>invertir la polaridad de la tensión</b>. En un VSC pasa lo contrario: la tensión mantiene su polaridad y lo que se invierte es el sentido de la corriente. Una inversión de polaridad somete al aislamiento a un esfuerzo muy severo, porque las cargas acumuladas en el aislamiento durante la operación quedan, durante un tiempo, en contra del nuevo campo. Los cables de papel impregnado<i> (mass-impregnated)</i> la soportan; los primeros cables XLPE no, y por eso nacieron asociados al VSC. Hoy hay cables XLPE de 525 kV, y también existen cables XLPE calificados para LCC.</p>
+<p>El cable tiene varias capas (figura 4.22): el conductor de cobre o aluminio, una pantalla semiconductora interna, el aislamiento XLPE, una pantalla semiconductora externa, barreras contra el agua, una pantalla metálica (que lleva la corriente de falla y fija el potencial exterior) y cubiertas de protección; en los cables submarinos, además, una armadura de alambres de acero.</p>
+<figure>{{fig:f4_22}}<figcaption><b>Figura 4.22.</b> Cable XLPE en corte escalonado y terminal del cable <i>(cable sealing end)</i>, donde el cable que llega enterrado se conecta con el conductor aéreo del patio DC. Esquemas en perspectiva, proporciones ilustrativas. Elaboración propia.</figcaption></figure>
+<p>En la estación, el cable termina en un <b>terminal</b> <i>(cable sealing end)</i> (figura 4.22): un aislador largo, de porcelana o compuesto, dentro del cual el campo eléctrico del cable se controla con un cono de alivio de esfuerzos <i>(stress cone)</i> para que pase sin concentrarse del cable al aire. En tierra, los tramos de cable se unen con <b>empalmes</b> <i>(joints)</i> cada uno o dos kilómetros, y en los enlaces mixtos submarino-terrestres hay una <b>estación de transición</b> donde cambia el tipo de cable.</p>
+
+<h4>Línea aérea</h4>
+<p>El VSC también se usa con líneas aéreas, sobre todo en China y en algunos proyectos europeos. La diferencia con el cable es que en una línea aérea las fallas son frecuentes y casi siempre transitorias (un rayo, una descarga por contaminación), así que interesa despejarlas y volver a operar en pocos cientos de milisegundos, como hace el LCC. Con submódulos de medio puente eso exige abrir los interruptores AC; por eso las líneas aéreas se combinan con <b>submódulos de puente completo</b>, convertidores híbridos o interruptores DC, que permiten llevar la corriente de falla a cero desde el propio convertidor (sección 3.12).</p>
+
+<h4>Localizador de fallas de línea</h4>
+<p>Si un cable submarino de 200 km falla, ¿dónde está la falla? Reparar un cable submarino exige un barco especializado, y cada kilómetro de error en la ubicación cuesta días. Por eso muchas estaciones tienen un <b>localizador de fallas</b> <i>(line fault locator, LFL)</i> que funciona por <b>onda viajera</b> <i>(travelling wave)</i>.</p>
+<p>La idea es simple (figura 4.23). Una falla provoca un cambio brusco de tensión que viaja por el cable en las dos direcciones a una velocidad conocida, del orden de la mitad de la velocidad de la luz en un cable y cercana a la velocidad de la luz en una línea aérea. Cada estación registra el instante exacto en que llega el frente de onda, con relojes sincronizados por GPS. Con la diferencia de tiempos y la longitud del enlace se calcula la distancia:</p>
+<div class="eq"><span class="m">x = [ L + v·(t<sub>A</sub> − t<sub>B</sub>) ] / 2</span><span class="k">(4.2)</span></div>
+<figure>{{fig:f4_23}}<figcaption><b>Figura 4.23.</b> Principio del localizador de fallas por onda viajera: el frente de onda llega primero a la estación más cercana a la falla, y la diferencia de tiempos da la distancia. Elaboración propia.</figcaption></figure>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>Un cable de 200 km con v = 150 m/µs. El frente llega a la estación A 400 µs antes que a la B: t<sub>A</sub> − t<sub>B</sub> = −400 µs. Entonces x = [200 km + 150 m/µs · (−400 µs)] / 2 = (200 − 60) / 2 = 70 km desde A. Un error de 1 µs en los relojes equivale a 75 m de error en la ubicación: por eso la sincronización por GPS es esencial.</p>
+</div>
+<p>El CIGRE TB 697 menciona el localizador de fallas, junto con los sistemas de medición de temperatura del cable por fibra óptica, entre los equipos que algunas estaciones VSC incorporan [1].</p>
+
+<h3>4.10 Instrumentos de medida</h3>
+<p>El control y las protecciones solo saben lo que les dicen los transformadores de medida. Un error de medición es, para el control, la realidad: por eso la medición es uno de los subsistemas más críticos de la estación, y uno de los que más tiempo lleva verificar.</p>
+<ul>
+<li><b>Lado AC: transformadores de corriente y de tensión convencionales</b> <i>(CT, VT)</i>, inductivos o capacitivos, como en cualquier subestación. Alimentan el control del convertidor (que necesita las tensiones de la red para el PLL y las corrientes para sus lazos), las protecciones AC y la medición de energía.</li>
+<li><b>Lado AC: divisores de tensión AC</b>, de respuesta rápida, para el control del convertidor y las protecciones (sección 4.2).</li>
+<li><b>Lado DC: divisores de tensión</b> resistivo-capacitivos. La parte resistiva da la medición en continua; la parte capacitiva, la respuesta rápida ante transitorios.</li>
+<li><b>Lado DC: transformadores de corriente de flujo cero</b> <i>(zero-flux CT, DCCT)</i>. Son el instrumento clásico para medir corriente continua en HVDC (figura 4.25). Tienen varios núcleos magnéticos que rodean al conductor. Dos de ellos funcionan como detectores: una electrónica los excita con una señal alterna y, si hay flujo neto en los núcleos, los dos se saturan de forma asimétrica y la electrónica lo detecta. Un amplificador inyecta entonces una corriente en un devanado de compensación, en sentido opuesto, hasta que el flujo neto vuelve a ser cero. En ese equilibrio, la corriente de compensación multiplicada por el número de espiras es igual a la corriente del conductor: es una copia exacta, en continua y en alterna, que se lee sobre una resistencia de carga. Son muy exactos y estables, pero necesitan alimentación auxiliar y, en alta tensión, un aislamiento que separe los núcleos del conductor; por eso algunos diseños los usan en el bus de neutro y prefieren TC ópticos en el polo [4].</li>
+<li><b>Lado DC: transformadores de corriente ópticos</b> <i>(optical CT, optical DCCT)</i>. No son lo mismo que los de flujo cero: no usan un núcleo magnético ni un lazo de compensación, sino que resuelven el problema del aislamiento llevando la medida a tierra por fibra óptica. Hay dos familias. En los <b>híbridos ópticos</b>, la corriente pasa por una resistencia de medida <i>(shunt)</i> en la cabeza del aislador, en alta tensión; una pequeña electrónica allí mismo digitaliza la tensión del shunt y la envía por fibra al control, y esa electrónica se alimenta con luz láser enviada desde la sala de control por otra fibra. En los de <b>fibra óptica</b> se usa el efecto Faraday: la corriente gira el plano de polarización de la luz que recorre una fibra enrollada alrededor del conductor. En los dos casos, por el aislador solo bajan fibras, así que son livianos, inmunes a las interferencias y aíslan por naturaleza [4].</li>
+<li><b>Dentro de la válvula</b>: cada submódulo mide su propia tensión de condensador, y las corrientes de rama se miden con sensores dedicados porque son las que usan las protecciones más rápidas.</li>
+</ul>
+
+<h4>TC de medición y TC de protección</h4>
+<p>Un TC no puede ser exacto en todo el rango a la vez, y por eso se especifica para un uso. Un <b>TC de medición</b> tiene que ser exacto en servicio normal, alrededor de su corriente nominal: su <b>clase de exactitud</b> (0,1, 0,2, 0,5 o 1) es el error de relación máximo, en por ciento, en ese rango. Las clases 0,2S y 0,5S mantienen la exactitud también con corrientes bajas, hasta el 1 % de la nominal, y son las que se usan para la facturación. Ante una falla, en cambio, conviene que se sature, para proteger al medidor. Un <b>TC de protección</b> hace lo contrario: no necesita gran exactitud en servicio normal, pero no debe saturarse durante la falla. Su clase se escribe como <b>5P20</b>: error compuesto de hasta 5 % hasta 20 veces la corriente nominal. Para protecciones diferenciales y para fallas con mucha componente continua existen clases definidas por la tensión de codo<i> (knee point)</i> o por el régimen transitorio (PX, TPX, TPY, TPZ). Las clases y los ensayos están en IEC 61869-2 [34]; los transformadores de medida DC, como los de flujo cero, tienen su propia norma, IEC 61869-14 [34].</p>
+<p>Un mismo TC suele tener varios <b>núcleos</b>, cada uno con su clase y su secundario, como muestra la figura 4.24: uno para la medición, otro para la protección A, otro para la protección B. En el lado DC, el TC de flujo cero entrega su medida a través de una unidad electrónica que necesita alimentación auxiliar.</p>
+<figure>{{fig:f4_24}}<figcaption><b>Figura 4.24.</b> Conexión típica de un TC convencional de dos núcleos, uno de medición y uno de protección, cada uno con su bornera de prueba y su carga, y de un TC de flujo cero con su unidad electrónica y la resistencia de carga sobre la que se lee la medida. Esquema simplificado. Elaboración propia.</figcaption></figure>
+<figure>{{fig:f4_25}}<figcaption><b>Figura 4.25.</b> Principio del transformador de corriente de flujo cero: dos núcleos detectan el flujo neto y un amplificador inyecta en el tercero la corriente de compensación que lo anula. Esa corriente, leída sobre una resistencia, es la medida. Esquema simplificado. Elaboración propia.</figcaption></figure>
+<p>Tanto la electrónica de los TC de flujo cero como las interfaces de los TC ópticos (fuentes láser y receptores) están en gabinetes de la sala de control, desde donde entregan las corrientes medidas al control y a las protecciones (sección 4.14).</p>
+<p>Lo que se le pide a la medición en una estación VSC es distinto de lo que se le pide en una subestación: no basta la exactitud en régimen permanente, hace falta <b>ancho de banda</b> (los lazos de corriente del convertidor y las protecciones de rama trabajan con tiempos de microsegundos a pocos milisegundos) y <b>redundancia</b>, porque cada sistema de control y protección (A y B) tiene sus propias mediciones.</p>
+
+<h3>4.11 Refrigeración de válvulas</h3>
+<p>Un MMC pierde alrededor del 1 % de la potencia que convierte, algo más que una estación LCC. Parece poco, pero en un polo de 1000 MW son unos 10 MW de calor que se producen en los semiconductores, distribuidos en cientos de submódulos dentro de una sala cerrada. Si ese calor no se saca, los IGBT llegan a su temperatura máxima en segundos. La refrigeración es, por eso, uno de los sistemas críticos de la estación.</p>
+<p>El calor se saca con un <b>circuito de agua de refrigeración</b> <i>(cooling water circuit, CWC)</i> cerrado (figura 4.26). El agua pasa por los disipadores de cada submódulo, se calienta, sale de la sala de válvulas, entrega el calor en los aerorrefrigeradores (o en un intercambiador con un circuito secundario) y vuelve fría. Sus componentes son:</p>
+<ul>
+<li><b>Bombas redundantes</b>: una en servicio y otra en reserva, con conmutación automática. Se alimentan sin cortes (sección 4.12).</li>
+<li><b>Desionizador</b>: el agua circula por tuberías que conectan puntos a cientos de kilovoltios de diferencia de potencial. Para que no conduzca corriente de fuga ni corroa los electrodos, debe tener una conductividad muy baja. Una derivación del caudal pasa continuamente por resinas de intercambio iónico que la mantienen desionizada.</li>
+<li><b>Tanque de expansión</b> y presurización, a menudo con nitrógeno para que no entre oxígeno.</li>
+<li><b>Aerorrefrigeradores</b> <i>(air coolers)</i>: haces de tubos con aletas y ventiladores, en el exterior. Algunos diseños agregan rociado de agua para los días más calurosos.</li>
+<li><b>Medición</b> de caudal, temperatura, presión y conductividad, que alimenta tanto el control de la refrigeración como las protecciones del convertidor.</li>
+</ul>
+<figure>{{fig:f4_26}}<figcaption><b>Figura 4.26.</b> Circuito de agua de refrigeración (CWC): la sala de válvulas, la sala de refrigeración con bombas, desionizador y tanque de expansión, y los aerorrefrigeradores. Elaboración propia.</figcaption></figure>
+<p>El CWC es tan crítico que su falla <b>dispara directamente la estación</b>. Las condiciones típicas son la pérdida de caudal (por ejemplo, las dos bombas fuera de servicio), una temperatura del agua demasiado alta, una conductividad fuera de límites o una fuga detectada por la caída del nivel en el tanque de expansión. Antes del disparo hay alarmas escalonadas que avisan al operador, pero cuando se llega al límite no hay margen: sin agua circulando, los IGBT se recalientan en segundos. Por eso el CWC tiene su propio control redundante y sus propias señales hacia las protecciones del convertidor.</p>
+<figure>{{fig:f4_27}}<figcaption><b>Figura 4.27.</b> La sala de válvulas y la sala de bombas en corte, con el recorrido del agua: el colector caliente sale de las torres hacia la sala de bombas y los aerorrefrigeradores, y el colector frío vuelve a la parte baja de las torres. Esquema en perspectiva, proporciones ilustrativas. Elaboración propia.</figcaption></figure>
+<p>Los reactores de rama, los transformadores y la sala de válvulas tienen sus propios sistemas de refrigeración (aire, aceite y climatización), pero ninguno es tan crítico como el de las válvulas.</p>
+
+<h3>4.12 Servicios auxiliares e instalaciones</h3>
+<p>Una estación HVDC consume energía para funcionar: bombas, ventiladores, climatización, iluminación, cargadores de baterías, grúas. Son los <b>servicios auxiliares</b> <i>(auxiliary power system)</i>, y su diseño responde a una pregunta: ¿qué pasa si se pierden? Sin bombas, el convertidor se bloquea por temperatura; sin control y protección, la estación no puede operar ni dispararse con seguridad. Por eso los auxiliares tienen varias fuentes independientes y transferencia automática entre ellas (figura 4.28) [1, 4]:</p>
+<ul>
+<li>El <b>terciario del transformador</b> del convertidor, o un transformador auxiliar conectado a la barra AC.</li>
+<li>Una <b>alimentación externa</b> independiente, por ejemplo una línea de media tensión de la red de distribución local.</li>
+<li>Un <b>generador diésel</b> de emergencia, para mantener los servicios esenciales si se pierden las otras dos.</li>
+</ul>
+<figure>{{fig:f4_28}}<figcaption><b>Figura 4.28.</b> Servicios auxiliares: tres fuentes independientes alimentan la barra de baja tensión; los UMD mantienen las bombas de refrigeración sin cortes y las baterías con UPS alimentan el control y la protección. Elaboración propia.</figcaption></figure>
+<p>Dos cargas necesitan además continuidad absoluta, porque ni siquiera pueden esperar los segundos que tarda una transferencia o el arranque de un diésel:</p>
+<ul>
+<li>Las <b>bombas de refrigeración</b> se alimentan a través de <b>accionamientos de motor ininterrumpibles</b><i> (uninterruptible motor drives, UMD)</i>: variadores de velocidad con una reserva de energía (por ejemplo, baterías en su barra de continua) que mantienen las bombas girando durante huecos de tensión y cortes breves de la alimentación auxiliar.</li>
+<li>El <b>control, la protección y las comunicaciones</b> se alimentan desde <b>baterías</b>, en continua o a través de UPS, con autonomía de varias horas.</li>
+</ul>
+<figure>{{fig:f4_29}}<figcaption><b>Figura 4.29.</b> Bombas del circuito de agua con su desionizador, aerorrefrigerador, y generador diésel con el gabinete UMD. Esquemas en perspectiva, proporciones ilustrativas. Elaboración propia.</figcaption></figure>
+<p>Completan las instalaciones la <b>climatización</b> de las salas (válvulas, control, baterías), la <b>detección y extinción de incendios</b> (detección temprana por aspiración en la sala de válvulas, sistemas de agua pulverizada en los transformadores, muros cortafuego) y los edificios: sala de control, salas de gabinetes, taller y depósito de repuestos.</p>
+
+<h3>4.13 Sistemas de seguridad</h3>
+<p>En una estación HVDC conviven niveles de tensión muy distintos. La tabla 4.1 resume los de nuestra estación de ejemplo; los valores de media y baja tensión son típicos y cambian de un proyecto a otro.</p>
+<p class="small" style="margin-bottom:-4pt"><b>Tabla 4.1.</b> Niveles de tensión en la estación de ejemplo</p>
+<table style="font-size:9.6pt;line-height:1.3">
+<tr><th>Dónde</th><th>Tensión</th></tr>
+<tr><td>Red AC y patio AC</td><td>400 kV AC</td></tr>
+<tr><td>Lado de válvulas del transformador</td><td>unos 273 kV AC (con una componente DC de unos 262 kV en el bipolo)</td></tr>
+<tr><td>Polos DC y cables</td><td>±525 kV DC</td></tr>
+<tr><td>Condensador de cada submódulo</td><td>unos 2 kV DC (525 kV repartidos en unos 260 submódulos)</td></tr>
+<tr><td>Bus de neutro</td><td>cerca de 0 kV en operación normal; decenas de kilovoltios en fallas y con retorno por un polo</td></tr>
+<tr><td>Servicios auxiliares de media tensión</td><td>por ejemplo, 10 a 33 kV AC</td></tr>
+<tr><td>Servicios auxiliares de baja tensión</td><td>400/230 V AC</td></tr>
+<tr><td>Baterías del control y la protección</td><td>por ejemplo, 110 o 220 V DC</td></tr>
+</table>
+<p>Algunas de estas zonas siguen siendo peligrosas aunque el equipo parezca apagado: los condensadores de los submódulos guardan energía después de una parada y se descargan lentamente por sus resistencias, y los cables DC, por su gran capacidad, pueden quedar cargados. En esta sección vemos dos sistemas de seguridad con objetivos distintos: el enclavamiento de puertas protege a las personas, y la protección de arco protege los equipos.</p>
+
+<h4>Enclavamiento de puertas</h4>
+<p>El acceso a la sala de válvulas, a las salas de reactores y a los patios cerrados está protegido por un <b>enclavamiento de puertas</b> <i>(door interlocking)</i>, normalmente con un <b>sistema de llaves</b> <i>(key interlock system)</i>. La lógica es una cadena en la que cada paso libera la llave del siguiente: la llave de la puerta solo se libera cuando la estación está bloqueada, los interruptores AC abiertos, los seccionadores abiertos y las cuchillas de puesta a tierra cerradas; y mientras la puerta está abierta, esa llave está atrapada, de modo que nadie puede volver a energizar. Muchos diseños agregan un tiempo de espera para que los condensadores se descarguen y dispositivos de puesta a tierra portátiles que se colocan antes de tocar los equipos.</p>
+
+<h4>Protección de arco</h4>
+<p>La <b>protección de arco</b> <i>(arc protection)</i> no está pensada para proteger a las personas, que durante la operación no están en la sala de válvulas, sino para <b>proteger los equipos de la sala</b>. Un arco entre una torre y su blindaje, o en una conexión que se aflojó, libera una gran energía en muy poco tiempo y puede incendiar o destruir módulos, aisladores y cableado de fibra. Detectarlo pronto es la diferencia entre reparar unos pocos submódulos y reconstruir una parte de la sala.</p>
+<p>Para eso se distribuyen <b>sensores ópticos</b> en la sala de válvulas que detectan el destello de luz del arco. Su señal llega a la protección del convertidor, que bloquea las válvulas y abre los interruptores AC en pocos milisegundos (sección 4.4). En muchos diseños la decisión combina la señal óptica con otra condición eléctrica, como una sobrecorriente o un desbalance, para que un destello que no es un arco (una luz o un reflejo) no dispare la estación. El mismo principio se usa en las celdas de media tensión de los servicios auxiliares, donde los sensores ópticos y la detección de sobrecorriente disparan el interruptor de alimentación mucho antes que una protección convencional.</p>
+<figure>{{fig:f4_30}}<figcaption><b>Figura 4.30.</b> Puerta de la sala de válvulas con su caja de llaves, y sala de control con los gabinetes de control y protección. Esquemas en perspectiva, proporciones ilustrativas. Elaboración propia.</figcaption></figure>
+<p>Cómo se verifican estos sistemas se trata en las pruebas on-site del capítulo 11: un enclavamiento que no se probó es un enclavamiento en el que no se puede confiar.</p>
+
+<h3>4.14 Gabinetes de control y protección, telecomunicaciones y registradores</h3>
+<p>Detrás de todos los equipos que vimos hay una sala de gabinetes con el <b>sistema de control y protección</b><i> (control and protection, C&amp;P)</i>, y una sala de control desde la que se opera la estación. Aquí solo describimos el hardware; las funciones se estudian en los capítulos 5 y 6, y las protecciones en el capítulo 7. Los nombres de los gabinetes cambian de un fabricante a otro, pero los equipos que aparecen en cualquier proyecto HVDC son, en esencia, los mismos (figura 4.31) [1, 19, 20]:</p>
+
+<h4>Nivel de operación</h4>
+<ul>
+<li><b>Puestos de operador</b> <i>(operator workstations, OWS)</i> con la <b>HMI</b> <i>(human-machine interface)</i>: las pantallas desde las que el operador ve el estado de la estación, recibe alarmas y da órdenes. Están en la sala de control local y, duplicados, en el centro de control remoto <i>(remote control centre, RCC)</i>.</li>
+<li><b>Estación de ingeniería</b> <i>(engineering workstation)</i>: para cambiar parámetros, cargar software y analizar registros. Es la herramienta diaria del ingeniero de commissioning.</li>
+<li><b>Servidores y gateway</b>: guardan el historial de alarmas y eventos y conectan la estación con el SCADA del operador de red y con el centro de control remoto.</li>
+<li><b>Reloj GPS</b>, que da la misma hora a todos los equipos de las dos estaciones.</li>
+<li>Una <b>LAN redundante</b> (A y B) que une todo lo anterior con los gabinetes de control.</li>
+</ul>
+
+<h4>Nivel de control y protección</h4>
+<ul>
+<li><b>Control de estación y de polo</b>: recibe las órdenes del operador o del despacho, decide los modos de operación y las secuencias (arranque, parada, cambio de configuración) e enclavamientos.</li>
+<li><b>Control del convertidor</b>: los lazos de control de corriente y potencia del capítulo 3. Como el control de polo, es redundante (sistemas A y B, uno activo y otro en espera).</li>
+<li><b>Protecciones</b>: del convertidor, del transformador, de las barras AC y del lado DC, en gabinetes propios, duplicadas o con votación 2 de 3.</li>
+<li><b>Control de la refrigeración y de los servicios auxiliares</b>, con sus propios controladores redundantes.</li>
+</ul>
+
+<h4>Nivel de interfaces y medida</h4>
+<ul>
+<li><b>Gabinetes de entradas y salidas analógicas</b>: reciben las señales de los TC, TT y divisores de tensión, las aíslan y las adaptan para el control y las protecciones.</li>
+<li><b>Gabinetes de la electrónica de medida DC</b>: alojan la electrónica de los TC de flujo cero y las interfaces de los TC ópticos (las fuentes láser y los receptores de datos), y entregan las corrientes DC al control y a las protecciones (sección 4.10).</li>
+<li><b>Gabinetes de entradas y salidas binarias</b>: llevan los estados y las órdenes de interruptores, seccionadores y cambiadores de tomas. A menudo están distribuidos en casetas junto a los patios, conectados por fibra.</li>
+<li><b>Medidores de facturación</b> <i>(revenue o billing meters)</i>, que registran la energía activa y reactiva intercambiada en el punto de conexión y son la base de los pagos entre el dueño del enlace, el operador de red y los participantes del mercado. Son de alta exactitud (por ejemplo, clase 0,2S), se alimentan desde núcleos de medida dedicados de los TC y TT, suelen estar duplicados (principal y de comprobación) y se sellan y verifican según las reglas del operador de red o del mercado. Junto a ellos suele estar la <b>medición de calidad de energía</b>: armónicos, flicker y desbalance.</li>
+</ul>
+
+<h4>Válvulas, registro y comunicaciones</h4>
+<ul>
+<li><b>Control de válvulas (VBE/VCU)</b>: el nivel más bajo, en contacto directo con los submódulos por fibra óptica (sección 4.4).</li>
+<li><b>Registradores de falla y de eventos</b> <i>(transient fault recorder, TFR; sequence of events recorder, SER)</i>: guardan las formas de onda y la secuencia de eventos antes, durante y después de cada perturbación. Son la herramienta principal para entender qué pasó en una falla o en una prueba.</li>
+<li><b>Telecomunicaciones entre estaciones</b>, normalmente por fibra óptica (a veces dentro del propio cable de potencia), que permiten coordinar las dos estaciones del enlace. La estación debe poder seguir operando, con funciones reducidas, si se pierden (capítulo 5).</li>
+</ul>
+
+<h4>Equipos que solo se usan en las pruebas off-site</h4>
+<p>Antes de llegar al sitio, el sistema de control y protección se prueba en fábrica conectado a un modelo de la estación y de la red (capítulo 10). Para eso se usan equipos que nunca se instalan en la estación definitiva [1, 19, 21]:</p>
+<ul>
+<li>Un <b>simulador en tiempo real</b> <i>(real-time digital simulator)</i>, que calcula con pasos de microsegundos la red AC, el transformador, el convertidor y el enlace DC, y genera en tiempo real las señales que verían los transformadores de medida.</li>
+<li><b>Amplificadores e interfaces de E/S</b> que convierten esas señales simuladas en las tensiones, corrientes y contactos que esperan los gabinetes, y devuelven al simulador las órdenes del control (disparos, maniobras, referencias).</li>
+<li>Un <b>simulador de la subestación</b> <i>(switchyard o plant simulator)</i>, que imita el comportamiento binario de los equipos primarios: interruptores, seccionadores, cuchillas de tierra, cambiadores de tomas, bombas y ventiladores. Cuando el control da una orden de cierre, el simulador devuelve el estado «cerrado» con el tiempo de maniobra real, y puede simular fallas del equipo (un interruptor que no abre, una señal que no llega). Con él se prueban las secuencias, los enclavamientos y la lógica de los servicios auxiliares sin un solo equipo real.</li>
+<li>Un <b>simulador de válvulas</b> o modelo detallado del convertidor que se conecta al control de válvulas, para probar la VBE/VCU sin submódulos reales.</li>
+<li>Los <b>gabinetes de control y protección</b> del proyecto (o una réplica idéntica), con sus puestos de operador, y <b>estaciones de prueba</b> para automatizar los ensayos y registrar los resultados.</li>
+</ul>
+<p>En muchos proyectos, al terminar la obra queda una <b>réplica</b> del control conectada a un simulador en un centro del dueño o del fabricante. Sirve para entrenar operadores, investigar eventos y probar cambios de software antes de llevarlos a la estación [21].</p>
+<figure>{{fig:f4_31}}<figcaption><b>Figura 4.31.</b> Equipos típicos del sistema de control y protección, por niveles: operación, control y protección, interfaces y medida, y válvulas, registro y comunicaciones. Los nombres de los gabinetes cambian según el fabricante. Elaboración propia, basada en [1, 19, 20].</figcaption></figure>
+
+<h3>4.15 Resumen</h3>
+<ul>
+<li>El <b>unifilar</b> muestra cómo se conectan los equipos y la <b>planta</b>, dónde están. En un bipolo, cada polo tiene su rama AC, su transformador, su convertidor y su patio DC, y los dos comparten el bus de neutro. En la estación de ejemplo hay un transformador trifásico por polo y uno de reserva.</li>
+<li>El <b>patio AC</b> tiene los equipos de cualquier subestación más tres propios del VSC: la <b>resistencia de preinserción</b>, que limita la corriente al cargar los condensadores, el <b>filtro PLC/RI</b>, que evita que el ruido de conmutación llegue a la red, y el <b>divisor de tensión AC</b>, que da al control una medición rápida. Puede estar aislado en aire o en <b>GIS</b>, más compacta y dividida en compartimentos de gas.</li>
+<li>La <b>carga pasiva</b> lleva los condensadores hasta √2·V<sub>LL</sub> (unos 73 % en el ejemplo); la <b>carga activa</b>, con el convertidor desbloqueado, completa el resto. El bypass de la resistencia debe cerrar cuando la carga pasiva se estancó.</li>
+<li>El <b>transformador</b> adapta la tensión, aísla y aporta reactancia; la conexión más usada es YNd. En el bipolo su devanado de válvulas soporta una componente DC, lo que exige un aislamiento y unos pasatapas propios; en el monopolo simétrico se parece a un transformador de potencia común. Se conecta a la sala por pasamuros, en general con conductores aéreos.</li>
+<li>En la <b>sala de válvulas</b>, cada submódulo tiene su bypass, su resistencia de descarga y su fuente; los <b>reactores de rama</b> limitan la corriente circulante y la subida de la corriente de falla; el <b>control de válvula</b> decide qué submódulos insertar y se comunica con cada submódulo por fibra óptica. Hay seccionadores de puesta a tierra a la entrada AC y en cada polo DC.</li>
+<li>El <b>patio DC</b> es simple con cable: reactor DC pequeño, divisor, TC DC, pararrayos y seccionadores, opcionalmente en GIS DC. La tensión continua exige más a los aislamientos.</li>
+<li>La <b>referencia de tierra</b> se fija con el neutro en el bipolo y con un reactor de punto estrella en el monopolo simétrico.</li>
+<li>El <b>chopper DC</b> disipa la energía que no se puede entregar durante una falla AC, sobre todo en eólica marina. Los <b>interruptores DC</b> solo hacen falta en redes multiterminal.</li>
+<li>El <b>cable XLPE</b> es natural en el VSC porque la polaridad no se invierte. El <b>localizador de fallas</b> ubica la falla por la diferencia de tiempos de llegada de la onda viajera.</li>
+<li>Los <b>TC de medición</b> son exactos en servicio normal y los <b>TC de protección</b>, durante la falla; un mismo TC tiene núcleos de las dos clases. La <b>medición DC</b> usa divisores, TC de flujo cero y TC ópticos; se le exige ancho de banda y redundancia.</li>
+<li>La <b>refrigeración</b> (CWC con bombas redundantes alimentadas por UMD) es tan crítica que su falla dispara la estación; los <b>servicios auxiliares</b> tienen varias fuentes independientes.</li>
+<li>El <b>enclavamiento de puertas</b> protege a las personas y la <b>protección de arco</b>, los equipos de la sala de válvulas; los <b>gabinetes de control y protección</b>, los registradores y las telecomunicaciones completan la estación.</li>
+</ul>
+
+<h3>4.16 Preguntas</h3>
+<ol class="ex">
+<li>¿Por qué un MMC bloqueado se comporta como un rectificador de diodos al energizarse?</li>
+<li>Una estación tiene V<sub>LL</sub> = 300 kV del lado de válvulas y V<sub>DC</sub> = 640 kV por rama. ¿Hasta qué porcentaje llega la carga pasiva?</li>
+<li>¿Por qué la resistencia de preinserción debe dimensionarse por energía y no solo por corriente?</li>
+<li>¿Qué pasa si el bypass de la resistencia cierra demasiado pronto?</li>
+<li>¿Qué sistemas protege el filtro PLC/RI y por qué no lo protegen los reactores de rama?</li>
+<li>¿Por qué el transformador de un bipolo es más exigente que el de un monopolo simétrico?</li>
+<li>¿Para qué sirve la fuente de alimentación del submódulo y qué consecuencia tiene que tome energía del propio condensador?</li>
+<li>Nombre dos funciones del reactor de rama.</li>
+<li>¿Por qué el control de válvula está en gabinetes cerca de la sala de válvulas?</li>
+<li>¿Cómo se crea la referencia de tierra en un monopolo simétrico y por qué no sirve el neutro del lado de la red?</li>
+<li>Un enlace de 1200 MW debe soportar una falla AC de 1,5 s en la red receptora. ¿Qué energía debe disipar el chopper?</li>
+<li>¿Por qué el VSC y el cable XLPE "nacieron juntos"?</li>
+<li>Un cable de 150 km tiene v = 160 m/µs. El frente llega a B 250 µs antes que a A. ¿Dónde está la falla?</li>
+<li>¿Por qué no sirve un TC convencional en el lado DC?</li>
+<li>¿Qué hacen los UMD y por qué las bombas no pueden esperar el arranque del diésel?</li>
+<li>¿Qué condiciones deben cumplirse para que el sistema de llaves libere la llave de la sala de válvulas?</li>
+<li>¿Qué significa que un TC sea de clase 0,2S y otro de clase 5P20, y para qué se usa cada uno?</li>
+<li>¿Por qué el devanado de válvulas suele conectarse en triángulo y cómo se crea entonces la referencia de tierra de ese lado?</li>
+</ol>
+
+<h4>Respuestas breves</h4>
+<ol class="ex small">
+<li>Con los IGBT apagados, cada submódulo de medio puente deja pasar la corriente por el diodo superior hacia su condensador en un sentido, y por el diodo inferior en el otro. Las ramas forman un puente de diodos que carga los condensadores desde la red.</li>
+<li>√2 · 300 = 424 kV; 424/640 = 66 %.</li>
+<li>Porque al cargar los condensadores disipa una energía del orden de la que se guarda (decenas de megajoules en pocos segundos), y debe absorberla sin dañarse, varias veces seguidas si la energización se repite.</li>
+<li>La diferencia entre la tensión de la red y la de los condensadores queda aplicada sobre la reactancia del transformador: aparece un pico de corriente que puede ser de varios kiloamperios y una oscilación que lleva los condensadores por encima del límite pasivo.</li>
+<li>La onda portadora (comunicación por las líneas de alta tensión) y las comunicaciones por radio. Los reactores de rama limitan corrientes internas del convertidor, pero no impiden que las componentes de alta frecuencia lleguen a la red por el transformador.</li>
+<li>Porque los bornes AC del convertidor están, en promedio, a la mitad de la tensión del polo: el aislamiento del lado de válvulas debe soportar tensión continua además de la alterna, y con continua casi todo el esfuerzo lo toma el cartón prensado. Por eso lleva un diseño de aislamiento y unos pasatapas propios.</li>
+<li>Alimenta la placa de control, la medición y la comunicación. Como depende del condensador, el submódulo no "despierta" hasta que la carga pasiva lo lleva a una tensión mínima.</li>
+<li>Limitar la corriente circulante entre fases y limitar la velocidad de subida de la corriente en una falla DC.</li>
+<li>Porque de ellos salen miles de fibras ópticas, una o dos por submódulo, y conviene que el recorrido sea corto.</li>
+<li>Con un reactor trifásico en estrella entre los bornes AC del convertidor, con su centro a tierra por una impedancia alta (o con el neutro de un devanado en estrella del lado de válvulas). El neutro del lado de la red no sirve porque el transformador aísla galvánicamente los dos lados.</li>
+<li>1200 MW · 1,5 s = 1800 MJ.</li>
+<li>Porque en el VSC la polaridad de la tensión no se invierte al cambiar el sentido del flujo, y los primeros cables XLPE no soportaban las inversiones de polaridad.</li>
+<li>t<sub>A</sub> − t<sub>B</sub> = +250 µs: x = [150 + 0,16 · 250] / 2 = (150 + 40) / 2 = 95 km desde A, es decir, 55 km desde B.</li>
+<li>Porque funciona por inducción, y una corriente continua no produce un flujo variable. Se usan TC de flujo cero o TC ópticos.</li>
+<li>Mantienen las bombas girando, con una reserva de energía propia, durante huecos y cortes breves. Sin caudal, la temperatura de los IGBT sube en segundos y el convertidor debe bloquearse antes de que arranque el diésel.</li>
+<li>Estación bloqueada, interruptores AC abiertos, seccionadores abiertos y cuchillas de puesta a tierra cerradas; en muchos diseños, además, un tiempo de espera para la descarga de los condensadores.</li>
+<li>0,2S: TC de medición con error de relación de hasta 0,2 % en servicio normal, exacto desde el 1 % de la corriente nominal; se usa para facturación. 5P20: TC de protección con error compuesto de hasta 5 % hasta 20 veces la corriente nominal; se usa para las protecciones, que deben ver bien la corriente de falla.</li>
+<li>Porque el triángulo bloquea las corrientes de secuencia cero entre la red y el convertidor. Como el triángulo no tiene neutro, la referencia se crea con el bus de neutro en el bipolo o con un reactor de punto estrella en el monopolo simétrico.</li>
+</ol>
+
+<h3>4.17 Fuentes</h3>
+<p class="small">Las figuras son de elaboración propia. Los valores de la estación de ejemplo son típicos e ilustrativos, no de un proyecto concreto.</p>
+<ol class="ex small">
+<li>CIGRE WG B4.63, <i>Testing and Commissioning of VSC HVDC Systems</i>, Technical Brochure 697, 2017.</li>
+<li>D. Jovcic, K. Ahmed, <i>High Voltage Direct Current Transmission: Converters, Systems and DC Grids</i>, Wiley, 2015, cap. 12.</li>
+<li>D. Van Hertem, O. Gomis-Bellmunt, J. Liang (eds.), <i>HVDC Grids: For Offshore and Supergrid of the Future</i>, Wiley-IEEE Press, 2016, cap. 3 y 17.</li>
+<li>C.-K. Kim, V. K. Sood, G.-S. Jang, S.-J. Lim, S.-J. Lee, <i>HVDC Transmission: Power Conversion Applications in Power Systems</i>, Wiley-IEEE Press, 2009, cap. 6.</li>
+<li>J. Arrillaga, <i>High Voltage Direct Current Transmission</i>, 2.ª ed., IET, 1998.</li>
+<li>J. Arrillaga, Y. H. Liu, N. R. Watson, <i>Flexible Power Transmission: The HVDC Options</i>, Wiley, 2007.</li>
+<li>K. Sharifabadi, L. Harnefors, H.-P. Nee, S. Norrga, R. Teodorescu, <i>Design, Control and Application of Modular Multilevel Converters for HVDC Transmission Systems</i>, Wiley-IEEE Press, 2016.</li>
+<li>IEC 62747, <i>Terminology for voltage-sourced converters (VSC) for high-voltage direct current (HVDC) systems</i>.</li>
+<li>IEC 62501, <i>Voltage sourced converter (VSC) valves for high-voltage direct current (HVDC) power transmission – Electrical testing</i>.</li>
+<li>IEC/IEEE 60076-57-129, <i>Power transformers – Part 57-129: Transformers for HVDC applications</i>.</li>
+<li>IEC 60071, <i>Insulation co-ordination</i> (partes 1 y 2).</li>
+<li>IEC 62751, <i>Power losses in voltage sourced converter (VSC) valves for high-voltage direct current (HVDC) systems</i>.</li>
+<li>CIGRE WG B4.37, <i>VSC Transmission</i>, Technical Brochure 269, 2005.</li>
+<li>M. Callavik, A. Blomberg, J. Häfner, B. Jacobson, "The hybrid HVDC breaker: an innovation breakthrough enabling reliable HVDC grids", ABB Grid Systems, Technical Paper, 2012.</li>
+<li>IEC 60099-4, <i>Surge arresters – Part 4: Metal-oxide surge arresters without gaps for a.c. systems</i>; y IEC 60099-9 para estaciones HVDC.</li>
+<li>CIGRE WG A3.17, <i>MO surge arresters: stresses and test procedures</i>, Technical Brochure 544, 2013.</li>
+<li>A. A. Irnawan, <i>Planning and Control of Expandable Multi-Terminal VSC-HVDC Transmission Systems</i>, Springer Theses, 2020.</li>
+<li>A. A. van der Meer, <i>Offshore VSC-HVDC Networks: Impact on Transient Stability of AC Transmission Systems</i>, tesis doctoral, TU Delft, 2017.</li>
+<li>IEEE Std 1378-1997, <i>IEEE Guide for Commissioning High-Voltage Direct-Current (HVDC) Converter Stations and Associated Transmission Systems</i>.</li>
+<li>National Grid, <i>Protection &amp; Control for HVDC Systems</i>, Technical Specification TS 3.24.90, 2014.</li>
+<li>CIGRE WG B4.73, <i>Guide to Develop Real-Time Simulation Models for HVDC Operational Studies</i>, Technical Brochure 864, 2022; e IEC TR 63368:2024, <i>Off-site real-time simulation testing of HVDC control and protection systems</i>.</li>
+<li>IEC 60633, <i>High-voltage direct current (HVDC) transmission – Vocabulary</i>.</li>
+<li>IEC 60071-11:2022, <i>Insulation co-ordination – Part 11: Definitions, principles and rules for HVDC system</i> (LCC y VSC); reemplaza a IEC 60071-5:2014, que solo cubría estaciones LCC y de la que se toman los valores de distancia de fuga citados. Guía de aplicación para LCC: IEC 60071-12:2022.</li>
+<li>IEEE Std C57.129, <i>General Requirements and Test Code for Oil-Immersed HVDC Converter Transformers</i>; e IEEE Std C57.19.03, <i>Requirements, Terminology, and Test Code for Bushings for DC Applications</i>.</li>
+<li>IEEE Std 1277, <i>General Requirements and Test Code for Dry-Type and Oil-Immersed Smoothing Reactors for DC Power Transmission</i>.</li>
+<li>ENTSO-E, "DC Gas Insulated Switchgear – DC Gas Insulated Substation", Technopedia. entsoe.eu/Technopedia/techsheets/dc-gas-insulated-switchgear-dc-gas-insulated-substation</li>
+<li>"Experiences with on-site dielectric testing during commissioning tests of world's first offshore HVDC GIS ±320 kV",<i> VDE Hochspannungstechnik, 4. ETG-Fachtagung</i>, Berlín, 2022 (DolWin6); y CIGRE JWG D1/B3.57, <i>Dielectric testing of gas-insulated HVDC systems</i>, Technical Brochure 842, 2021.</li>
+<li>IEC 62271-203, <i>High-voltage switchgear and controlgear – Part 203: AC gas-insulated metal-enclosed switchgear for rated voltages above 52 kV</i>.</li>
+<li>"Offshore platform with HVDC PLUS converter and gas-insulated AC switchgear", DirectIndustry e-Magazine. trends.directindustry.com/project-1808.html</li>
+<li>ABB, <i>Ultra high voltage power transformers</i> y <i>HVDC transformers: Building trust through a solid engineering tradition</i>, folletos técnicos (transformadores de conversión de hasta 1100 kV y límites de transporte).</li>
+<li>A. P. Irnawan, <i>Planning and Control of Expandable Multi-Terminal VSC-HVDC Transmission Systems</i>, Springer, 2020, anexo A (parámetros del sistema MMC de 800 MW, transformador YNd11).</li>
+<li>G. Li et al., "Analytical calculation models for bipolar MMC-HVDC systems under valve-side single-phase-to-ground faults", <i>IEEE Transactions on Power Delivery</i>, 2025. doi:10.1109/TPWRD.2025.3535703</li>
+<li>R. Li et al., "Enhanced flat-topped modulation for MMC control in HVDC transmission systems", <i>IEEE Transactions on Power Delivery</i>, 2016 (puesta a tierra del devanado en triángulo en el proyecto Zhoushan).</li>
+<li>IEC 61869-2, <i>Instrument transformers – Part 2: Additional requirements for current transformers</i>; IEC 61869-14, <i>Part 14: Additional requirements for current transformers for DC applications</i>.</li>
+</ol>
+<p class="small">Simuladores: <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/precarga.html">precarga</a> · <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/mmc.html">mmc</a> · <a href="https://ajrcjf-web.github.io/hvdc-de-hoy/topologias.html">topologias</a>.</p>
+</section>

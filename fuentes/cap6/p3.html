@@ -1,0 +1,160 @@
+
+<h3>6.9 Soporte de frecuencia</h3>
+<p>Un enlace que une dos redes asíncronas, o dos zonas de una misma red, puede ayudar a la frecuencia de cualquiera de los dos lados cambiando su potencia. Hay que distinguir dos casos [3]. Si el enlace está <b>dentro de una sola red síncrona</b>, la frecuencia es la misma en los dos extremos y mover potencia de un lado a otro no cambia el balance total: no puede ayudar a la frecuencia, aunque sí al amortiguamiento y a la tensión. Si el enlace <b>une dos redes asíncronas</b>, como un interconector submarino entre países con redes separadas, puede tomar potencia de una para dar a la otra, y entonces sí sirve para la frecuencia.</p>
+
+<h4>Modo sensible a la frecuencia</h4>
+<p>La forma más común es una <b>pendiente</b>, como la de los generadores: si la frecuencia baja, el enlace aumenta la potencia hacia esa red; si sube, la reduce. El código de red europeo lo llama modo sensible a la frecuencia<i> (frequency sensitive mode, FSM)</i> y fija los rangos de ajuste: banda muerta de 0 a ±500 mHz, pendientes de al menos 0,1 % e insensibilidad de 30 mHz como máximo [4]. La respuesta tiene que empezar en no más de 0,5 s y llegar al valor final en no más de 30 s, salvo que el operador de red pida otra cosa [4].</p>
+<p>Además del FSM, el código pide dos modos para las frecuencias extremas: el <b>modo de frecuencia limitado por sobrefrecuencia</b> (LFSM-O), que reduce la potencia hacia la red cuando la frecuencia supera un umbral ajustable entre 50,2 y 50,5 Hz, y el <b>modo de frecuencia limitado por subfrecuencia</b> (LFSM-U), que la aumenta cuando la frecuencia baja de un umbral entre 49,8 y 49,5 Hz [4]. La figura 6.9 resume las tres características.</p>
+<figure>{{fig:f6_9}}<figcaption><b>Figura 6.9.</b> Cambio de potencia hacia una red en función de su frecuencia. El FSM actúa alrededor de 50 Hz con una banda muerta y una pendiente; LFSM-O y LFSM-U actúan solo más allá de sus umbrales. La potencia queda siempre entre los límites del enlace. Valores de ejemplo dentro de los rangos de [4]. Elaboración propia.</figcaption></figure>
+<p>En el enlace punto a punto, la función la ejecuta la estación que controla la potencia, pero la frecuencia que importa puede ser la de cualquiera de los dos lados. Si la frecuencia medida está en la estación que no controla la potencia, la señal tiene que viajar por la telecomunicación; por eso, al perder la telecomunicación, el control de frecuencia se desactiva (capítulo 5, sección 5.9). Hay que tener en cuenta también que la potencia que el enlace da a una red se la quita a la otra: el aporte se acuerda entre los operadores de las dos redes [6].</p>
+<div class="box ej"><span class="t">Ejemplo numérico</span>
+<p>Pendiente del enlace: s = (Δf/f<sub>n</sub>)/(ΔP/P<sub>max</sub>). Con una pendiente del 1 %, sin banda muerta, y una caída de frecuencia de 0,2 Hz en una red de 50 Hz: Δf/f<sub>n</sub> = 0,004, de modo que ΔP/P<sub>max</sub> = 0,004/0,01 = 0,4. Para nuestro bipolo de 2000 MW, eso son 800 MW más hacia la red que perdió frecuencia, siempre que el enlace tenga ese margen y la otra red pueda darlos. Las pendientes de los enlaces suelen ser más chicas que el 4 o 5 % de los generadores, porque la potencia del enlace es pequeña frente a la de toda la red.</p>
+</div>
+
+<h4>Inercia sintética</h4>
+<p>Las redes con mucha generación electrónica tienen poca inercia: ante la pérdida de una central, la frecuencia cae más rápido. Un enlace HVDC puede emular inercia, aportando potencia en proporción a la velocidad de cambio de la frecuencia y no solo a su desviación. El código europeo la incluye como capacidad que el operador de red puede pedir, con parámetros acordados entre las partes [4], y el documento de ENTSO-E señala que parte de esta función todavía requiere desarrollo de los fabricantes [6]. En cualquier caso, el enlace no tiene energía propia: la "inercia" que entrega sale de la otra red o, por unos pocos milisegundos, de los condensadores de los submódulos.</p>
+<p>Relacionado con esto, el código pide que el enlace soporte sin desconectarse cambios de frecuencia de hasta ±2,5 Hz/s [4]: el enlace tiene que seguir funcionando justo en los eventos en que la red más lo necesita.</p>
+
+<h3>6.10 Amortiguamiento de oscilaciones</h3>
+<p>Los generadores de una red no giran como un bloque rígido: ante una perturbación, grupos de máquinas oscilan unos contra otros. Las <b>oscilaciones entre áreas</b> son las más lentas, por debajo de 1 Hz, y se ven como un vaivén de potencia en las líneas que unen las áreas [1]. Si están mal amortiguadas, limitan la potencia que puede transmitirse por esas líneas o, en el peor caso, crecen hasta provocar disparos.</p>
+
+<h4>POD</h4>
+<p>El <b>amortiguador de oscilaciones de potencia</b> <i>(power oscillation damping, POD)</i> modula la potencia del enlace en contrafase con la oscilación (figura 6.10): mide una señal donde la oscilación se ve bien (la potencia en una línea, una diferencia de ángulo, la frecuencia), la filtra para quedarse solo con la banda de interés, le corrige la fase y la suma a la orden de potencia, con un límite [3]. Puede modular la potencia activa, la reactiva o las dos, y las señales remotas, que llegan por comunicaciones, suelen ser más efectivas que las locales [6]. El código europeo deja que el operador de red especifique el rango de frecuencias que hay que amortiguar [4].</p>
+<figure>{{fig:f6_10}}<figcaption><b>Figura 6.10.</b> Lazo del amortiguador de oscilaciones (POD). Un filtro pasa altos <i>(washout)</i> quita el valor medio, los bloques de adelanto y atraso corrigen la fase y el limitador acota la modulación. La señal resultante se suma a la orden de potencia; abajo, una oscilación con y sin POD. Elaboración propia a partir de [3].</figcaption></figure>
+<p>Probar el POD en sitio es difícil, porque requiere una oscilación entre áreas real. Por eso se verifica con simulaciones en la etapa de diseño y con el simulador en tiempo real y el control real en las pruebas off-site [1]. En sitio se puede, a lo sumo, verificar que la función está activa, que mide la señal correcta y que su salida tiene el signo y el límite esperados.</p>
+
+<h4>Interacciones torsionales y SSR</h4>
+<p>Más arriba en frecuencia, entre unos pocos hertz y la frecuencia de la red, están las <b>interacciones torsionales subsíncronas</b> (SSTI): los ejes de los turbogeneradores tienen modos de torsión, y un control mal diseñado puede darles amortiguamiento negativo. El TB 697 insiste en que los estudios de SSTI estén terminados antes del commissioning, y señala que el amortiguamiento depende del par de modos: con APC el control amortigua bien, con DCVC bastante menos [1]. Si hace falta, se agrega un <b>controlador de amortiguamiento subsíncrono</b> <i>(subsynchronous damping controller, SSDC)</i>, que funciona como un POD sintonizado en la banda torsional. El código europeo obliga a estudiar las SSTI y a tomar medidas si aparecen [4]. Cerca de líneas con compensación serie aparece además la <b>resonancia subsíncrona</b> (SSR), que se estudia y amortigua de forma parecida [1].</p>
+
+<h3>6.11 Formar la red: red pasiva, isla y arranque en negro</h3>
+<p>Todo lo anterior supone que la estación sigue a una red que ya existe, con su propia tensión y frecuencia. El VSC puede hacer algo más: <b>formar</b> la red, generando él mismo la tensión y la frecuencia con un oscilador interno en lugar de seguirlas con el PLL [1, 3]. El capítulo 3 (sección 3.10) explicó la diferencia en el lazo; aquí interesan las funciones que la usan.</p>
+<ul>
+<li><b>Red pasiva.</b> Una red sin generación propia, como una plataforma petrolera o una isla, alimentada solo por el enlace. La estación fija la frecuencia y la tensión de la barra, y la potencia es la que pida la carga; la otra estación del enlace tiene que controlar la tensión DC [1, 3]. El enlace de Valhall alimenta así, desde 2011, una plataforma a 292 km de la costa [3].</li>
+<li><b>Operación en isla.</b> Una estación que estaba conectada a una red interconectada queda aislada, como en el escenario de isla del simulador HMI del capítulo 5, y pasa a formar la red de esa isla. La reconexión exige verificar el sincronismo (capítulo 5, sección 5.11).</li>
+<li><b>Arranque en negro</b> <i>(black start)</i>. Después de un apagón, la estación energiza una red muerta, con la tensión DC sostenida por la otra estación desde una red viva. La tensión AC se puede levantar desde valores muy bajos, y cuando se conectan las primeras máquinas grandes, el control vuelve al modo sincronizado con la red [3]. El código europeo trata la capacidad de arranque en negro como opcional, a pedido del operador de red [4].</li>
+<li><b>El convertidor offshore.</b> En un parque eólico marino conectado por HVDC, el convertidor de la plataforma forma la red del parque: fija tensión y frecuencia, y los aerogeneradores la siguen. Si una falla en tierra impide entregar la potencia, el chopper DC disipa el exceso (capítulo 4, sección 4.7) [3].</li>
+</ul>
+<p>En una red pasiva, la potencia ya no la decide el operador sino la carga. La frecuencia y la tensión de la isla son consignas del operador, y la isla puede trabajar a una frecuencia un poco distinta de la nominal; esa es justamente la diferencia que hay que corregir antes de reconectar.</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Las pruebas de red pasiva, isla y arranque en negro se preparan con mucha anticipación: requieren una porción de red que se pueda aislar, cargas conocidas y acuerdos con el operador de red. El capítulo 11 presenta un caso real, el arranque en negro de Skagerrak 4 durante su commissioning, en 2014.</p>
+</div>
+
+<h3>6.12 Funciones especiales</h3>
+<p>Además de las funciones básicas, cada proyecto puede pedir funciones a medida. Las más comunes son estas [1, 6]:</p>
+<ul>
+<li><b>Control de potencia de emergencia</b> <i>(emergency power control, EPC)</i> y <b>reducción de potencia</b> <i>(run-back)</i>: ante un evento predefinido (el disparo de una línea, la pérdida de una central), el enlace cambia su potencia a un valor o con una velocidad preestablecidos, en segundos o menos. También puede aumentarla <i>(run-up)</i> o subir su reactiva.</li>
+<li><b>Esquemas de protección del sistema</b> <i>(special protection schemes, SPS)</i>: lógicas automáticas que, a partir de corrientes, tensiones, frecuencia o estados de interruptores, ordenan acciones correctivas, entre ellas el EPC del enlace. ENTSO-E recomienda diseñarlos con cuidado y evitar acciones automáticas cuando eventos simultáneos podrían volverlas peligrosas [6].</li>
+<li><b>Emulación de línea AC</b> <i>(AC line emulation)</i>: la potencia del enlace sigue a la diferencia de ángulo entre sus dos extremos, como si fuera una línea AC en paralelo, sin intervención del operador. Requiere un modo de respaldo y un buen amortiguamiento [6]. El TB 697 la menciona como variante del control de potencia, con el nombre de control por diferencia de ángulo [1].</li>
+<li><b>Coordinación con otros equipos</b>: con otros enlaces HVDC cercanos, transformadores desfasadores o compensadores, para que no se estorben entre sí. El TB 697 dedica una prueba a verificar que no haya interacciones indeseadas con otros enlaces y equipos FACTS de la zona [1].</li>
+</ul>
+<p>Estas funciones suelen depender de señales externas (estados de interruptores de otras subestaciones, mediciones remotas), y por eso su prueba en sitio involucra a terceros. El TB 697 recomienda probar los esquemas de reducción de potencia y de protección del sistema en coordinación con el operador de red, porque sus disparos afectan a la red real [1].</p>
+
+<h3>6.13 Códigos de red y el operador del sistema</h3>
+<p>Muchas de las funciones de este capítulo no son opcionales: las exige el <b>código de red</b> del país donde se conecta el enlace. En la Unión Europea, el marco común es el Reglamento (UE) 2016/1447, conocido como código de red de HVDC (NC HVDC) [4]. Fija requisitos mínimos y deja muchos parámetros en manos de cada operador de red, que los especifica para cada conexión.</p>
+
+<h4>Qué pide el NC HVDC</h4>
+<table style="font-size:9.6pt;line-height:1.3">
+<tr><th>Tema</th><th>Requisito</th><th>Sección</th></tr>
+<tr><td>Rangos de frecuencia</td><td>operación ilimitada entre 49 y 51 Hz; 60 s entre 47 y 47,5 Hz; los demás tramos los fija el operador de red</td><td>6.9</td></tr>
+<tr><td>Cambio de frecuencia</td><td>seguir conectado con hasta ±2,5 Hz/s</td><td>6.9</td></tr>
+<tr><td>Potencia activa</td><td>controlabilidad y rampas ajustables; inversión de más de 2 s, justificada</td><td>6.3</td></tr>
+<tr><td>Frecuencia</td><td>FSM, LFSM-O, LFSM-U; inercia sintética si se pide</td><td>6.9</td></tr>
+<tr><td>Reactiva</td><td>perfil U–Q/P<sub>max</sub>; modos de tensión, reactiva y factor de potencia; prioridad entre P y Q</td><td>6.5, 6.6</td></tr>
+<tr><td>Fallas</td><td>paso a través de fallas, corriente rápida de falla, recuperación de la potencia</td><td>6.8 y cap. 7</td></tr>
+<tr><td>Estabilidad</td><td>POD, amortiguamiento de SSTI</td><td>6.10</td></tr>
+<tr><td>Restablecimiento</td><td>arranque en negro, si se pide</td><td>6.11</td></tr>
+</table>
+<p class="small" style="margin-top:-4pt">Tabla 6.1. Requisitos principales del NC HVDC relacionados con las funciones de control. Elaboración propia a partir de [4].</p>
+<p>Un buen ejemplo de cómo el código traduce una función en un requisito verificable es el <b>perfil U–Q/P<sub>max</sub></b> (figura 6.11). El operador de red define, para su conexión, qué reactiva tiene que poder entregar o consumir el enlace a potencia máxima en cada tensión de la barra. Lo hace dentro de una envolvente que fija el código: en Europa continental, el perfil puede abarcar como máximo un rango de reactiva de 0,95 veces P<sub>max</sub> y un rango de tensión de 0,225 pu [4]. El fabricante diseña el convertidor (su corriente, su margen de tensión, el cambiador de tomas) para que el diagrama P–Q de la sección 6.6 cubra ese perfil.</p>
+<figure>{{fig:f6_11}}<figcaption><b>Figura 6.11.</b> Perfil U–Q/P<sub>max</sub>. El operador de red elige un perfil (zona sombreada, ejemplo) dentro de la envolvente máxima que fija el código para su zona síncrona: en Europa continental, un ancho de 0,95 en Q/P<sub>max</sub> y una altura de 0,225 pu en tensión. El enlace tiene que poder operar en todo el perfil a potencia máxima. Elaboración propia a partir de [4].</figcaption></figure>
+<p>El código también define cómo se demuestra el cumplimiento: unas funciones se verifican con <b>pruebas</b> y otras con <b>simulaciones</b>. Entre las pruebas están la capacidad de reactiva, los modos de tensión, reactiva y factor de potencia, la respuesta en FSM, LFSM-O y LFSM-U, la controlabilidad de la potencia activa, la modificación de la rampa y, si corresponde, el arranque en negro [4]. Entre las simulaciones están la corriente rápida de falla, el paso a través de fallas, la recuperación de la potencia después de una falla, la capacidad de reactiva, el POD, la modificación de la potencia ante perturbaciones y la inversión rápida, si se exige [4]. Esta división anticipa lo que veremos en los capítulos 10 a 12: unas cosas se demuestran en sitio y otras en el simulador.</p>
+
+<h4>Un código en revisión</h4>
+<p>El NC HVDC está en revisión. En diciembre de 2024, la Agencia de Cooperación de los Reguladores de la Energía (ACER) entregó a la Comisión Europea su recomendación de enmiendas, alineada con la revisión de los códigos de generadores y de demanda [5]. Al cerrar esta edición, en diciembre de 2026, el reglamento vigente sigue siendo el de 2016, y la Comisión avanza primero con el código de generadores, cuyo borrador revisado sometió a consulta en julio de 2026. Para un proyecto concreto, lo que vale es la versión aplicable a la fecha de su conexión y la especificación del operador de red.</p>
+
+<h4>La mirada del operador del sistema</h4>
+<p>El documento técnico de ENTSO-E sobre los enlaces HVDC en la operación del sistema mira las mismas funciones desde el otro lado: no como requisitos de conexión, sino como herramientas para operar la red [6]. Su lista incluye la programación y las rampas, el intercambio de reservas de frecuencia entre redes asíncronas, la inercia sintética, la emulación de línea AC, el POD, el control de tensión, el aporte de reactiva en fallas, el EPC y los esquemas de protección del sistema, los flujos en lazo por varios enlaces, el arranque en negro y la operación como STATCOM. Entre sus recomendaciones a los operadores: especificar a los fabricantes los servicios que necesitan, porque muchos no vienen por defecto; fijar prioridades entre funciones que no pueden usarse a la vez; planificar con solo una parte de la reactiva disponible; prever un modo de respaldo ante fallas de la optimización o de la telecomunicación; y actualizar la capacitación de los operadores [6].</p>
+
+<h3>6.14 Qué se prueba de todo esto</h3>
+<p>Las funciones de este capítulo se prueban en tres lugares: en el simulador, durante las pruebas off-site (capítulo 10); en sitio, durante las pruebas del terminal y de transmisión (capítulo 11); y en las pruebas de cumplimiento del código de red (capítulo 12). En sitio, el TB 697 propone esta secuencia [1]:</p>
+<ul>
+<li><b>Transiciones de modo.</b> Con el terminal desbloqueado y poca reactiva, pasar de RPC a ACVC y volver, verificando que la transición sea suave [1].</li>
+<li><b>Control de potencia activa.</b> Con los dos terminales en transmisión, cargar consignas de potencia y de rampa desde la interfaz del operador, detener y retomar la rampa, y verificar que la reactiva se reduzca cuando lo pide la característica P–Q. Se hace primero a baja potencia, típicamente hasta 0,2 pu, y con el acuerdo del operador de red sobre los niveles que puede aceptar [1].</li>
+<li><b>Reactiva y tensión AC.</b> Con poca potencia activa, verificar RPC y ACVC, primero con escalones chicos.</li>
+<li><b>Respuestas al escalón.</b> Escalones en la orden de potencia activa, de reactiva y de tensión AC, con el registrador de fallas preparado para dispararse, y comparación de los registros con los del DPS y las pruebas en fábrica [1].</li>
+<li><b>Alta potencia y cambios de configuración.</b> Recorrer el diagrama P–Q hasta la potencia nominal, operar con un solo polo y pasar de una configuración a otra (capítulo 2).</li>
+<li><b>Interacción con la red.</b> Maniobras y fallas provocadas en la red, esquemas de protección del sistema, POD y amortiguamiento de SSR en lo que se pueda, y verificación de que no hay interacciones con otros enlaces y equipos FACTS [1].</li>
+</ul>
+<figure>{{fig:f6_12}}<figcaption><b>Figura 6.12.</b> Respuesta al escalón y sus métricas: tiempo de subida, sobrepaso, tiempo de establecimiento dentro de una banda, y ausencia de oscilaciones posteriores. La respuesta medida se superpone con la del DPS o de las pruebas en fábrica. Elaboración propia a partir de [1].</figcaption></figure>
+<p>Los criterios de aceptación de una respuesta al escalón son cualitativos en el TB 697 y cuantitativos en la especificación de cada proyecto (figura 6.12). La respuesta tiene que llegar dentro del tiempo especificado, sin sobrepaso excesivo y sin oscilaciones significativas después; tiene que parecerse a la del DPS y de las pruebas en fábrica, y toda diferencia tiene que explicarse; y no puede aparecer ninguna inestabilidad [1]. Si hace falta, los ajustes se retocan hasta lograr el menor sobrepaso y el menor tiempo de establecimiento compatibles con los estudios [1]. Los registros quedan además como <b>referencia</b> para comparar el comportamiento del enlace después de futuras perturbaciones [1].</p>
+<div class="box key2"><span class="t">En el commissioning</span>
+<p>Cada prueba de este capítulo cambia la potencia o la tensión de la red real. Antes de cada una hace falta la confirmación del operador de red y, si corresponde, del operador del mercado, sobre los niveles de potencia y de reactiva que se van a alcanzar, y todos los afectados tienen que saber qué escalón se va a aplicar y qué respuesta se espera [1]. Una respuesta al escalón que se prueba sin ese acuerdo puede terminar en un disparo de la red o en una prueba suspendida.</p>
+</div>
+
+<h3>6.15 Resumen</h3>
+<ul>
+<li>Las funciones de control están por encima de los lazos externos del capítulo 3: toman las órdenes del operador, les agregan rampas, límites y señales de la red, y entregan las referencias de potencia o de tensión.</li>
+<li>En un enlace punto a punto, una estación controla la tensión DC y la otra la potencia activa; la parte reactiva es independiente en cada estación (RPC, ACVC o factor de potencia). Los cambios de modo tienen que ser sin perturbación.</li>
+<li>La potencia activa sigue consignas, programas y rampas, se reparte entre los polos y se invierte sin cambiar la polaridad de la tensión DC.</li>
+<li>La estación en DCVC sostiene la tensión DC mientras no llegue a su límite de corriente; los diseños incluyen un respaldo para ese caso.</li>
+<li>El control de tensión AC usa una pendiente para repartir la reactiva con otros equipos; el modo STATCOM da soporte de tensión sin transmitir potencia.</li>
+<li>El diagrama P–Q está limitado por la corriente (que manda con tensión baja) y por la tensión del convertidor (que manda con tensión alta); cuando P y Q no entran juntas, decide la prioridad especificada.</li>
+<li>Con redes débiles la tensión se mueve con la potencia, la potencia máxima baja, los lazos se acoplan y el PLL se complica; formar la red ayuda.</li>
+<li>Durante fallas asimétricas, un control con dos secuencias decide qué hacer con la secuencia negativa y da prioridad a la corriente reactiva.</li>
+<li>Un enlace entre redes asíncronas puede aportar a la frecuencia (FSM, LFSM-O/U, inercia sintética); el POD y el SSDC amortiguan oscilaciones entre áreas y torsionales.</li>
+<li>El VSC puede formar la red: alimentar una red pasiva, operar en isla, arrancar en negro y crear la red de un parque eólico marino.</li>
+<li>El NC HVDC (Reglamento 2016/1447, en revisión) fija los requisitos de conexión en Europa y define qué se demuestra con pruebas y qué con simulaciones; ENTSO-E describe cómo usar estas funciones en la operación.</li>
+<li>En sitio se prueban las transiciones de modo, la potencia con rampas, la reactiva y la tensión, las respuestas al escalón, la alta potencia y la interacción con la red, siempre con el acuerdo del operador de red y comparando con el DPS.</li>
+</ul>
+
+<h3>6.16 Preguntas</h3>
+<ol class="ex">
+<li>¿Por qué en un enlace punto a punto no pueden las dos estaciones controlar la tensión DC?</li>
+<li>¿Qué significa que un cambio de modo sea "sin perturbación" y cómo se logra?</li>
+<li>El enlace transmite 1600 MW y un polo sale de servicio. ¿Cuánta potencia queda y qué pasa con la diferencia?</li>
+<li>¿Por qué la inversión del flujo de potencia es más simple en un VSC que en un LCC?</li>
+<li>¿Qué pasa con la tensión DC si la estación en DCVC llega a su límite de corriente?</li>
+<li>¿Para qué sirve la pendiente en el control de tensión AC?</li>
+<li>¿Qué límite del diagrama P–Q manda cuando la tensión de la red es baja, y cuál cuando es alta?</li>
+<li>Un polo de 1100 MVA trabaja con la red a 0,95 pu. ¿Cuál es su potencia aparente máxima por el límite de corriente?</li>
+<li>¿Cuál es la potencia máxima que puede inyectarse con reactiva nula en una red con SCR = 2, en el modelo simple de la figura 6.7?</li>
+<li>¿Qué ventaja tiene un control de corriente con dos secuencias durante una falla asimétrica?</li>
+<li>¿Por qué un enlace dentro de una sola red síncrona no puede ayudar a la frecuencia?</li>
+<li>Con una pendiente del 0,5 % y una caída de frecuencia de 0,1 Hz, ¿cuánto cambia la potencia de un enlace de 2000 MW, sin banda muerta?</li>
+<li>¿Por qué el POD es difícil de probar en sitio y cómo se verifica?</li>
+<li>¿Qué estación controla la tensión DC cuando la otra alimenta una red pasiva, y por qué?</li>
+<li>¿Qué funciones de control verifica el NC HVDC con pruebas y cuáles con simulaciones? Dé dos ejemplos de cada una.</li>
+<li>¿Qué condiciones previas pide el TB 697 antes de una respuesta al escalón en sitio?</li>
+</ol>
+
+<h4>Respuestas breves</h4>
+<ol class="ex small">
+<li>Porque pelearían por el mismo valor: cada pequeña diferencia entre sus mediciones haría que una empujara potencia contra la otra. Una sola estación fija la tensión y la otra mueve la potencia respecto de ella.</li>
+<li>Que la magnitud controlada no salta en el instante del cambio. El controlador que entra arranca desde el valor que tenía el que sale y después se mueve hacia su nueva consigna.</li>
+<li>El polo que queda toma hasta su capacidad, 1000 MW (o algo más si tiene sobrecarga temporal). Los 600 MW restantes los tiene que compensar la red receptora.</li>
+<li>Porque en el VSC se invierte el sentido de la corriente, no la polaridad de la tensión: no hace falta bloquear ni invertir la tensión del cable, y la inversión es una rampa más.</li>
+<li>Deja de sostenerla: la tensión DC se mueve (sube si la otra estación sigue inyectando) hasta que actúa el respaldo, que hace que la estación en APC controle la tensión o reduzca su potencia.</li>
+<li>Para repartir la reactiva entre varios equipos que controlan la tensión de la misma zona sin que peleen entre sí.</li>
+<li>Con tensión baja, el límite de corriente (el círculo se achica con la tensión). Con tensión alta, el límite de tensión del convertidor, que recorta la reactiva entregada.</li>
+<li>0,95 × 1100 = 1045 MVA.</li>
+<li>SCR/2 = 1 pu, es decir, la potencia nominal, con la tensión de la barra ya muy deprimida.</li>
+<li>Puede decidir qué hacer con la secuencia negativa (anularla, evitar la oscilación de potencia o inyectarla para ayudar a la red) sin que aparezcan oscilaciones al doble de la frecuencia en el control.</li>
+<li>Porque la frecuencia es la misma en sus dos extremos y mover potencia dentro de la misma red no cambia el balance entre generación y carga.</li>
+<li>Δf/f<sub>n</sub> = 0,002; ΔP/P<sub>max</sub> = 0,002/0,005 = 0,4; ΔP = 800 MW, si el enlace tiene ese margen.</li>
+<li>Porque requiere una oscilación entre áreas real. Se verifica con simulaciones de diseño y con el simulador en tiempo real y el control real en las pruebas off-site; en sitio solo se comprueba que la función esté activa y bien conectada.</li>
+<li>La estación del otro extremo, porque la estación que alimenta la red pasiva usa su control para fijar la frecuencia y la tensión AC de esa red, y la potencia la fija la carga.</li>
+<li>Con pruebas: capacidad de reactiva, modos de tensión y reactiva, FSM, LFSM-O/U, controlabilidad y rampas, arranque en negro. Con simulaciones: corriente rápida de falla, paso a través de fallas, recuperación de la potencia, POD, inversión rápida.</li>
+<li>Haber terminado las pruebas del terminal y de control de potencia, tener los seccionadores DC cerrados en ambos extremos, contar con la confirmación del operador de red y del mercado, haber avisado a todos los afectados del escalón y la respuesta esperada, y tener el registrador de fallas listo para dispararse.</li>
+</ol>
+
+<h3>6.17 Fuentes</h3>
+<ol class="ex small">
+<li>CIGRE WG B4.63, Testing and Commissioning of VSC HVDC Systems, Technical Brochure 697, 2017.</li>
+<li>CIGRE WG B4.37, VSC Transmission, Technical Brochure 269, 2005.</li>
+<li>D. Jovcic y K. Ahmed, High-Voltage Direct-Current Transmission: Converters, Systems and DC Grids, Wiley, 2015, caps. 17, 18 y 21.</li>
+<li>Reglamento (UE) 2016/1447 de la Comisión, de 26 de agosto de 2016, que establece un código de red sobre requisitos de conexión a la red de sistemas de alta tensión en corriente continua y módulos de parque eléctrico conectados en corriente continua.</li>
+<li>ACER, Recommendation No 01/2024 on reasoned proposals for amendments to the network code on requirements for grid connection of HVDC systems, diciembre de 2024.</li>
+<li>ENTSO-E, HVDC Links in System Operations, documento técnico, 2 de diciembre de 2019.</li>
+<li>IEEE Std 1204-1997, IEEE Guide for Planning DC Links Terminating at AC Locations Having Low Short-Circuit Capacities.</li>
+</ol>
+</section>
